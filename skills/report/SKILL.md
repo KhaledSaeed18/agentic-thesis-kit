@@ -5,7 +5,7 @@ description: Build and check the thesis report in the university's Word template
 
 # The report in Word
 
-The kit's folder is `${CLAUDE_PLUGIN_ROOT}`; the engine is `py "${CLAUDE_PLUGIN_ROOT}/engine/word.py"` (written `WORD` below). Run it with plain `py`, never `py -I`, from inside the workspace. Every command checks the template's hash before and after, starts a Word instance of its own and quits only that one; add `--hidden` right after `word.py` to keep its window out of sight.
+The kit's folder is `${CLAUDE_PLUGIN_ROOT}`; the engine is `py "${CLAUDE_PLUGIN_ROOT}/engine/word.py"` (written `WORD` below). Run it with plain `py`, never `py -I`, from inside the workspace. Every command checks the template's hash before and after, starts a Word instance of its own and quits only that one; add `--hidden` right after `word.py` to keep its window out of sight. Write the command out in full every time, one command per call: do not put it in a shell variable or chain several commands together. Permission checks cannot see through a variable, and each command's result decides the next step.
 
 ## Rules that are never broken
 

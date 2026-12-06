@@ -26,6 +26,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - Project started (2026-12-06): README, Apache-2.0 licence and NOTICE, the agent brief (`AGENTS.md`, `CLAUDE.md`), the design (`docs/design.md`), the decision log (`docs/decisions.md`), and a leak check that runs before every push (`scripts/leak_check.py`, `.githooks/pre-push`).
 
+### Changed
+
+- The `report` skill now says to write each engine command out in full, one command per call (2026-12-06). In the install test, an agent put the command in a shell variable, which permission checks cannot see through.
+
 ### Fixed
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
