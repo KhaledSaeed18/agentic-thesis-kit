@@ -121,7 +121,7 @@ It also prints which chapter refers to which, for a review by eye. It changes no
 | `lit.py` | The command line (below) |
 
 ```powershell
-py engine/lit.py search "WORDS" [--years 2018-2026] [--type T] [--oa] [-n 25] [--sort cited|recent] [--abstracts]
+py engine/lit.py search "WORDS" [--years 2018-2026] [--type T] [--oa] [-n 25] [--sort cited|recent] [--in titles|abstracts|all] [--abstracts]
 py engine/lit.py add ID [ID ...] --subject S --why W [--candidate] [--preprint]
 py engine/lit.py exclude KEY|ID [...] --why W
 py engine/lit.py fetch [KEY ...]                    # legal open-access copies, and their text

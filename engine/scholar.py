@@ -54,6 +54,8 @@ RETRY_STATUS = {429, 500, 502, 503, 504}
 OPENALEX_SELECT = ("id,doi,title,display_name,publication_year,publication_date,type,type_crossref,"
                    "cited_by_count,is_retracted,open_access,best_oa_location,primary_location,"
                    "locations,authorships,biblio,ids,referenced_works_count")
+# Where a search looks, besides "all" (titles, abstracts and full texts): an OpenAlex .search filter.
+SEARCH_FIELDS = {"abstracts": "title_and_abstract.search", "titles": "title.search"}
 
 
 class ServiceError(Exception):
@@ -216,10 +218,14 @@ class Client:
         return self.openalex(f"works/{urllib.parse.quote(ident, safe=':/')}", {"select": select}, cache=cache)
 
     def openalex_search(self, query: str, filters: dict | None = None, per_page: int = 25,
-                        sort: str | None = None, abstracts: bool = False) -> dict:
-        """A full-text search over titles, abstracts and text: $0.001."""
-        params = {"search": query, "per-page": per_page,
-                  "select": OPENALEX_SELECT + (",abstract_inverted_index" if abstracts else "")}
+                        sort: str | None = None, abstracts: bool = False, where: str = "all") -> dict:
+        """A search, $0.001: over titles, abstracts and full texts (where="all"), titles and
+        abstracts only ("abstracts") or titles only ("titles")."""
+        params = {"search": query} if where == "all" else {}
+        params.update({"per-page": per_page,
+                       "select": OPENALEX_SELECT + (",abstract_inverted_index" if abstracts else "")})
+        if where != "all":  # a .search filter: a comma would end the filter's value
+            filters = {SEARCH_FIELDS[where]: " ".join(query.replace(",", " ").split()), **(filters or {})}
         if filters:
             params["filter"] = ",".join(f"{k}:{v}" for k, v in filters.items())
         if sort:

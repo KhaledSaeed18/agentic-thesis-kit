@@ -39,6 +39,7 @@ py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" search "unsupervised intrusion detectio
 ```
 
 - Options: `--sort cited` (the most cited first) or `--sort recent`, `--type article|preprint|dataset|review`, `--oa` (only works with an open copy), `--abstracts` (show abstracts: use with `-n 10`).
+- Where the words are looked for: `--in all` (titles, abstracts and full texts: the default), `--in abstracts` (titles and abstracts: the default with `--sort`) or `--in titles`. Use `--in titles` when the words have other senses: "device identification" also matches papers that identify attacks.
 - Each search costs $0.001 of OpenAlex's free daily budget (about 100 searches a day without a key). Every command prints what is left. One work looked up by its DOI costs nothing.
 - Results already in the catalogue are marked `[included: key]` or `[excluded: key]`.
 

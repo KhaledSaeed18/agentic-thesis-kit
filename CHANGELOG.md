@@ -14,6 +14,7 @@ All notable changes to this project are listed here, newest first. The format fo
   - `proposal`: a chosen topic (or the students' own idea, checked like a candidate), its first sources included with notes and a first gap, two to four research questions agreed with the students, `drafts/proposal.md` in the pack's sections with a generated reference list, then `verify`, `claims`, the overlap check and `ideas.py check`. It can bring in a proposal the students already wrote (Markdown, PDF or Word) and check its sources and numbers.
 - Unit tests (2026-12-06): `test_ideas.py` (the ideas engine on the LIU pack) and `test_kit.py` (`init` and `status`); 113 tests.
 - Decision D35 (2026-12-06): a number that names a part of a document is not a claim.
+- Decision D36 (2026-12-06): a search sorted by citations or date looks in titles and abstracts.
 
 ### Changed
 
@@ -21,6 +22,7 @@ All notable changes to this project are listed here, newest first. The format fo
 - `kit.py` (2026-12-06): `init` writes `ideas/README.md` (the format of the candidates); the workspace brief lists `/thesis:ideate` and `/thesis:proposal`, and describes `ideas/` and `drafts/proposal.md`; `drafts/README.md` describes the proposal; `status` shows the candidates, the choice and the proposal.
 - `claims.py` and `place_draft.py` (2026-12-06): a draft's text ends at `## References` as well. `lit.py claims` no longer reports a number that names a part of a document ("Chapters 1 to 5", "Table 3") as a number without a citation, and no longer looks it up in the sources (D35).
 - The workspace has a new path, `ideas` (2026-12-06).
+- `lit.py search` (2026-12-06): with `--sort cited` or `--sort recent` it matches titles and abstracts only, since a full-text match sorted by citations listed famous works off the topic (D36). The new `--in titles|abstracts|all` chooses; the search log records it.
 - Skills (2026-12-06): `start` sends the entry "nothing" to `/thesis:ideate` and "idea" to `/thesis:proposal`; `status` says what is next at the stages `ideate` and `proposal`; `literature` takes its research questions from the proposal; `report` never places the proposal. The README lists the new commands.
 
 ## [0.2.0] - 2026-12-06

@@ -2,8 +2,10 @@
 
 Run it inside a workspace (the folder with thesis.yaml), with `py` on Windows:
 
-  search "WORDS" [--years 2018-2026] [--type T] [--oa] [-n 25] [--sort cited|recent] [--abstracts]
-                    search OpenAlex; logs the search in sources/searches.md
+  search "WORDS" [--years 2018-2026] [--type T] [--oa] [-n 25] [--sort cited|recent]
+                 [--in titles|abstracts|all] [--abstracts]
+                    search OpenAlex; logs the search in sources/searches.md. Sorted searches look
+                    in titles and abstracts only, unless --in all
   add ID [ID ...] --subject S --why W [--candidate] [--preprint]
                     resolve each DOI, arXiv ID, OpenAlex ID or PMCID to its registered record;
                     an included source gets a bib entry; every one gets a catalogue row
@@ -240,7 +242,12 @@ class Lit:
 
     # ------------------------------------------------------------------ search
     def search(self, words: str, years: str | None = None, kind: str | None = None, oa: bool = False,
-               n: int = 25, sort: str | None = None, abstracts: bool = False) -> int:
+               n: int = 25, sort: str | None = None, abstracts: bool = False, where: str | None = None) -> int:
+        # Sorted by citations or date, a full-text match brings up famous works that only mention
+        # the words somewhere in their text (D36): such searches look in titles and abstracts.
+        where = where or ("abstracts" if sort in ("cited", "recent") else "all")
+        if where not in ("all", *scholar.SEARCH_FIELDS):
+            raise ValueError("--in takes titles, abstracts or all")
         filters = {}
         if years:
             if not re.fullmatch(r"\d{4}(-\d{4})?|\d{4}-|-\d{4}", years):
@@ -251,10 +258,12 @@ class Lit:
         if oa:
             filters["is_oa"] = "true"
         res = self.client.openalex_search(words, filters, per_page=n, sort=SORTS.get(sort or "relevance"),
-                                          abstracts=abstracts)
+                                          abstracts=abstracts, where=where)
         total = (res.get("meta") or {}).get("count", 0)
         results = res.get("results") or []
-        self.out(f"OpenAlex: {total} works match “{words}”"
+        self.out(f"OpenAlex: {total} works match “{words}” in their "
+                 + {"all": "titles, abstracts or full texts", "abstracts": "titles or abstracts",
+                    "titles": "titles"}[where]
                  + (f" ({', '.join(f'{k}={v}' for k, v in filters.items())})" if filters else "")
                  + f"; the first {len(results)}" + (f", by {sort}" if sort and sort != "relevance" else "") + ":")
         for i, w in enumerate(results, 1):
@@ -276,15 +285,16 @@ class Lit:
                 ab = rec.abstract_from_index(w.get("abstract_inverted_index"))
                 if ab:
                     self.out("     " + (ab if len(ab) <= 700 else ab[:699] + "…"))
-        self.log_search(words, filters, sort, len(results), total)
+        self.log_search(words, filters, sort, len(results), total, where)
         self.out(self.client.budget_line())
         return 0
 
-    def log_search(self, words: str, filters: dict, sort: str | None, shown: int, total: int) -> None:
+    def log_search(self, words: str, filters: dict, sort: str | None, shown: int, total: int,
+                   where: str = "all") -> None:
         p = self.paths["searches"]
         p.parent.mkdir(parents=True, exist_ok=True)
         text = p.read_text(encoding="utf-8") if p.exists() else SEARCHES_HEAD
-        f = ", ".join(f"{k}={v}" for k, v in filters.items())
+        f = ", ".join([f"in={where}"] * (where != "all") + [f"{k}={v}" for k, v in filters.items()])
         if sort and sort != "relevance":
             f = (f + ", " if f else "") + f"sort={sort}"
         cell = words.replace("|", "\\|")
@@ -975,6 +985,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--oa", action="store_true", help="only works with an open copy")
     s.add_argument("-n", type=int, default=25)
     s.add_argument("--sort", choices=list(SORTS))
+    s.add_argument("--in", dest="where", choices=["titles", "abstracts", "all"],
+                   help="where the words are looked for: titles; titles and abstracts; or titles, abstracts and "
+                        "full texts (default: all, or abstracts with --sort cited or recent)")
     s.add_argument("--abstracts", action="store_true")
     s = sub.add_parser("add")
     s.add_argument("ids", nargs="+")
@@ -1023,7 +1036,7 @@ def main(argv: list[str] | None = None) -> int:
     lit = Lit(root, paths, client)
     try:
         if a.cmd == "search":
-            return lit.search(a.words, a.years, a.kind, a.oa, a.n, a.sort, a.abstracts)
+            return lit.search(a.words, a.years, a.kind, a.oa, a.n, a.sort, a.abstracts, a.where)
         if a.cmd == "add":
             return lit.add(a.ids, a.subject, a.why, a.candidate, a.preprint)
         if a.cmd == "exclude":

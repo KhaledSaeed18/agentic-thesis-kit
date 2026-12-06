@@ -144,21 +144,41 @@ class Search(Workspace):
     def test_search_lists_marks_and_logs(self):
         results = {"meta": {"count": 1234}, "results": [json.loads(fixture("oa_work_kitsune.json")),
                                                          json.loads(fixture("oa_work_ciciot.json"))]}
-        lt = self.make(FakeNet({r"works\?search=": (200, json.dumps(results).encode(),
-                                                    {"X-RateLimit-Remaining-USD": "0.0990",
-                                                     "X-RateLimit-Cost-USD": "0.001"})}))
+        answer = (200, json.dumps(results).encode(), {"X-RateLimit-Remaining-USD": "0.0990",
+                                                      "X-RateLimit-Cost-USD": "0.001"})
+        lt = self.make(FakeNet({r"works\?search=": answer}))
         lt.add(["10.14722/ndss.2018.23204"])
         self.lines.clear()
-        lt.search("iot intrusion | autoencoder", years="2018-2026", oa=True, n=2, sort="cited")
+        lt.search("iot intrusion | autoencoder", years="2018-2026", oa=True, n=2, where="all")
         out = self.out()
-        self.assertIn("OpenAlex: 1234 works match", out)
+        self.assertIn("OpenAlex: 1234 works match “iot intrusion | autoencoder” in their titles, abstracts or "
+                      "full texts", out)
         self.assertIn("[included: mirsky2018kitsune] 2018 Mirsky et al.: Kitsune", out)
         self.assertIn("about 99 searches", out)
         log = (self.root / "sources" / "searches.md").read_text(encoding="utf-8")
-        self.assertIn("| iot intrusion \\| autoencoder | publication_year=2018-2026, is_oa=true, sort=cited | 2 | 1234 |",
-                      log)
+        self.assertIn("| iot intrusion \\| autoencoder | publication_year=2018-2026, is_oa=true | 2 | 1234 |", log)
         with self.assertRaises(ValueError):
             lt.search("x", years="recent")
+        with self.assertRaises(ValueError):
+            lt.search("x", where="everywhere")
+
+    def test_sorted_search_looks_in_titles_and_abstracts(self):
+        """D36: sorted by citations, a full-text match lists famous works that only mention the words."""
+        results = {"meta": {"count": 77}, "results": [json.loads(fixture("oa_work_kitsune.json"))]}
+        net = FakeNet({r"title_and_abstract\.search": (200, json.dumps(results).encode(), {})})
+        lt = self.make(net)
+        lt.search("iot intrusion, gateway", years="2022-2026", n=10, sort="cited")
+        url = next(u for u in net.calls if "api.openalex.org/works?" in u)
+        self.assertNotIn("search=", url.split("filter=")[0])
+        self.assertIn("filter=title_and_abstract.search:iot+intrusion+gateway,publication_year:2022-2026", url)
+        self.assertIn("sort=cited_by_count:desc", url)
+        self.assertIn("in their titles or abstracts", self.out())
+        log = (self.root / "sources" / "searches.md").read_text(encoding="utf-8")
+        self.assertIn("| iot intrusion, gateway | in=abstracts, publication_year=2022-2026, sort=cited | 1 | 77 |", log)
+        self.lines.clear()
+        lt.search("iot intrusion", n=10, sort="recent", where="titles")
+        self.assertIn("filter=title.search:iot+intrusion&sort=publication_date:desc", net.calls[-1])
+        self.assertIn("in their titles; the first", self.out())
 
 
 class FetchAndText(Workspace):

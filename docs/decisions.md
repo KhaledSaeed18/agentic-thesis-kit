@@ -180,3 +180,9 @@ Reason: the stage tells every later session where the thesis is; only the studen
 `lit.py claims` skips a number right after a label that names a part of a document (Chapter, Section, Part, Figure, Table, Appendix, RQ, Step, Phase, Stage, Week, Month, Semester, Page, p.), and the numbers listed or ranged after one ("Chapters 1 to 5", "Sections 2, 3 and 4"). Such a number is neither looked up in the sources nor reported as a number without a citation. A draft's text now ends at `## References` too, for the checks and for placing a draft.
 
 Reason: the proposal names the program's chapters and parts in plain text ("Part A delivers Chapters 1 to 5"), because it is never placed in Word, where cross-references would number them. Reporting those numbers as uncited would push writers to awkward wording to silence the check. A number after "Table" or "Section" is never a measured value.
+
+## D36. A sorted search looks in titles and abstracts (2026-12-06)
+
+`lit.py search` with `--sort cited` or `--sort recent` matches the words in titles and abstracts only (OpenAlex's `title_and_abstract.search` filter). A search sorted by relevance still looks in titles, abstracts and full texts. `--in titles|abstracts|all` chooses, and the search log records any choice other than `all` as `in=...`.
+
+Reason: OpenAlex's plain search also matches full texts. Sorted by citations, it listed famous works that only mention the words somewhere in their text: for "lightweight intrusion detection IoT gateway" (2022 to 2026), eight of the ten most cited results were about the metaverse, drones, agriculture or blockchain. The same search in titles and abstracts listed works on the topic. Both cost the same. The ideate skill's "ten most cited papers" depend on this.

@@ -47,7 +47,7 @@ For each kept idea, in turn:
    py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" search "WORDS" --years Y0-Y1 --sort cited -n 10
    py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" search "WORDS" --years Y0-Y1 --sort recent -n 10
    ```
-   Add a third search with other words if these miss the core of the idea. To read abstracts, add `--abstracts` with `-n 5`. Each search costs $0.001 of OpenAlex's free daily budget (about 100 searches a day without a key); the output says what is left. Plan about three searches per candidate.
+   Sorted searches look for the words in titles and abstracts. If the results are off the topic because the words have other senses, run the search again with `--in titles`. Add a third search with other words if these miss the core of the idea. To read abstracts, add `--abstracts` with `-n 5`. Each search costs $0.001 of OpenAlex's free daily budget (about 100 searches a day without a key); the output says what is left. Plan about three searches per candidate.
 3. **Find the evidence** in the results, or with a search aimed at it:
    - **data:** a public dataset, a simulator or hardware the students can get;
    - **baseline:** a published method the result would be compared with;
