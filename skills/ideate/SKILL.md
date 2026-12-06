@@ -58,7 +58,7 @@ For each kept idea, in turn:
    - **Problem:** one or two sentences: what goes wrong, and for whom.
    - **Method:** the method, and why it fits the problem.
    - **Data**, **Baseline:** each work cited as `[@key]`, with one line on what it gives.
-   - **Gap:** with its scope ("among the ten most cited works of 2022–2026 that the search found, none measured X on Y"), citing the works it rests on as `[@key]`.
+   - **Gap:** with its scope ("among the ten most cited works of 2022–2026 that the search found, none measured X on Y"), citing the works it rests on as `[@key]`. If a recent work already does what the candidate proposes, cite it, narrow the gap to what is left, and say what rests on abstracts only.
    - **Feasibility:** hardware, data size, skills and time, against what the program gives (the pack's facts; two students and about seven months for LIU MCCE).
    - **Novelty searches:** each search's words in backticks, exactly as `LIT search` ran them, then what it found and its limits.
 5. **Score each check** in the table: `met`, `unclear` or `not met`, with the evidence: a `[@key]`, a search, or the reasoning. Write `unclear` when the evidence does not settle it; never round it up. A candidate with a `not met` stays on the list, flagged.
@@ -74,7 +74,7 @@ Take the best-ranked candidates, as many as the pack's `topic.shortlist` (three 
 
 1. `IDEAS summary C1`. It makes `ideas/<title>.md` with the pack's sections and a "Most cited papers" heading, and prints the search to run.
 2. Fill in each section from the candidate, in plain words, about one page in all. Cite as `[@key]`.
-3. **The most cited papers:** take the candidate's most-cited search from step 3 (or run the one `IDEAS summary` printed). Add the works on the topic, up to the pack's `most_cited.count`, in one command: `LIT add ID1 ID2 ... --candidate --why "C1: one of the most cited, Y0-Y1"`. List them under the heading, one line each: `1. [@key]: what it gives this topic.` If fewer works are on the topic, list those and say so in the section.
+3. **The most cited papers:** take the candidate's most-cited search from step 3 (or run the one `IDEAS summary` printed). Keep only the works on the topic: a famous review of a wider field is not one. If fewer than the pack's `most_cited.count` are left, add those of a second most-cited search with other words (or `--in titles`). Add them in one command: `LIT add ID1 ID2 ... --candidate --why "C1: one of the most cited, Y0-Y1"`. List them under the heading, most cited first, one line each: `1. [@key]: what it gives this topic (N citations).` Above the list, name the searches and say which lines come from the title only and which from the abstract. If fewer works are on the topic, list those and say so in the section.
 4. `IDEAS refs ideas/<title>.md --write`. It writes the reference list from the records. Never type it.
 5. Run `IDEAS check` again until every file passes.
 
