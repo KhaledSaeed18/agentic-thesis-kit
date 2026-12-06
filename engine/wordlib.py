@@ -1,0 +1,460 @@
+"""Core helpers for driving desktop Microsoft Word through COM (pywin32).
+
+Rules these helpers enforce (docs/decisions.md, D10):
+- A document changes only through Word itself. Nothing here reads or writes a
+  .docx file's internals; every change is made by Word's own object model.
+- The template is read-only. Its SHA-256 (from the pack's profile) is checked
+  before and after every run, and the helpers refuse to open the template, or
+  a snapshot, for editing.
+- Each run starts its own Word instance and quits only that instance, so the
+  user's own Word windows are never touched. Documents are closed without
+  saving unless a save was asked for.
+
+Every helper takes the Project (workspace.load()) so that paths and names come
+from the workspace and the pack, never from this file.
+"""
+from __future__ import annotations
+
+import gc
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+import psutil
+import pythoncom
+import win32com.client
+import win32process
+
+from workspace import Project, sha256  # noqa: F401  (sha256 re-exported for callers)
+
+# --------------------------------------------------------------------------
+# Word constants (no type library needed)
+# --------------------------------------------------------------------------
+wdDoNotSaveChanges = 0
+wdAlertsNone = 0
+wdCharacter = 1
+wdCollapseEnd = 0
+wdExportFormatPDF = 17
+wdExportOptimizeForPrint = 0
+wdExportAllDocument = 0
+wdExportFromTo = 3
+wdExportDocumentContent = 0
+wdExportCreateHeadingBookmarks = 1
+wdAlignParagraphJustify = 3
+wdAlignRowCenter = 1
+wdNoHighlight = 0
+wdUndefined = 9999999
+wdWithInTable = 12
+wdFieldRef = 3
+wdFieldSequence = 12
+
+
+def heading_style_constant(level: int) -> int:
+    """WdBuiltinStyle constant for Heading 1..9."""
+    if not 1 <= level <= 9:
+        raise ValueError("heading level must be 1..9")
+    return -(level + 1)
+
+
+# --------------------------------------------------------------------------
+# The template check and test copies
+# --------------------------------------------------------------------------
+class TemplateChanged(RuntimeError):
+    """The read-only template no longer has the hash its profile records."""
+
+
+def check_template(proj: Project, quiet: bool = False) -> str:
+    """Raise TemplateChanged unless the pack's template, and the workspace's
+    read-only copy of it, both still have the profile's SHA-256."""
+    want = proj.profile.sha256
+    for path in {proj.profile.template_file.resolve(), proj.paths["template"].resolve()}:
+        if not path.exists():
+            if path == proj.profile.template_file.resolve():
+                raise TemplateChanged(f"the pack's template is missing: {path}")
+            continue
+        digest = sha256(path)
+        if digest != want:
+            raise TemplateChanged(
+                f"TEMPLATE CHANGED: {path} has SHA-256 {digest}, but the profile says {want}. "
+                "Stop: the template must never change. Restore it (from the pack, or from git) "
+                "before doing anything else.")
+    if not quiet:
+        print(f"[template] unchanged (sha256 {want[:12]}...)")
+    return want
+
+
+def make_test_copy(proj: Project, name: str, source: Path | None = None) -> Path:
+    """Byte copy of the template (default) or another .docx into the test folder.
+    The source is only read, never opened for writing; a copy of the template is
+    checked against the profile's hash."""
+    source = Path(source) if source else proj.paths["template"]
+    proj.test_dir.mkdir(parents=True, exist_ok=True)
+    dest = proj.test_dir / (name if name.lower().endswith(".docx") else name + ".docx")
+    if proj.is_protected(dest):
+        raise PermissionError(f"refusing to write {dest}")
+    data = source.read_bytes()
+    if source.resolve() in {proj.paths["template"].resolve(), proj.profile.template_file.resolve()}:
+        import hashlib
+        if hashlib.sha256(data).hexdigest() != proj.profile.sha256:
+            raise TemplateChanged("the template does not match its profile's hash; not copying it")
+    dest.write_bytes(data)
+    return dest
+
+
+def lock_files(folder: Path) -> list[Path]:
+    """Word's owner/lock files (~$name.docx) in a folder."""
+    return sorted(Path(folder).glob("~$*"))
+
+
+def own_lock_files(path: Path) -> list[Path]:
+    """The lock file of one document. Word names it "~$" plus the file name,
+    without its first one or two characters when the name is long."""
+    path = Path(path)
+    names = {f"~${path.name}", f"~${path.name[1:]}", f"~${path.name[2:]}"}
+    return [p for p in lock_files(path.parent) if p.name in names]
+
+
+# --------------------------------------------------------------------------
+# A Word instance of our own
+# --------------------------------------------------------------------------
+def _detach(obj) -> None:
+    """Release a COM object now, so that a caller who still holds it gets a
+    Python error instead of a call into a Word that has quit. A document
+    object kept alive past its session made the next Word session crash."""
+    try:
+        if obj is not None and "_oleobj_" in obj.__dict__:
+            obj.__dict__["_oleobj_"] = None
+    except Exception:
+        pass
+
+
+def _word_pids() -> set[int]:
+    return {p.pid for p in psutil.process_iter(["name"]) if (p.info["name"] or "").upper() == "WINWORD.EXE"}
+
+
+class WordSession:
+    """A Word instance started by us. Use as a context manager:
+
+        with WordSession(proj) as ws:
+            doc = ws.open(path)            # editable
+            ...
+            ws.save(doc)
+        # every document closed without saving, instance quit, template re-checked
+
+    Any Word process that was running before is left alone.
+    """
+
+    def __init__(self, proj: Project, visible: bool = True, check: bool = True):
+        self.proj = proj
+        self.visible = visible
+        self.check = check
+        self.word = None
+        self.pid: int | None = None
+        self._others: set[int] = set()
+        self._docs: list = []      # open documents
+        self._opened: list = []    # every document object handed out (detached on exit)
+
+    def __enter__(self) -> "WordSession":
+        if self.check:
+            check_template(self.proj)
+        pythoncom.CoInitialize()
+        self._others = _word_pids()
+        self.word = win32com.client.DispatchEx("Word.Application")  # always a new process
+        new = _word_pids() - self._others
+        self.pid = next(iter(new)) if len(new) == 1 else None
+        self.word.Visible = self.visible
+        self.word.DisplayAlerts = wdAlertsNone
+        if self._others:
+            print(f"[word] other Word processes left alone: {sorted(self._others)}")
+        print(f"[word] started own Word instance, PID {self.pid}")
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        try:
+            for doc in list(self._docs):
+                try:
+                    doc.Close(SaveChanges=wdDoNotSaveChanges)
+                except Exception:
+                    pass
+            self._docs.clear()
+            for doc in self._opened:
+                _detach(doc)
+            self._opened.clear()
+            gc.collect()  # release unreachable COM objects while this Word still runs
+            try:
+                self.word.Quit(SaveChanges=wdDoNotSaveChanges)
+            except Exception:
+                pass
+            _detach(self.word)
+            self.word = None
+            self._wait_for_exit()
+        finally:
+            pythoncom.CoUninitialize()
+            if self.check:
+                check_template(self.proj)
+
+    def _wait_for_exit(self, timeout: float = 30) -> None:
+        if self.pid is None:
+            return
+        end = time.time() + timeout
+        while time.time() < end:
+            if not psutil.pid_exists(self.pid):
+                print(f"[word] own instance {self.pid} has quit")
+                return
+            time.sleep(0.5)
+        print(f"[word] WARNING: own instance {self.pid} still running after {timeout}s; ending it")
+        try:
+            psutil.Process(self.pid).kill()
+        except psutil.Error:
+            pass
+
+    def _note_pid(self, doc) -> None:
+        # Confirm the PID from the document window when the process diff was ambiguous.
+        if self.pid is None:
+            try:
+                _, pid = win32process.GetWindowThreadProcessId(doc.ActiveWindow.Hwnd)
+                if pid not in self._others:
+                    self.pid = pid
+            except Exception:
+                pass
+
+    def open(self, path: Path | str, read_only: bool = False):
+        path = Path(path).resolve()
+        if not path.exists():
+            raise FileNotFoundError(path)
+        if self.proj.is_protected(path) and not read_only:
+            raise PermissionError(f"{path.name} is read-only (the template or a snapshot); open it with read_only=True")
+        if not read_only and own_lock_files(path):
+            locks = [p.name for p in own_lock_files(path)]
+            raise RuntimeError(f"lock file {locks} next to {path.name}: is the document open in Word? Close it first.")
+        doc = self.word.Documents.Open(
+            FileName=str(path), ConfirmConversions=False, ReadOnly=read_only,
+            AddToRecentFiles=False, Visible=True,
+        )
+        if not read_only and doc.ReadOnly:
+            doc.Close(SaveChanges=wdDoNotSaveChanges)
+            raise RuntimeError(f"Word opened {path.name} read-only (is it open in another window?)")
+        self._docs.append(doc)
+        self._opened.append(doc)
+        self._note_pid(doc)
+        print(f"[word] opened {path.name} ({'read-only' if read_only else 'editable'})")
+        return doc
+
+    def save(self, doc) -> None:
+        path = Path(doc.FullName)
+        if self.proj.is_protected(path) or doc.ReadOnly:
+            raise PermissionError(f"refusing to save {path.name}")
+        doc.Save()
+        print(f"[word] saved {path.name}")
+
+    def close(self, doc, save: bool = False) -> None:
+        if save:
+            self.save(doc)
+        path = Path(doc.FullName)
+        doc.Close(SaveChanges=wdDoNotSaveChanges)
+        self._docs.remove(doc)
+        time.sleep(0.5)
+        left = own_lock_files(path)
+        if left:
+            print(f"[word] WARNING: lock file still present: {[p.name for p in left]}")
+
+
+@contextmanager
+def edit(proj: Project, path: Path | str, visible: bool = True):
+    """Open one document for editing; save and close it if the block succeeds.
+    If the block raises, the document is closed WITHOUT saving."""
+    with WordSession(proj, visible=visible) as ws:
+        doc = ws.open(path)
+        yield ws, doc
+        ws.close(doc, save=True)
+
+
+# --------------------------------------------------------------------------
+# Reading and changing text, through Word
+# --------------------------------------------------------------------------
+def style_name(p) -> str:
+    """A paragraph's style display name without aliases."""
+    return p.Style.NameLocal.split(",")[0].strip()
+
+
+def para_text(p) -> str:
+    """A paragraph's visible text without the paragraph and end-of-cell marks."""
+    return p.Range.Text.rstrip("\r\x07")
+
+
+def content_range(p):
+    """The paragraph's range minus its paragraph mark / end-of-cell mark."""
+    r = p.Range.Duplicate
+    while r.End > r.Start and r.Text and r.Text[-1] in "\r\x07":
+        r.MoveEnd(wdCharacter, -1)
+    return r
+
+
+def find_paragraphs(doc, text: str, how: str = "exact") -> list[int]:
+    """1-based indices of paragraphs whose text matches (exact|startswith|contains)."""
+    hits = []
+    for i, p in enumerate(doc.Paragraphs, start=1):
+        t = para_text(p).strip()
+        if (how == "exact" and t == text) or (how == "startswith" and t.startswith(text)) or (
+            how == "contains" and text in t
+        ):
+            hits.append(i)
+    return hits
+
+
+def replace_paragraph_text(doc, index: int, new_text: str, expect_old: str | None = None,
+                           clear_highlight: bool = True) -> dict:
+    """Replace the text of paragraph `index` (1-based) in place, keeping its style.
+
+    - The paragraph mark (and so the paragraph style and its formatting) stays.
+    - `expect_old` guards against editing the wrong paragraph.
+    - Templates mark placeholders with highlighting; it is removed from the new
+      text by default (no new text may be highlighted).
+    - Refuses paragraphs that contain fields (they would be destroyed).
+    """
+    p = doc.Paragraphs(index)
+    old = para_text(p)
+    if expect_old is not None and old.strip() != expect_old.strip():
+        raise ValueError(f"paragraph {index} is {old!r}, expected {expect_old!r}")
+    r = content_range(p)
+    if r.Fields.Count:
+        raise ValueError(f"paragraph {index} contains {r.Fields.Count} field(s); not replacing")
+    style_before = p.Style.NameLocal
+    r.Text = new_text
+    if clear_highlight:
+        r.HighlightColorIndex = wdNoHighlight
+    style_after = doc.Paragraphs(index).Style.NameLocal
+    if style_after != style_before:
+        raise RuntimeError(f"style changed {style_before!r} -> {style_after!r} in paragraph {index}")
+    return {"index": index, "style": style_after, "old": old, "new": para_text(doc.Paragraphs(index))}
+
+
+# --------------------------------------------------------------------------
+# Tables: kept whole, and the optional table design (workspace settings)
+# --------------------------------------------------------------------------
+def apply_table_settings(t, report: dict) -> None:
+    """Apply the workspace's table settings to a new table:
+    - table_design: a Word built-in table style and its options, as Word's Table
+      Design gallery applies it (a supervisor or project choice, never the pack's);
+    - keep_tables_whole: rows never break across pages, and every row but the
+      last keeps with the next (invisible; only affects page breaks).
+    Applying a design resets the row break setting and the table's centring, so
+    both are put back."""
+    design = report.get("table_design")
+    if design:
+        left = t.Rows.LeftIndent
+        t.Style = design["style"]
+        for k, v in (design.get("options") or {}).items():
+            setattr(t, k, bool(v))
+        t.Rows.Alignment = wdAlignRowCenter
+        t.Rows.LeftIndent = left
+    if report.get("keep_tables_whole", True):
+        t.Rows.AllowBreakAcrossPages = False
+        for r in range(1, t.Rows.Count):
+            t.Rows(r).Range.ParagraphFormat.KeepWithNext = True
+
+
+def table_problems(t, report: dict) -> list[str]:
+    """How a chapter table differs from the workspace's table settings."""
+    out = []
+    design = report.get("table_design")
+    if design:
+        name = t.Style.NameLocal if t.Style else None
+        if name != design["style"]:
+            out.append(f"table style {name!r}, but the workspace's table design is {design['style']!r}")
+        for k, v in (design.get("options") or {}).items():
+            if bool(getattr(t, k)) != bool(v):
+                out.append(f"{k} = {bool(getattr(t, k))}, the table design says {bool(v)}")
+        if t.Rows.Alignment != wdAlignRowCenter:
+            out.append(f"rows aligned {t.Rows.Alignment}, not centred")
+    if report.get("keep_tables_whole", True) and t.Rows.AllowBreakAcrossPages:
+        out.append("rows may break across pages (keep_tables_whole is on)")
+    return out
+
+
+# --------------------------------------------------------------------------
+# Update everything (select all + F9, then the table of contents and the lists)
+# --------------------------------------------------------------------------
+def story_ranges(doc):
+    for story in doc.StoryRanges:
+        r = story
+        while r is not None:
+            yield r
+            try:
+                r = r.NextStoryRange
+            except Exception:
+                r = None
+
+
+def update_all(doc) -> dict:
+    """Update every field in every story, then the table of contents and the
+    lists of figures and tables ("Update entire table"), then page numbers."""
+    doc.Repaginate()
+    n_fields = 0
+    for r in story_ranges(doc):
+        n_fields += r.Fields.Count
+        r.Fields.Update()
+    for toc in doc.TablesOfContents:
+        toc.Update()
+    for tof in doc.TablesOfFigures:
+        tof.Update()
+    doc.Repaginate()
+    for toc in doc.TablesOfContents:
+        toc.UpdatePageNumbers()
+    for tof in doc.TablesOfFigures:
+        tof.UpdatePageNumbers()
+    errors = field_errors(doc)
+    print(f"[update] {n_fields} fields, {doc.TablesOfContents.Count} table(s) of contents, "
+          f"{doc.TablesOfFigures.Count} list(s) of figures/tables updated; {len(errors)} 'Error!' results")
+    return {"fields": n_fields, "errors": errors}
+
+
+def field_errors(doc) -> list[dict]:
+    """Fields whose result shows 'Error!' (in all stories)."""
+    out = []
+    for r in story_ranges(doc):
+        for f in r.Fields:
+            try:
+                res = f.Result.Text
+            except Exception:
+                continue
+            if "Error!" in res:
+                out.append({"code": f.Code.Text.strip(), "result": res.strip()[:80], "start": f.Result.Start,
+                            "story": r.StoryType})
+    return out
+
+
+# --------------------------------------------------------------------------
+# PDF export for visual checks
+# --------------------------------------------------------------------------
+def export_pdf(doc, out: Path | str, from_page: int | None = None, to_page: int | None = None) -> Path:
+    out = Path(out).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    kw = dict(OutputFileName=str(out), ExportFormat=wdExportFormatPDF, OpenAfterExport=False,
+              OptimizeFor=wdExportOptimizeForPrint, Item=wdExportDocumentContent, IncludeDocProps=True,
+              KeepIRM=True, CreateBookmarks=wdExportCreateHeadingBookmarks, DocStructureTags=True,
+              BitmapMissingFonts=True, UseISO19005_1=False)
+    if from_page:
+        kw.update(Range=wdExportFromTo, From=from_page, To=to_page or from_page)
+    else:
+        kw.update(Range=wdExportAllDocument)
+    doc.ExportAsFixedFormat(**kw)
+    print(f"[pdf] wrote {out}")
+    return out
+
+
+def pdf_pages_to_png(pdf: Path | str, out_dir: Path | str, pages: list[int] | None = None,
+                     dpi: int = 110) -> list[Path]:
+    """Render PDF pages (1-based) to PNG with PyMuPDF, for checks by eye."""
+    import pymupdf
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    doc = pymupdf.open(str(pdf))
+    pages = pages or list(range(1, doc.page_count + 1))
+    files = []
+    for n in pages:
+        pix = doc[n - 1].get_pixmap(dpi=dpi)
+        f = out_dir / f"{Path(pdf).stem}_p{n:02d}.png"
+        pix.save(str(f))
+        files.append(f)
+    return files

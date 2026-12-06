@@ -74,3 +74,7 @@ v0.1 is built and tested on the maintainer's desktop Microsoft 365 Word on Windo
 ## D19. The engine runs with `py`, not `py -I` (2026-12-06)
 
 Python's isolated mode hides the user's site-packages, where `doctor` installs pywin32 and the other packages. Engine scripts run with plain `py` and add their own folder to Python's path. The repository's leak check still runs with `py -I`, because it needs only the standard library.
+
+## D21. Word sessions release every document object before Word quits (2026-12-06)
+
+A Python reference to a document from a Word session that had quit made the next Word session crash or hang (found by the self-test). `WordSession` now detaches every document object it handed out, and collects unreachable COM objects, before it quits Word. A caller that keeps such an object gets a Python error instead of a crash.
