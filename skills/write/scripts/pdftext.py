@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Extract the text of each PDF into <out_dir>/<pdf name>.txt, with PyMuPDF.
 
-One UTF-8 .txt per PDF, named after the PDF, pages joined by a newline. Files
-already extracted are skipped, so copies of a paper in several folders count
+One UTF-8 .txt per PDF, named after the PDF, with a form feed (\\f) between
+pages, so a match can be traced to its page, as the literature engine does
+(engine/papers.py). Files already extracted are skipped, so copies of a paper in several folders count
 once (use --force to extract again). Typographic ligatures (U+FB00-FB06, such
 as the "fi" ligature in "efficient") are expanded to plain letters; otherwise
 overlap_check.py would split those words and miss a copied sentence.
@@ -52,7 +53,7 @@ def main() -> int:
             continue
         try:
             with pymupdf.open(path) as doc:
-                text = "".join(page.get_text("text") + "\n" for page in doc).translate(LIGATURES)
+                text = "\f".join(page.get_text("text") for page in doc).translate(LIGATURES)
         except Exception as e:  # noqa: BLE001  (report and go on)
             print(f"could not open: {path} ({e})")
             failed += 1
