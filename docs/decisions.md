@@ -48,3 +48,25 @@ The modules are skills in the open Agent Skills format, so other agents can use 
 ## D10. Word is changed only through Word (2026-12-06)
 
 The report module works through Word's object model (COM), never by editing a `.docx` file's internals, and never changes a template. This keeps Word's own fields, captions, cross-references and lists correct.
+
+## D11. Students install the kit; they do not clone it (2026-12-06)
+
+A student installs the kit once as a Claude Code plugin from this repository's marketplace, then works in a separate folder of their own (the workspace, D7). Cloning mixes the kit with the thesis: every update becomes a merge conflict, and a thesis can end up in a public fork. Cloning is for contributors only. Other agents get the same skills with `npx skills add KhaledSaeed18/agentic-thesis-kit`. The student flow is in `design.md`, section 8.
+
+## D12. The plugin is named `thesis` (2026-12-06)
+
+Commands read `/thesis:start`, `/thesis:status`, `/thesis:write` and so on; the install id is `thesis@agentic-thesis-kit`. Short and obvious for students.
+
+## D13. The Python engine ships inside the plugin (2026-12-06)
+
+For v0.1 the engine lives in the plugin, so students install nothing beyond the Python packages that `doctor` installs after asking. A PyPI package comes later only if a real need appears.
+
+## D14. Word support is tested on one machine first (2026-12-06)
+
+v0.1 is built and tested on the maintainer's desktop Microsoft 365 Word on Windows. Other Word versions are listed as untested until someone tests them.
+
+## D15. A fictional demo thesis, and public sources for the LIU pack (2026-12-06)
+
+- Tests and examples use a fictional thesis on lightweight intrusion detection for home IoT networks, under `examples/demo-thesis/`.
+- The LIU pack's course facts (CENG695A and CENG695B: parts, deliverables, grading) come from the public thesis guide on the MCCE site, not from private course files.
+- Code is ported file by file from the maintainer's own earlier work and cleaned (D9).

@@ -85,7 +85,7 @@ Planned layout, to be checked against the current Claude Code plugin docs when i
 
 ```
 .claude-plugin/
-  plugin.json          the plugin; a short name such as "thesis" gives commands like /thesis:ideate
+  plugin.json          the plugin, named "thesis" (D12), so commands read /thesis:ideate
   marketplace.json     this repository as a one-plugin marketplace
 skills/<module>/       SKILL.md, plus scripts/ and references/ where needed
 agents/                subagents (paper reader, claim checker)
@@ -97,10 +97,25 @@ docs/
 scripts/               maintenance of this repository (the leak check)
 ```
 
-How students will install it:
-- **Claude Code:** add this repository as a plugin marketplace, then install the plugin from it.
-- **Other agents:** install the skills from this repository with the `skills` command-line tool (`npx skills add KhaledSaeed18/agentic-thesis-kit`).
-- **Python:** `doctor` installs what the engine needs (pywin32, PyMuPDF, a BibTeX parser). A PyPI package can come later if useful (the name was free on 2026-12-06).
+### How a student uses the kit (D11)
+
+Students install the kit once and keep their thesis in a separate folder; they do not clone this repository. The commands below follow the Claude Code plugin docs as read on 2026-12-06; check them again when the plugin is built.
+
+1. **Requirements, once:** Windows, desktop Microsoft Word, Claude Code (the desktop app's Code tab, the terminal or VS Code) on a paid Claude plan, Python, and Git (recommended).
+2. **Install, once:**
+   ```powershell
+   claude plugin marketplace add KhaledSaeed18/agentic-thesis-kit
+   claude plugin install thesis@agentic-thesis-kit
+   ```
+   The same can be done from the `/plugin` panel inside Claude Code. A plugin installed for the user works in the terminal, the desktop app's local sessions and VS Code on that computer. Cloud sessions do not load it.
+3. **Start:** make an empty folder, open it in Claude Code, and type `/thesis:start` (or say "I want to start my thesis"). The kit asks where the students are (nothing yet, an idea, sources, only the report, a report to fix), which pack, Part A or B, the team and the supervisor. It runs `doctor` (Word, Python, packages, installed after asking), then creates the workspace (section 10): `thesis.yaml`, a generated `CLAUDE.md` and `AGENTS.md`, the folders, a working copy of the template, and optionally a private git repository.
+4. **Every day:** open the thesis folder and talk ("find papers on …", "write section 3.2", "the supervisor said …"). Skills start from what the student says; commands are shortcuts: `/thesis:status` (where am I, what is next), `/thesis:ideate`, `/thesis:literature`, `/thesis:write`, `/thesis:report`, `/thesis:meeting`. A new session picks up where the last one stopped, because the workspace records its stage.
+5. **Updates** come through the plugin system and never touch the workspace.
+
+- **The second student of a pair:** a project setting in the workspace's `.claude/settings.json` may make Claude Code offer the kit to a teammate who opens the shared repository. To be confirmed in the docs.
+- **Other agents:** `npx skills add KhaledSaeed18/agentic-thesis-kit` installs the same skills, without the Claude Code hooks and subagents.
+- **Python:** the engine ships inside the plugin (D13); `doctor` installs what it needs (pywin32, PyMuPDF, a BibTeX parser) after asking.
+- **Contributors** clone the repository and load the plugin from its folder with `claude --plugin-dir .`.
 
 ## 9. The report module on Windows
 
@@ -203,10 +218,10 @@ chapters:
 
 ## 15. Open questions
 
-- The plugin's short name (`thesis`?).
-- The Python engine inside the plugin, or as a PyPI package.
+Settled on 2026-12-06: the plugin name (`thesis`, D12), the place of the Python engine (inside the plugin, D13), Word support (tested on one machine first, D14), and the demo thesis (D15).
+
 - How to move a report that is already placed into a new template.
-- Which Word versions to support and test.
+- Whether the workspace's project settings can offer the kit to the second student of a pair (section 8).
 - Whether to support LaTeX templates at all.
 - macOS, later.
 - How the MCCE site links to the kit, later.
