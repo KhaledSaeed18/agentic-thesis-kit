@@ -87,6 +87,10 @@ A pack describes only what the university's template defines. A table design one
 
 Python's isolated mode hides the user's site-packages, where `doctor` installs pywin32 and the other packages. Engine scripts run with plain `py` and add their own folder to Python's path. The repository's leak check still runs with `py -I`, because it needs only the standard library.
 
+## D20. The workspace module is named `start` (2026-12-06)
+
+The design's `init` module is the `start` skill, so the command reads `/thesis:start`, which says what a student does. `engine/kit.py init` is the script behind it.
+
 ## D21. Word sessions release every document object before Word quits (2026-12-06)
 
 A Python reference to a document from a Word session that had quit made the next Word session crash or hang (found by the self-test). `WordSession` now detaches every document object it handed out, and collects unreachable COM objects, before it quits Word. A caller that keeps such an object gets a Python error instead of a crash.

@@ -62,8 +62,9 @@ Every rule has an ID and a source (the template, a syllabus, a meeting date), so
 
 | Module | Needs | Makes | Can import instead |
 |---|---|---|---|
-| `init` | nothing | a workspace, `thesis.yaml`, the generated brief | an existing folder |
+| `start` | nothing | a workspace, `thesis.yaml`, the generated brief (D20) | an existing folder |
 | `doctor` | nothing | a check of Word, Python, packages and paths, with fixes | — |
+| `status` | a workspace | where the thesis stands and what is next | — |
 | `ideate` | the pack's topic domains, or the students' interests | 3–5 candidates, each with a problem sentence, method, data or testbed, baseline, feasibility (a laptop, two semesters) and a novelty check against the most cited recent papers; one-page summaries for the first supervisor meeting | the students' own ideas |
 | `proposal` | a chosen topic | a proposal draft and its first sources | an existing proposal |
 | `literature` | a topic and research questions | papers filed by subject, a catalogue, bib entries, notes with exact numbers and where they are in each PDF, a list of gaps, a survey report | a folder of PDFs, a BibTeX or Zotero export |
@@ -75,7 +76,7 @@ Every rule has an ID and a source (the template, a syllabus, a meeting date), so
 
 Later: `figures`, `experiments`, `presentation`, `defense`.
 
-Entry points a student can name: "I have nothing yet", "I have an idea", "I have my sources", "I only need to write the report", "I have a report to fix". `init` asks which one and sets up only what that path needs.
+Entry points a student can name: "I have nothing yet", "I have an idea", "I have my sources", "I only need to write the report", "I have a report to fix". `start` asks which one and sets up only what that path needs.
 
 The module order follows the thesis stages already described on the MCCE site. Linking the two is a later step.
 
@@ -127,21 +128,32 @@ Students install the kit once and keep their thesis in a separate folder; they d
 
 ## 10. The workspace
 
-Created by `init`. A private git repository is recommended. Git cannot merge Word files, so only one person changes the report at a time.
+Created by `start` (`engine/kit.py init`), which never overwrites a file. A private git repository is recommended. Git cannot merge Word files, so only one person changes the report at a time.
 
 ```yaml
-# thesis.yaml (example)
+# thesis.yaml (example; `start` writes it with comments)
 kit_version: 0.1.0
+created: 2026-12-06
 pack: liu-mcce
 template: cce-2025-2026
 citation_style: ieee
 language: en
+title: ""
 team:
-  - name: Student One
-  - name: Student Two
-stage: literature        # ideate | proposal | literature | write | report
+  - name: "Student One"
+  - name: "Student Two"
+supervisor: ""
+part: A                  # the course part now under way
+entry: report            # nothing | idea | sources | report | fix
+stage: write             # ideate | proposal | literature | write | report
 platform: windows
+report:                  # the supervisor and project layers (D17)
+  keep_tables_whole: true
+  figure_width: 0.95
+  table_design: null     # or {style: <a Word table style>, options: {...}}
 ```
+
+Folders: `ideas/`, `sources/` (`references.bib`, `papers/`), `notes/`, `drafts/` (Markdown chapter drafts, `figures/`), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`), `log/` (`CHANGELOG.md`, `meetings/`) and `.cache/` (not versioned). `paths:` in `thesis.yaml` may move any of them.
 
 ## 11. Packs and template profiles
 
@@ -210,7 +222,7 @@ chapters:
 
 | Version | Content | Done when |
 |---|---|---|
-| **0.1 Foundations** | plugin and marketplace skeleton; `init`, `doctor`; the LIU MCCE pack with the CCE 2025–2026 template profile; the report engine, driven by the profile; `write`; the demo thesis | on Windows, a student installs the kit, sets up a workspace with the LIU pack, writes a chapter from given sources and places it in the template, with the audit and link check passing, all shown on the demo thesis |
+| **0.1 Foundations** | plugin and marketplace skeleton; `start`, `doctor`, `status`; the LIU MCCE pack with the CCE 2025–2026 template profile; the report engine, driven by the profile; `write`; the demo thesis | on Windows, a student installs the kit, sets up a workspace with the LIU pack, writes a chapter from given sources and places it in the template, with the audit and link check passing, all shown on the demo thesis |
 | **0.2 Literature** | `literature`, bibliography handling, `audit` | a topic goes in; filed papers, a catalogue, notes, a bib and a gap list come out |
 | **0.3 Ideas and proposal** | `ideate`, `proposal` | a course or interest goes in; checked candidates and a proposal draft come out |
 | **0.4 Supervisor and progress** | `supervisor`, `progress` | meeting notes become rules the other modules follow |

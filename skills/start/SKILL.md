@@ -1,0 +1,61 @@
+---
+name: start
+description: Start a thesis workspace in the current folder with agentic-thesis-kit. Use when a student says they want to start their thesis, set up the kit, or begin a new thesis folder. Asks where the students are and which program pack to use, checks the machine (Word, Python, packages), then creates the workspace (thesis.yaml, the brief, folders, a read-only copy of the university's Word template and a working report). Never overwrites anything.
+---
+
+# Start a thesis workspace
+
+The kit's folder is `${CLAUDE_PLUGIN_ROOT}` (in Claude Code; with another agent, the folder this kit was installed in). Run its scripts with `py` on Windows, never `py -I`.
+
+Work through the steps in order. Each step says what must be true before the next one.
+
+## 1. Check the folder
+
+- Look for `thesis.yaml` in the current folder and the folders above it. If one exists, this is already a workspace: say so, run the `status` skill instead, and stop.
+- List what is in the folder. If it is not empty, show the student the list and ask whether to make the workspace here anyway. The kit never overwrites a file, but the student should know what is already there.
+
+## 2. Ask the student
+
+Ask these together, in one message (use a question form if the agent has one). Say the names are kept only in this folder.
+
+1. **Where are you?** One of: I have nothing yet (`nothing`), I have an idea (`idea`), I have my sources (`sources`), I only need to write the report (`report`), I have a report to fix (`fix`).
+2. **Which program?** Show the packs: `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" packs`. If the student's program has no pack, say that only the listed programs are supported for now, and stop.
+3. **Which part** of the course is under way (A or B), if the pack has parts.
+4. **The team's names** (optional), the **supervisor's name** (optional) and a **working title** if there is one.
+
+## 3. Check the machine
+
+Run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" doctor`.
+
+- Every line `[ok]`: go on.
+- Missing Python packages: show the list and ask the student whether to install them for their user account. Only after a clear yes, run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" doctor --install`, then run `doctor` again.
+- No Word or not Windows: say that writing and sources work anywhere, but placing text in the Word report needs Windows with desktop Word. Go on if the student agrees.
+- Anything else: explain it in one sentence and follow the `doctor` skill.
+
+## 4. Create the workspace
+
+```
+py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" init . --pack PACK --entry ENTRY [--part A|B] [--member "NAME" ...] [--supervisor "NAME"] [--title "TITLE"]
+```
+
+Check the output: every file is listed as `made` or `kept`, and it ends with `template copy checked`. If it says the folder is already a workspace, stop and run `status`.
+
+What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `.gitignore`, and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `report/versions/`, `log/meetings/`, `.cache/`.
+
+## 5. Offer version control
+
+Ask whether to keep the workspace in a private git repository (recommended). Only after a yes: `git init`, then a first commit of everything. Tell the student that git cannot merge Word files, so only one person changes the report at a time. Never push anywhere without their OK.
+
+## 6. Say what comes next
+
+Give the student a short summary: where the workspace is, what was made, and the next step for their entry point.
+
+| Entry | Next step |
+|---|---|
+| `nothing` | Choose a topic. Read the pack's topic domains (`pack.yaml`, `topic:`) with the student. (The `ideate` module comes in kit version 0.3.) |
+| `idea` | Write the idea down in `ideas/` and find the first sources. (The `proposal` module comes in 0.3.) |
+| `sources` | Put the PDFs in `sources/papers/` and a checked entry for each in `sources/references.bib`. (The `literature` module comes in 0.2.) |
+| `report` | Write a chapter with the `write` skill, then place it with the `report` skill. |
+| `fix` | Bring the existing report in and check it with the `report` skill's audit. |
+
+Read the pack's template guide (`templates/<id>/guide.md` in the pack) before writing any chapter.
