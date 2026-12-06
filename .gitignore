@@ -18,3 +18,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# The demo thesis: downloaded papers and generated files stay local
+examples/demo-thesis/sources/papers/
+examples/demo-thesis/.cache/
+examples/demo-thesis/report/
