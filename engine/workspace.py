@@ -46,6 +46,7 @@ DEFAULT_PATHS = {
     "catalogue": "sources/catalogue.csv",
     "searches": "sources/searches.md",
     "notes": "notes",
+    "ideas": "ideas",
     "drafts": "drafts",
     "figures": "drafts/figures",
     "rules": "rules",
