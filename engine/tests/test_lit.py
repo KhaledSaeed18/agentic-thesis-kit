@@ -189,6 +189,62 @@ class FetchAndText(Workspace):
         self.assertIn("tried https://www.mdpi.com/", out)
         self.assertIn("-> sources/papers/datasets/neto2023ciciot2023.pdf", out)
 
+    def test_fetch_uses_the_students_own_copy(self):
+        # A PDF named after the key, anywhere under sources/papers/ (here the flat
+        # layout of a v0.1 workspace), is used where it is: no download, no move.
+        own = self.root / "sources" / "papers" / "mirsky2018kitsune.pdf"
+        if not tiny_pdf(own, ["Kitsune\nabout 1,000 packets per second", "page two"]):
+            self.skipTest("PyMuPDF is not installed")
+        net = FakeNet({r"arxiv\.org/pdf|doi\.org/10\.14722/ndss": (403, b"", {})})
+        lt = self.make(net)
+        lt.add(["10.14722/ndss.2018.23204"], subject="detection")
+        self.lines.clear()
+        self.assertEqual(lt.fetch(), 0, self.out())
+        self.assertFalse([u for u in net.calls if "arxiv.org/pdf" in u])
+        row = self.cat()["mirsky2018kitsune"]
+        self.assertEqual(row["pdf"], "sources/papers/mirsky2018kitsune.pdf")
+        self.assertIn("1,000 packets", (self.root / row["text"]).read_text(encoding="utf-8"))
+        self.assertFalse((self.root / "sources" / "papers" / "detection" / "mirsky2018kitsune.pdf").exists())
+        self.assertIn("already in your papers folder, not downloaded again: mirsky2018kitsune "
+                      "(sources/papers/mirsky2018kitsune.pdf)", self.out())
+
+    def test_read_a_page_or_a_phrase(self):
+        texts = self.root / ".cache" / "papers_text"
+        texts.mkdir(parents=True)
+        (texts / "paged.txt").write_text("Title page\fWe saw a peak of\n600,000 infections.\fEnd 600,000", "utf-8")
+        (texts / "pmc.txt").write_text("A Title\n## 3. Method\nWe ran 33 attacks.\n## 4. Results\n", "utf-8")
+        self.assertEqual(self.lit.read("paged", page=2), 0)
+        self.assertIn("## paged, page 2 of 3", self.out())
+        self.assertIn("We saw a peak of\n600,000 infections.", self.out())
+        self.lines.clear()
+        self.assertEqual(self.lit.read("paged", find="peak of 600,000"), 0)   # across a line break
+        self.assertIn("found 1 time (3 pages)", self.out())
+        self.assertIn("  p. 2: …", self.out())
+        self.lines.clear()
+        self.lit.read("paged", find="600,000")
+        self.assertIn("found 2 times", self.out())
+        self.assertIn("  p. 3: …", self.out())
+        self.lines.clear()
+        self.assertEqual(self.lit.read("pmc", find="33 attacks"), 0)
+        self.assertIn("  § 3. Method: …", self.out())
+        self.assertIn("no page numbers", self.out())
+        self.assertEqual(self.lit.read("paged", page=9), 1)
+        self.assertEqual(self.lit.read("pmc", page=1), 1)
+        self.assertEqual(self.lit.read("paged", find="not there"), 1)
+        self.assertEqual(self.lit.read("nobody", page=1), 1)
+
+    def test_add_files_an_imported_source_under_a_subject(self):
+        src = self.root / "export.bib"
+        src.write_text("@inproceedings{kitsune, title={Kitsune: An Ensemble of Autoencoders for Online Network"
+                       " Intrusion Detection}, author={Mirsky, Yisroel}, year={2018},"
+                       " doi={10.14722/ndss.2018.23204}}\n", encoding="utf-8")
+        self.assertEqual(self.lit.import_bib(src, subject=""), 0, self.out())
+        self.assertEqual(self.cat()["kitsune"]["subject"], "")
+        self.assertEqual(self.lit.add(["kitsune"], subject="detection"), 0)
+        row = self.cat()["kitsune"]
+        self.assertEqual((row["status"], row["subject"]), ("included", "detection"))
+        self.assertEqual(list(self.bib()), ["kitsune"])          # no second entry
+
     def test_fetch_lists_what_needs_a_browser(self):
         net = FakeNet({r"doi\.org/10\.14722/ndss": (200, b"<html>landing</html>", {"Content-Type": "text/html"}),
                        r"arxiv\.org/pdf": (403, b"", {})})

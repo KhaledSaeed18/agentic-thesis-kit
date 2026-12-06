@@ -12,11 +12,14 @@ Run it inside a workspace (the folder with thesis.yaml), with `py` on Windows:
   text [KEY ...]    extract the text of the PDFs in sources/papers/ (pages kept)
   list [--status S] the catalogue, with what each source still lacks
   note KEY          start notes/KEY.md (never overwrites)
+  read KEY [--page N] [--find TEXT]
+                    one page of a source's text, or every place a phrase occurs, with its page
   check-notes       check the notes and the gap list
   verify [KEY ...]  audit the bib entries against their records (never edits)
   claims DRAFT      check every number in a draft's cited sentences against the sources
   coverage [-n 15]  works the set cites often but lacks, and the most cited works citing it
-  import-bib FILE --subject S      bring in a BibTeX or Zotero export
+  import-bib FILE [--subject S]    bring in a BibTeX or Zotero export (file each one later
+                                   with `add KEY --subject S`)
   import-pdfs FOLDER --subject S   bring in a folder of PDFs (identified by their DOI or arXiv ID)
   budget            what is left of today's OpenAlex budget
 
@@ -407,7 +410,7 @@ class Lit:
             missing = set(keys) - {r["key"] for r in rows}
             for k in sorted(missing):
                 self.out(f"!! {k}: not in the catalogue (add it first)")
-        got, text_only, by_hand, datasets = [], [], [], []
+        got, had, text_only, by_hand, datasets = [], [], [], [], []
         for row in rows:
             key = row["key"]
             if row["pdf"] and (self.root / row["pdf"]).exists():
@@ -416,8 +419,12 @@ class Lit:
                 datasets.append(key)
                 continue
             dest = self.paths["papers"] / (row["subject"] or "general") / f"{key}.pdf"
-            if dest.exists():
-                row["pdf"] = self.rel(dest)
+            have = self._own_pdf(key, dest)
+            if have:                       # the students' own copy: used where it is, never moved
+                row["pdf"] = self.rel(have)
+                if not self.text_file(key).exists():
+                    self._extract(have, row)
+                had.append(f"{key} ({self.rel(have)})")
                 continue
             urls = []
             if row["oa_pdf"] and "arxiv.org" not in row["oa_pdf"]:
@@ -452,6 +459,8 @@ class Lit:
                 landing = row["oa_url"] or (f"https://doi.org/{row['doi']}" if row["doi"] else "")
                 by_hand.append((key, landing, dest, reasons))
         self.cat.save()
+        if had:
+            self.out(f"already in your papers folder, not downloaded again: {', '.join(had)}")
         self.out(f"downloaded {len(got)}: {', '.join(got) or '-'}")
         if text_only:
             self.out(f"text only, no PDF (page numbers unknown): {', '.join(text_only)}")
@@ -465,6 +474,50 @@ class Lit:
                     self.out(f"      tried {r}")
             self.out("then run `lit.py text` to extract their text.")
         return 1 if by_hand else 0
+
+    def read(self, key: str, page: int | None = None, find: str | None = None, width: int = 160) -> int:
+        """Show one page of a source's text, or every place a phrase occurs with
+        its page (and section, for text with headings). Line breaks inside the
+        phrase do not matter."""
+        f = self.text_file(key)
+        if not f.exists():
+            self.out(f"!! {key}: no text yet (run `lit.py fetch`, or `lit.py text` for a PDF you saved)")
+            return 1
+        text = f.read_text(encoding="utf-8")
+        pages = text.split(papers.PAGE_BREAK)
+        paged = len(pages) > 1
+        where = f"{len(pages)} pages" if paged else "no page numbers (Europe PMC text: cite the section)"
+        if page is not None:
+            if not paged or not 1 <= page <= len(pages):
+                self.out(f"!! {key}: there is no page {page} ({where})")
+                return 1
+            self.out(f"## {key}, page {page} of {len(pages)} (PDF page; the note says which copy)")
+            self.out(pages[page - 1].strip())
+            return 0
+        if not find:
+            self.out(f"{key}: {where}, {len(text):,} characters. Use --page N or --find TEXT.")
+            return 0
+        pat = re.compile(r"\s+".join(map(re.escape, find.split())), re.I)
+        hits = list(pat.finditer(text))
+        if not hits:
+            self.out(f"{key}: “{find}” not found ({where})")
+            return 1
+        self.out(f"{key}: “{find}” found {len(hits)} time{'s' if len(hits) > 1 else ''} ({where})")
+        for m in hits:
+            heads = re.findall(r"(?m)^#{1,4} (.+)$", text[:m.start()])
+            label = f"p. {papers.page_of(text, m.start())}" if paged else (f"§ {heads[-1].strip()}" if heads else "-")
+            context = re.sub(r"\s+", " ", text[max(0, m.start() - width):m.end() + width]).strip()
+            self.out(f"  {label}: …{context}…")
+        return 0
+
+    def _own_pdf(self, key: str, dest: Path) -> Path | None:
+        """A PDF named after the key that the students already have: in its
+        subject folder, or anywhere else under the papers folder."""
+        if dest.exists():
+            return dest
+        folder = self.paths["papers"]
+        found = sorted(folder.rglob(f"{key}.pdf")) if folder.exists() else []
+        return found[0] if found else None
 
     def _extract(self, pdf: Path, row: dict | None) -> str:
         out = self.text_file(pdf.stem)
@@ -924,6 +977,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--status", choices=catmod.STATUSES)
     s = sub.add_parser("note")
     s.add_argument("key")
+    s = sub.add_parser("read", help="one page of a source's text, or where a phrase occurs")
+    s.add_argument("key")
+    s.add_argument("--page", type=int)
+    s.add_argument("--find")
     sub.add_parser("check-notes")
     s = sub.add_parser("verify")
     s.add_argument("keys", nargs="*")
@@ -962,6 +1019,8 @@ def main(argv: list[str] | None = None) -> int:
             return lit.list_sources(a.status)
         if a.cmd == "note":
             return lit.note(a.key)
+        if a.cmd == "read":
+            return lit.read(a.key, a.page, a.find)
         if a.cmd == "check-notes":
             return lit.check_notes()
         if a.cmd == "verify":

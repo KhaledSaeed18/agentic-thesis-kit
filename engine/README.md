@@ -115,7 +115,7 @@ It also prints which chapter refers to which, for a review by eye. It changes no
 | `scholar.py` | The client for OpenAlex, Crossref, DataCite, doi.org, arXiv and Europe PMC: caching in `.cache/scholar/`, a polite pace per service, retries, the OpenAlex budget, PDF downloads that keep only PDFs (D23, D26) |
 | `records.py` | One record shape from every service; bib keys; BibTeX entries written from a record; the comparison of a bib entry with its record (D25, D27) |
 | `catalogue.py` | `sources/catalogue.csv`: every source considered, with its status and reason (D24) |
-| `papers.py` | The text of a PDF, with a form feed between pages; Europe PMC's full text; the DOIs and arXiv IDs on a paper's first pages |
+| `papers.py` | The text of a PDF, with a form feed between pages (and only there: control characters inside a page become spaces); Europe PMC's full text; the DOIs and arXiv IDs on a paper's first pages |
 | `claims.py` | The numbers in a draft's cited sentences, looked up in the cited sources' text and notes; the notes' and the gap list's checks (D27, D28) |
 | `lit.py` | The command line (below) |
 
@@ -127,11 +127,12 @@ py engine/lit.py fetch [KEY ...]                    # legal open-access copies, 
 py engine/lit.py text [KEY ...] [--force]           # text of the PDFs in sources/papers/
 py engine/lit.py list [--status included|candidate|excluded]
 py engine/lit.py note KEY                           # start notes/KEY.md; never overwrites
+py engine/lit.py read KEY [--page N] [--find TEXT]  # one page, or where a phrase is (its page)
 py engine/lit.py check-notes                        # the notes and notes/gaps.md
 py engine/lit.py verify [KEY ...]                   # the audit of the bib; never edits
 py engine/lit.py claims DRAFT [--verbose]           # the numbers of a draft against the sources
 py engine/lit.py coverage [-n 15]
-py engine/lit.py import-bib FILE --subject S
+py engine/lit.py import-bib FILE [--subject S]      # then file each: add KEY --subject S
 py engine/lit.py import-pdfs FOLDER --subject S
 py engine/lit.py budget
 ```
