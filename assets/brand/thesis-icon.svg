@@ -1,0 +1,60 @@
+<svg
+  aria-label="agentic-thesis-kit"
+  role="img"
+  viewBox="0 0 512 512"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <!-- Family frame: the tile, the four-node cross and the palette of the MCCE site's icon. -->
+  <rect
+    fill="#fff7e8"
+    height="480"
+    rx="70"
+    stroke="#1a1815"
+    stroke-width="18"
+    width="480"
+    x="16"
+    y="16"
+  />
+
+  <g stroke="#1a1815" stroke-linecap="square" stroke-width="16">
+    <line x1="256" x2="256" y1="256" y2="106" />
+    <line x1="256" x2="406" y1="256" y2="256" />
+    <line x1="256" x2="256" y1="256" y2="406" />
+    <line x1="256" x2="106" y1="256" y2="256" />
+  </g>
+
+  <rect fill="#e63946" height="70" rx="14" stroke="#1a1815" stroke-width="12" width="70" x="221" y="71" />
+  <rect fill="#ffdc58" height="70" rx="14" stroke="#1a1815" stroke-width="12" width="70" x="371" y="221" />
+  <rect fill="#01ffcc" height="70" rx="14" stroke="#1a1815" stroke-width="12" width="70" x="221" y="371" />
+  <rect fill="#c4a1ff" height="70" rx="14" stroke="#1a1815" stroke-width="12" width="70" x="71" y="221" />
+
+  <!-- This project's hub: the thesis, a page with a folded corner and three lines of text. -->
+  <path
+    d="M194,192 Q194,178 208,178 H278 L318,218 V320 Q318,334 304,334 H208 Q194,334 194,320 Z"
+    fill="#ff9f1c"
+    stroke="#1a1815"
+    stroke-linejoin="round"
+    stroke-width="14"
+  />
+  <path
+    d="M278,178 V218 H318"
+    fill="#fff7e8"
+    stroke="#1a1815"
+    stroke-linejoin="round"
+    stroke-width="12"
+  />
+  <g stroke="#1a1815" stroke-linecap="round" stroke-width="12">
+    <line x1="220" x2="292" y1="250" y2="250" />
+    <line x1="220" x2="292" y1="278" y2="278" />
+    <line x1="220" x2="266" y1="306" y2="306" />
+  </g>
+
+  <!-- This project's corner mark: a spark, for the agents. -->
+  <path
+    d="M410,56 Q418.28,93.72 456,102 Q418.28,110.28 410,148 Q401.72,110.28 364,102 Q401.72,93.72 410,56 Z"
+    fill="#ffdc58"
+    stroke="#1a1815"
+    stroke-linejoin="round"
+    stroke-width="10"
+  />
+</svg>
