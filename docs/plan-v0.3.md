@@ -1,6 +1,6 @@
 # Plan for v0.3: Ideas and proposal
 
-Status: plan, written 2026-12-06, after v0.2.0 was released. It is the working brief for v0.3. When a point here is settled, it moves to [`decisions.md`](decisions.md) with its date and reason, and this plan is updated to match. The six decisions of section 3 were settled on 2026-12-06 as D29–D34.
+Status: carried out in v0.3.0, released on 2026-12-06. Written 2026-12-06, after v0.2.0 was released, as the working brief for v0.3. The six decisions of section 3 were settled on 2026-12-06 as D29–D34; D35 and D36 came up while building it ([`decisions.md`](decisions.md)).
 
 **Done when** (design section 14): a course or an interest goes in; checked topic candidates and a proposal draft come out. Shown on the demo thesis, and by an install test from GitHub.
 

@@ -4,18 +4,24 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
 ### Added
 
+- Install test (2026-12-06). The plugin was installed from GitHub and run headless on a new workspace.
+  - Round 1, `/thesis:start` with the entry "nothing", then `/thesis:ideate` from the interest "IoT security": the workspace started at the stage `ideate`; 15 logged searches, three candidates scored with evidence, three one-page summaries, no choice recorded, as asked (`ideas.py check`: PASS). It exposed one bug, fixed below: an option in backticks taken for a search never run.
+  - Round 2, `/thesis:proposal` on the candidate ranked first: the choice recorded, seven sources included with notes, a first gap, three research questions and the proposal (`verify`: 7 OK; `claims`: 19 of 19 numbers found; `check-notes` and `ideas.py check`: PASS; the stage and the title unchanged). The agent worked around two problems, both fixed below: a relative path from a subfolder, and a shell loop to start the notes.
+  - After the fixes, the plugin was updated from 0.2.0 to 0.3.0. The fixed commands were run again from `notes/`, and `/thesis:status` reported the workspace and changed nothing.
 - The plan for v0.3 (2026-12-06), `docs/plan-v0.3.md`: what `ideate` and `proposal` make, what the pack already gives, six decisions to settle (each with a recommendation), the steps, the demo, the checks and the install test.
 - Decisions D29–D34 (2026-12-06), settled with the plan's recommendations: ideas live in `ideas/` (`candidates.md` and one-page summaries); the novelty check runs through `lit.py`, and the kit never calls a topic novel; the pack's topic checks are scored with evidence and the students choose; the proposal is `drafts/proposal.md` in the pack's sections; `engine/ideas.py` makes and checks the ideas and the proposal; the stage moves only with the students' agreement. `design.md` sections 7, 8, 10 and 11 follow them.
 - Ideas engine (2026-12-06), `engine/ideas.py` (D33): `new`, `summary`, `choose`, `proposal`, `refs` and `check`. It writes skeletons of the topic candidates, their one-page summaries and the proposal from the pack, records the students' choice, makes a Markdown file's reference list from the bib (or the catalogue, for papers that are only candidates), and checks it all: every field filled in, every pack check scored with evidence, every paper named in the catalogue, every novelty search in the search log, no claim that a topic is novel, the pack's sections, two to four research questions, and reference lists that match their citations. It reports and never edits.
 - Skills (2026-12-06):
   - `ideate`: the starting point (a program course or an interest, and the students' own ideas), five to eight rough ideas cut to three to five, two or three logged searches per candidate, its data, baseline and gap added to the catalogue as candidates, each pack check scored with evidence, a ranking, one-page summaries of the shortlist with the most cited recent papers, and the students' choice.
   - `proposal`: a chosen topic (or the students' own idea, checked like a candidate), its first sources included with notes and a first gap, two to four research questions agreed with the students, `drafts/proposal.md` in the pack's sections with a generated reference list, then `verify`, `claims`, the overlap check and `ideas.py check`. It can bring in a proposal the students already wrote (Markdown, PDF or Word) and check its sources and numbers.
-- Unit tests (2026-12-06): `test_ideas.py` (the ideas engine on the LIU pack) and `test_kit.py` (`init` and `status`); 113 tests.
+- Unit tests (2026-12-06): `test_ideas.py` (the ideas engine on the LIU pack) and `test_kit.py` (`init` and `status`); 120 tests in all.
 - Decision D35 (2026-12-06): a number that names a part of a document is not a claim.
 - Decision D36 (2026-12-06): a search sorted by citations or date looks in titles and abstracts.
-- Demo thesis (2026-12-06): `ideate` and `proposal` run on it from the interest "IoT security". `ideas/candidates.md` holds three candidates, each scored against the pack's five checks with evidence, a ranking and the fictional students' choice; `ideas/` holds the three one-page summaries, each with the ten most cited papers of 2022–2026 on its topic and a generated reference list; `drafts/proposal.md` is the proposal, citing only the seven checked sources. Ten new searches are logged, and the 33 works the candidates name are catalogue candidates. `ideas.py check`: PASS; `claims` on the proposal: 18 of 18 numbers found; `verify`: 7 OK. The demo test in `test_ideas.py` now runs (116 tests).
+- Demo thesis (2026-12-06): `ideate` and `proposal` run on it from the interest "IoT security". `ideas/candidates.md` holds three candidates, each scored against the pack's five checks with evidence, a ranking and the fictional students' choice; `ideas/` holds the three one-page summaries, each with the ten most cited papers of 2022–2026 on its topic and a generated reference list; `drafts/proposal.md` is the proposal, citing only the seven checked sources. Ten new searches are logged, and the 33 works the candidates name are catalogue candidates. `ideas.py check`: PASS; `claims` on the proposal: 18 of 18 numbers found; `verify`: 7 OK. The demo test in `test_ideas.py` now runs.
 
 ### Changed
 
@@ -119,6 +125,7 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
 
-[Unreleased]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/releases/tag/v0.1.0
