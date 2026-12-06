@@ -70,3 +70,7 @@ v0.1 is built and tested on the maintainer's desktop Microsoft 365 Word on Windo
 - Tests and examples use a fictional thesis on lightweight intrusion detection for home IoT networks, under `examples/demo-thesis/`.
 - The LIU pack's course facts (CENG695A and CENG695B: parts, deliverables, grading) come from the public thesis guide on the MCCE site, not from private course files.
 - Code is ported file by file from the maintainer's own earlier work and cleaned (D9).
+
+## D19. The engine runs with `py`, not `py -I` (2026-12-06)
+
+Python's isolated mode hides the user's site-packages, where `doctor` installs pywin32 and the other packages. Engine scripts run with plain `py` and add their own folder to Python's path. The repository's leak check still runs with `py -I`, because it needs only the standard library.
