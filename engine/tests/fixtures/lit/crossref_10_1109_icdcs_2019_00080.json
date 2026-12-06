@@ -1,0 +1,141 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "publisher": "IEEE",
+  "published-print": {
+   "date-parts": [
+    [
+     2019,
+     7
+    ]
+   ]
+  },
+  "DOI": "10.1109/icdcs.2019.00080",
+  "type": "proceedings-article",
+  "page": "756-767",
+  "is-referenced-by-count": 532,
+  "title": [
+   "DÏoT: A Federated Self-learning Anomaly Detection System for IoT"
+  ],
+  "author": [
+   {
+    "given": "Thien Duc",
+    "family": "Nguyen",
+    "sequence": "first",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Samuel",
+    "family": "Marchal",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Markus",
+    "family": "Miettinen",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Hossein",
+    "family": "Fereidooni",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "N.",
+    "family": "Asokan",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Ahmad-Reza",
+    "family": "Sadeghi",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   }
+  ],
+  "event": {
+   "name": "2019 IEEE 39th International Conference on Distributed Computing Systems (ICDCS)",
+   "location": "Dallas, TX, USA",
+   "start": {
+    "date-parts": [
+     [
+      2019,
+      7,
+      7
+     ]
+    ]
+   },
+   "end": {
+    "date-parts": [
+     [
+      2019,
+      7,
+      10
+     ]
+    ]
+   }
+  },
+  "container-title": [
+   "2019 IEEE 39th International Conference on Distributed Computing Systems (ICDCS)"
+  ],
+  "subtitle": [],
+  "issued": {
+   "date-parts": [
+    [
+     2019,
+     7
+    ]
+   ]
+  },
+  "URL": "https://doi.org/10.1109/icdcs.2019.00080",
+  "relation": {},
+  "published": {
+   "date-parts": [
+    [
+     2019,
+     7
+    ]
+   ]
+  }
+ }
+}

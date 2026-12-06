@@ -1,0 +1,101 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "publisher-location": "Reston, VA",
+  "publisher": "Internet Society",
+  "published-print": {
+   "date-parts": [
+    [
+     2018
+    ]
+   ]
+  },
+  "DOI": "10.14722/ndss.2018.23204",
+  "type": "proceedings-article",
+  "is-referenced-by-count": 1290,
+  "title": [
+   "Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection"
+  ],
+  "author": [
+   {
+    "given": "Yisroel",
+    "family": "Mirsky",
+    "sequence": "first",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Tomer",
+    "family": "Doitshman",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Yuval",
+    "family": "Elovici",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Asaf",
+    "family": "Shabtai",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   }
+  ],
+  "event": {
+   "name": "Network and Distributed System Security Symposium",
+   "location": "San Diego, CA",
+   "acronym": "NDSS 2018",
+   "number": "25",
+   "sponsor": [
+    "Internet Society"
+   ]
+  },
+  "container-title": [
+   "Proceedings 2018 Network and Distributed System Security Symposium"
+  ],
+  "subtitle": [],
+  "issued": {
+   "date-parts": [
+    [
+     2018
+    ]
+   ]
+  },
+  "URL": "https://doi.org/10.14722/ndss.2018.23204",
+  "relation": {},
+  "published": {
+   "date-parts": [
+    [
+     2018
+    ]
+   ]
+  }
+ }
+}

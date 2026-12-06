@@ -1,0 +1,636 @@
+{
+ "id": "https://openalex.org/W4382281941",
+ "doi": "https://doi.org/10.3390/s23135941",
+ "title": "CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment",
+ "display_name": "CICIoT2023: A Real-Time Dataset and Benchmark for Large-Scale Attacks in IoT Environment",
+ "publication_year": 2023,
+ "publication_date": "2023-06-26",
+ "type": "article",
+ "cited_by_count": 1899,
+ "is_retracted": false,
+ "open_access": {
+  "is_oa": true,
+  "oa_status": "gold",
+  "oa_url": "https://www.mdpi.com/1424-8220/23/13/5941/pdf?version=1687924880",
+  "any_repository_has_fulltext": true
+ },
+ "best_oa_location": {
+  "id": "doi:10.3390/s23135941",
+  "doi": "https://doi.org/10.3390/s23135941",
+  "is_oa": true,
+  "landing_page_url": "https://doi.org/10.3390/s23135941",
+  "pdf_url": "https://www.mdpi.com/1424-8220/23/13/5941/pdf?version=1687924880",
+  "source": {
+   "id": "https://openalex.org/S101949793",
+   "display_name": "Sensors",
+   "issn_l": "1424-8220",
+   "issn": [
+    "1424-8220"
+   ],
+   "is_oa": true,
+   "is_in_doaj": true,
+   "is_core": true,
+   "is_suspected_hijacked": false,
+   "listed_in": [
+    "anvur-scientific",
+    "cwts-core",
+    "doaj",
+    "jufo-1",
+    "medline",
+    "norway-1",
+    "poland-100",
+    "russia-white-list-1",
+    "vabb-shw"
+   ],
+   "host_organization": "https://openalex.org/P4310310987",
+   "host_organization_name": "Multidisciplinary Digital Publishing Institute",
+   "host_organization_lineage": [
+    "https://openalex.org/P4310310987"
+   ],
+   "host_organization_lineage_names": [
+    "Multidisciplinary Digital Publishing Institute"
+   ],
+   "type": "journal"
+  },
+  "license_id": "https://openalex.org/licenses/cc-by",
+  "version": "publishedVersion",
+  "is_accepted": true,
+  "is_published": true,
+  "raw_source_name": "Sensors",
+  "raw_type": "journal-article"
+ },
+ "primary_location": {
+  "id": "doi:10.3390/s23135941",
+  "doi": "https://doi.org/10.3390/s23135941",
+  "is_oa": true,
+  "landing_page_url": "https://doi.org/10.3390/s23135941",
+  "pdf_url": "https://www.mdpi.com/1424-8220/23/13/5941/pdf?version=1687924880",
+  "source": {
+   "id": "https://openalex.org/S101949793",
+   "display_name": "Sensors",
+   "issn_l": "1424-8220",
+   "issn": [
+    "1424-8220"
+   ],
+   "is_oa": true,
+   "is_in_doaj": true,
+   "is_core": true,
+   "is_suspected_hijacked": false,
+   "listed_in": [
+    "anvur-scientific",
+    "cwts-core",
+    "doaj",
+    "jufo-1",
+    "medline",
+    "norway-1",
+    "poland-100",
+    "russia-white-list-1",
+    "vabb-shw"
+   ],
+   "host_organization": "https://openalex.org/P4310310987",
+   "host_organization_name": "Multidisciplinary Digital Publishing Institute",
+   "host_organization_lineage": [
+    "https://openalex.org/P4310310987"
+   ],
+   "host_organization_lineage_names": [
+    "Multidisciplinary Digital Publishing Institute"
+   ],
+   "type": "journal"
+  },
+  "license_id": "https://openalex.org/licenses/cc-by",
+  "version": "publishedVersion",
+  "is_accepted": true,
+  "is_published": true,
+  "raw_source_name": "Sensors",
+  "raw_type": "journal-article"
+ },
+ "locations": [
+  {
+   "id": "doi:10.3390/s23135941",
+   "doi": "https://doi.org/10.3390/s23135941",
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.3390/s23135941",
+   "pdf_url": "https://www.mdpi.com/1424-8220/23/13/5941/pdf?version=1687924880",
+   "source": {
+    "id": "https://openalex.org/S101949793",
+    "display_name": "Sensors",
+    "issn_l": "1424-8220",
+    "issn": [
+     "1424-8220"
+    ],
+    "is_oa": true,
+    "is_in_doaj": true,
+    "is_core": true,
+    "is_suspected_hijacked": false,
+    "listed_in": [
+     "anvur-scientific",
+     "cwts-core",
+     "doaj",
+     "jufo-1",
+     "medline",
+     "norway-1",
+     "poland-100",
+     "russia-white-list-1",
+     "vabb-shw"
+    ],
+    "host_organization": "https://openalex.org/P4310310987",
+    "host_organization_name": "Multidisciplinary Digital Publishing Institute",
+    "host_organization_lineage": [
+     "https://openalex.org/P4310310987"
+    ],
+    "host_organization_lineage_names": [
+     "Multidisciplinary Digital Publishing Institute"
+    ],
+    "type": "journal"
+   },
+   "license_id": "https://openalex.org/licenses/cc-by",
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Sensors",
+   "raw_type": "journal-article"
+  },
+  {
+   "id": "doi:10.20944/preprints202305.0443.v1",
+   "doi": "https://doi.org/10.20944/preprints202305.0443.v1",
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.20944/preprints202305.0443.v1",
+   "pdf_url": "https://www.preprints.org/manuscript/202305.0443/v1/download",
+   "source": {
+    "id": "https://openalex.org/S6309402219",
+    "display_name": "Preprints.org",
+    "issn_l": null,
+    "issn": null,
+    "is_oa": true,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": "https://openalex.org/P4310310987",
+    "host_organization_name": "Multidisciplinary Digital Publishing Institute",
+    "host_organization_lineage": [
+     "https://openalex.org/P4310310987"
+    ],
+    "host_organization_lineage_names": [
+     "Multidisciplinary Digital Publishing Institute"
+    ],
+    "type": "repository"
+   },
+   "license_id": "https://openalex.org/licenses/cc-by",
+   "version": "submittedVersion",
+   "is_accepted": false,
+   "is_published": false,
+   "raw_source_name": null,
+   "raw_type": "posted-content"
+  },
+  {
+   "id": "pmh:oai:pubmedcentral.nih.gov:10346235",
+   "doi": null,
+   "is_oa": true,
+   "landing_page_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/10346235",
+   "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10346235/pdf/sensors-23-05941.pdf",
+   "source": {
+    "id": "https://openalex.org/S2764455111",
+    "display_name": "PubMed Central",
+    "issn_l": null,
+    "issn": null,
+    "is_oa": true,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": "https://openalex.org/I1299303238",
+    "host_organization_name": "National Institutes of Health",
+    "host_organization_lineage": [
+     "https://openalex.org/I1299303238"
+    ],
+    "host_organization_lineage_names": [],
+    "type": "repository"
+   },
+   "license_id": "https://openalex.org/licenses/cc-by",
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Sensors (Basel)",
+   "raw_type": "Text"
+  },
+  {
+   "id": "pmid:37447792",
+   "doi": null,
+   "is_oa": false,
+   "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/37447792",
+   "pdf_url": null,
+   "source": {
+    "id": "https://openalex.org/S4306525036",
+    "display_name": "PubMed",
+    "issn_l": null,
+    "issn": null,
+    "is_oa": false,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": "https://openalex.org/I1299303238",
+    "host_organization_name": "National Institutes of Health",
+    "host_organization_lineage": [
+     "https://openalex.org/I1299303238"
+    ],
+    "host_organization_lineage_names": [],
+    "type": "repository"
+   },
+   "license_id": null,
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Sensors (Basel, Switzerland)",
+   "raw_type": "Journal Article"
+  },
+  {
+   "id": "pmh:oai:doaj.org/article:0647418b437f4071b60b2765caeb3885",
+   "doi": null,
+   "is_oa": false,
+   "landing_page_url": "https://doaj.org/article/0647418b437f4071b60b2765caeb3885",
+   "pdf_url": null,
+   "source": {
+    "id": "https://openalex.org/S4306401280",
+    "display_name": "DOAJ (DOAJ: Directory of Open Access Journals)",
+    "issn_l": null,
+    "issn": null,
+    "is_oa": false,
+    "is_in_doaj": false,
+    "is_core": false,
+    "is_suspected_hijacked": false,
+    "listed_in": [],
+    "host_organization": null,
+    "host_organization_name": null,
+    "host_organization_lineage": [],
+    "host_organization_lineage_names": [],
+    "type": "repository"
+   },
+   "license_id": null,
+   "version": "submittedVersion",
+   "is_accepted": false,
+   "is_published": false,
+   "raw_source_name": "Sensors, Vol 23, Iss 13, p 5941 (2023)",
+   "raw_type": "article"
+  }
+ ],
+ "authorships": [
+  {
+   "author_position": "first",
+   "author": {
+    "id": "https://openalex.org/A5049169545",
+    "display_name": "Euclides Carlos Pinto Neto",
+    "type": null,
+    "orcid": "https://orcid.org/0000-0002-1241-6391",
+    "observed_orcids": [
+     "https://orcid.org/0000-0002-1241-6391"
+    ]
+   },
+   "acted_on_behalf_of": [],
+   "institutions": [
+    {
+     "id": "https://openalex.org/I106938459",
+     "display_name": "University of New Brunswick",
+     "ror": "https://ror.org/05nkf0n29",
+     "country_code": "CA",
+     "type": "education",
+     "lineage": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ],
+   "countries": [
+    "CA"
+   ],
+   "is_corresponding": false,
+   "contributor_roles": [
+    {
+     "id": "https://openalex.org/contributor-roles/formal-analysis",
+     "display_name": "Formal analysis"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/investigation",
+     "display_name": "Investigation"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/methodology",
+     "display_name": "Methodology"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/writing-original-draft",
+     "display_name": "Writing – original draft"
+    }
+   ],
+   "raw_author_name": "Euclides Carlos Pinto Neto",
+   "raw_affiliation_strings": [
+    "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada"
+   ],
+   "raw_orcid": null,
+   "affiliations": [
+    {
+     "raw_affiliation_string": "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada",
+     "institution_ids": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ]
+  },
+  {
+   "author_position": "middle",
+   "author": {
+    "id": "https://openalex.org/A5052766937",
+    "display_name": "Sajjad Dadkhah",
+    "type": null,
+    "orcid": "https://orcid.org/0000-0002-5582-0255",
+    "observed_orcids": [
+     "https://orcid.org/0000-0002-5582-0255"
+    ]
+   },
+   "acted_on_behalf_of": [],
+   "institutions": [
+    {
+     "id": "https://openalex.org/I106938459",
+     "display_name": "University of New Brunswick",
+     "ror": "https://ror.org/05nkf0n29",
+     "country_code": "CA",
+     "type": "education",
+     "lineage": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ],
+   "countries": [
+    "CA"
+   ],
+   "is_corresponding": true,
+   "contributor_roles": [
+    {
+     "id": "https://openalex.org/contributor-roles/conceptualization",
+     "display_name": "Conceptualization"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/methodology",
+     "display_name": "Methodology"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/project-administration",
+     "display_name": "Project administration"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/supervision",
+     "display_name": "Supervision"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/writing-review-editing",
+     "display_name": "Writing – review & editing"
+    }
+   ],
+   "raw_author_name": "Sajjad Dadkhah",
+   "raw_affiliation_strings": [
+    "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada"
+   ],
+   "raw_orcid": "https://orcid.org/0000-0002-5582-0255",
+   "affiliations": [
+    {
+     "raw_affiliation_string": "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada",
+     "institution_ids": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ]
+  },
+  {
+   "author_position": "middle",
+   "author": {
+    "id": "https://openalex.org/A5103052063",
+    "display_name": "Raphael Ferreira",
+    "type": null,
+    "orcid": "https://orcid.org/0009-0004-9692-8862",
+    "observed_orcids": [
+     "https://orcid.org/0009-0004-9692-8862"
+    ]
+   },
+   "acted_on_behalf_of": [],
+   "institutions": [
+    {
+     "id": "https://openalex.org/I106938459",
+     "display_name": "University of New Brunswick",
+     "ror": "https://ror.org/05nkf0n29",
+     "country_code": "CA",
+     "type": "education",
+     "lineage": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ],
+   "countries": [
+    "CA"
+   ],
+   "is_corresponding": false,
+   "contributor_roles": [
+    {
+     "id": "https://openalex.org/contributor-roles/data-curation",
+     "display_name": "Data curation"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/investigation",
+     "display_name": "Investigation"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/methodology",
+     "display_name": "Methodology"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/validation",
+     "display_name": "Validation"
+    }
+   ],
+   "raw_author_name": "Raphael Ferreira",
+   "raw_affiliation_strings": [
+    "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada"
+   ],
+   "raw_orcid": null,
+   "affiliations": [
+    {
+     "raw_affiliation_string": "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada",
+     "institution_ids": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ]
+  },
+  {
+   "author_position": "middle",
+   "author": {
+    "id": "https://openalex.org/A5002396935",
+    "display_name": "Alireza Zohourian",
+    "type": null,
+    "orcid": "https://orcid.org/0000-0002-3009-7531",
+    "observed_orcids": [
+     "https://orcid.org/0000-0002-3009-7531"
+    ]
+   },
+   "acted_on_behalf_of": [],
+   "institutions": [
+    {
+     "id": "https://openalex.org/I106938459",
+     "display_name": "University of New Brunswick",
+     "ror": "https://ror.org/05nkf0n29",
+     "country_code": "CA",
+     "type": "education",
+     "lineage": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ],
+   "countries": [
+    "CA"
+   ],
+   "is_corresponding": false,
+   "contributor_roles": [
+    {
+     "id": "https://openalex.org/contributor-roles/formal-analysis",
+     "display_name": "Formal analysis"
+    }
+   ],
+   "raw_author_name": "Alireza Zohourian",
+   "raw_affiliation_strings": [
+    "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada"
+   ],
+   "raw_orcid": null,
+   "affiliations": [
+    {
+     "raw_affiliation_string": "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada",
+     "institution_ids": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ]
+  },
+  {
+   "author_position": "middle",
+   "author": {
+    "id": "https://openalex.org/A5070447777",
+    "display_name": "Rongxing Lu",
+    "type": null,
+    "orcid": "https://orcid.org/0000-0001-5720-0941",
+    "observed_orcids": [
+     "https://orcid.org/0000-0001-5720-0941"
+    ]
+   },
+   "acted_on_behalf_of": [],
+   "institutions": [
+    {
+     "id": "https://openalex.org/I106938459",
+     "display_name": "University of New Brunswick",
+     "ror": "https://ror.org/05nkf0n29",
+     "country_code": "CA",
+     "type": "education",
+     "lineage": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ],
+   "countries": [
+    "CA"
+   ],
+   "is_corresponding": false,
+   "contributor_roles": [
+    {
+     "id": "https://openalex.org/contributor-roles/supervision",
+     "display_name": "Supervision"
+    },
+    {
+     "id": "https://openalex.org/contributor-roles/writing-review-editing",
+     "display_name": "Writing – review & editing"
+    }
+   ],
+   "raw_author_name": "Rongxing Lu",
+   "raw_affiliation_strings": [
+    "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada"
+   ],
+   "raw_orcid": null,
+   "affiliations": [
+    {
+     "raw_affiliation_string": "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada",
+     "institution_ids": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ]
+  },
+  {
+   "author_position": "last",
+   "author": {
+    "id": "https://openalex.org/A5034685391",
+    "display_name": "Ali Akbar Ghorbani",
+    "type": null,
+    "orcid": "https://orcid.org/0000-0001-9189-6268",
+    "observed_orcids": [
+     "https://orcid.org/0000-0001-9189-6268",
+     "https://orcid.org/0000-0001-7564-6998",
+     "https://orcid.org/0000-0002-1645-6008"
+    ]
+   },
+   "acted_on_behalf_of": [],
+   "institutions": [
+    {
+     "id": "https://openalex.org/I106938459",
+     "display_name": "University of New Brunswick",
+     "ror": "https://ror.org/05nkf0n29",
+     "country_code": "CA",
+     "type": "education",
+     "lineage": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ],
+   "countries": [
+    "CA"
+   ],
+   "is_corresponding": false,
+   "contributor_roles": [],
+   "raw_author_name": "Ali A. Ghorbani",
+   "raw_affiliation_strings": [
+    "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada"
+   ],
+   "raw_orcid": "https://orcid.org/0000-0001-9189-6268",
+   "affiliations": [
+    {
+     "raw_affiliation_string": "Faculty of Computer Science, University of New Brunswick (UnB), Fredericton, NB E3B 5A3, Canada",
+     "institution_ids": [
+      "https://openalex.org/I106938459"
+     ]
+    }
+   ]
+  }
+ ],
+ "biblio": {
+  "volume": "23",
+  "issue": "13",
+  "first_page": "5941",
+  "last_page": null
+ },
+ "ids": {
+  "openalex": "https://openalex.org/W4382281941",
+  "doi": "https://doi.org/10.3390/s23135941",
+  "pmid": "https://pubmed.ncbi.nlm.nih.gov/37447792",
+  "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/10346235"
+ },
+ "referenced_works": [
+  "https://openalex.org/W23242426",
+  "https://openalex.org/W1537258151",
+  "https://openalex.org/W1548644355",
+  "https://openalex.org/W2038194220",
+  "https://openalex.org/W2067080724",
+  "https://openalex.org/W2107171070",
+  "https://openalex.org/W2122803863",
+  "https://openalex.org/W2131403124",
+  "https://openalex.org/W2132539465",
+  "https://openalex.org/W2134646643",
+  "https://openalex.org/W2142733395",
+  "https://openalex.org/W2170196582"
+ ],
+ "referenced_works_count": 90
+}

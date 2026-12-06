@@ -1,0 +1,1093 @@
+{
+ "meta": {
+  "count": 2,
+  "db_response_time_ms": 38,
+  "page": 1,
+  "per_page": 3,
+  "groups_count": null,
+  "cost_usd": 0.001
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2748868501",
+   "doi": null,
+   "title": "Understanding the mirai botnet",
+   "display_name": "Understanding the mirai botnet",
+   "publication_year": 2017,
+   "publication_date": "2017-08-16",
+   "type": "conference-paper",
+   "cited_by_count": 2575,
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "diamond",
+    "oa_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+    "any_repository_has_fulltext": true
+   },
+   "best_oa_location": {
+    "id": "mag:2748868501",
+    "doi": null,
+    "is_oa": true,
+    "landing_page_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+    "pdf_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+    "source": {
+     "id": "https://openalex.org/S4306421123",
+     "display_name": "USENIX Security Symposium",
+     "issn_l": null,
+     "issn": null,
+     "is_oa": true,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": null,
+     "host_organization_name": null,
+     "host_organization_lineage": [],
+     "host_organization_lineage_names": [],
+     "type": "conference"
+    },
+    "license_id": null,
+    "version": null,
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": "USENIX Security Symposium",
+    "raw_type": null
+   },
+   "primary_location": {
+    "id": "mag:2748868501",
+    "doi": null,
+    "is_oa": true,
+    "landing_page_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+    "pdf_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+    "source": {
+     "id": "https://openalex.org/S4306421123",
+     "display_name": "USENIX Security Symposium",
+     "issn_l": null,
+     "issn": null,
+     "is_oa": true,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": null,
+     "host_organization_name": null,
+     "host_organization_lineage": [],
+     "host_organization_lineage_names": [],
+     "type": "conference"
+    },
+    "license_id": null,
+    "version": null,
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": "USENIX Security Symposium",
+    "raw_type": null
+   },
+   "locations": [
+    {
+     "id": "mag:2748868501",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+     "pdf_url": "https://elie.net/static/files/understanding-the-mirai-botnet/understanding-the-mirai-botnet-paper.pdf",
+     "source": {
+      "id": "https://openalex.org/S4306421123",
+      "display_name": "USENIX Security Symposium",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "conference"
+     },
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "USENIX Security Symposium",
+     "raw_type": null
+    }
+   ],
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5067105657",
+      "display_name": "Manos Antonakakis",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-1578-8307",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-1578-8307"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I130701444",
+       "display_name": "Georgia Institute of Technology",
+       "ror": "https://ror.org/01zkghx44",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I130701444"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Manos Antonakakis",
+     "raw_affiliation_strings": [
+      "#N#‡#N#Georgia Institute of Technology#N#"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "#N#‡#N#Georgia Institute of Technology#N#",
+       "institution_ids": [
+        "https://openalex.org/I130701444"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5075041439",
+      "display_name": "Tim April",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I10734018",
+       "display_name": "Akamai (United States)",
+       "ror": "https://ror.org/03tarb191",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I10734018"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Tim April",
+     "raw_affiliation_strings": [
+      "Akamai Technologies#TAB#"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Akamai Technologies#TAB#",
+       "institution_ids": [
+        "https://openalex.org/I10734018"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5045573429",
+      "display_name": "Michael Bailey",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0004-8425-993X",
+      "observed_orcids": [
+       "https://orcid.org/0009-0004-8425-993X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I157725225",
+       "display_name": "University of Illinois Urbana-Champaign",
+       "ror": "https://ror.org/047426m28",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Michael Bailey",
+     "raw_affiliation_strings": [
+      "University of Illinois Urbana Champaign >  >  >  >"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "University of Illinois Urbana Champaign >  >  >  >",
+       "institution_ids": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5109375988",
+      "display_name": "Matthew Bernhard",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I27837315",
+       "display_name": "University of Michigan",
+       "ror": "https://ror.org/00jmfr291",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Matthew Bernhard",
+     "raw_affiliation_strings": [
+      "†University of Michigan"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "†University of Michigan",
+       "institution_ids": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5058819105",
+      "display_name": "Elie Bursztein",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0316-6906",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0316-6906"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Elie Bursztein",
+     "raw_affiliation_strings": [
+      "Google,,,,,"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google,,,,,",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5027769445",
+      "display_name": "Jaime Cochran",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I27837315",
+       "display_name": "University of Michigan",
+       "ror": "https://ror.org/00jmfr291",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jaime Cochran",
+     "raw_affiliation_strings": [
+      "†University of Michigan"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "†University of Michigan",
+       "institution_ids": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5069939742",
+      "display_name": "Zakir Durumeric",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9647-4192",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9647-4192"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I27837315",
+       "display_name": "University of Michigan",
+       "ror": "https://ror.org/00jmfr291",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zakir Durumeric",
+     "raw_affiliation_strings": [
+      "†University of Michigan"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "†University of Michigan",
+       "institution_ids": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5065822688",
+      "display_name": "J. Alex Halderman",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9116-5390",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9116-5390"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I27837315",
+       "display_name": "University of Michigan",
+       "ror": "https://ror.org/00jmfr291",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "J. Alex Halderman",
+     "raw_affiliation_strings": [
+      "†University of Michigan"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "†University of Michigan",
+       "institution_ids": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5064912041",
+      "display_name": "Luca Invernizzi",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8420-0760",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8420-0760"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Luca Invernizzi",
+     "raw_affiliation_strings": [
+      "Google,,,,,"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google,,,,,",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5019169583",
+      "display_name": "Michalis Kallitsis",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8086-499X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8086-499X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I2801191597",
+       "display_name": "Merit Network",
+       "ror": "https://ror.org/01sgg2e20",
+       "country_code": "US",
+       "type": "nonprofit",
+       "lineage": [
+        "https://openalex.org/I2801191597"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Michalis Kallitsis",
+     "raw_affiliation_strings": [
+      "Merit Network"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Merit Network",
+       "institution_ids": [
+        "https://openalex.org/I2801191597"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5075915146",
+      "display_name": "Deepak Kumar",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0224-5031",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0224-5031"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I157725225",
+       "display_name": "University of Illinois Urbana-Champaign",
+       "ror": "https://ror.org/047426m28",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Deepak Kumar",
+     "raw_affiliation_strings": [
+      "University of Illinois Urbana Champaign >  >  >  >"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "University of Illinois Urbana Champaign >  >  >  >",
+       "institution_ids": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5033282903",
+      "display_name": "Chaz Lever",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I130701444",
+       "display_name": "Georgia Institute of Technology",
+       "ror": "https://ror.org/01zkghx44",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I130701444"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chaz Lever",
+     "raw_affiliation_strings": [
+      "#N#‡#N#Georgia Institute of Technology#N#"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "#N#‡#N#Georgia Institute of Technology#N#",
+       "institution_ids": [
+        "https://openalex.org/I130701444"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5087894470",
+      "display_name": "Zane Ma",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4501-066X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4501-066X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I157725225",
+       "display_name": "University of Illinois Urbana-Champaign",
+       "ror": "https://ror.org/047426m28",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zane Ma",
+     "raw_affiliation_strings": [
+      "University of Illinois Urbana Champaign >  >  >  >"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "University of Illinois Urbana Champaign >  >  >  >",
+       "institution_ids": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5113469293",
+      "display_name": "Joshua Mason",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0004-3590-0081",
+      "observed_orcids": [
+       "https://orcid.org/0009-0004-3590-0081"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I157725225",
+       "display_name": "University of Illinois Urbana-Champaign",
+       "ror": "https://ror.org/047426m28",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Joshua Mason",
+     "raw_affiliation_strings": [
+      "University of Illinois Urbana Champaign >  >  >  >"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "University of Illinois Urbana Champaign >  >  >  >",
+       "institution_ids": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5031692876",
+      "display_name": "Damian Menscher",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Damian Menscher",
+     "raw_affiliation_strings": [
+      "Google,,,,,"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google,,,,,",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5041878732",
+      "display_name": "Chad Seaman",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I10734018",
+       "display_name": "Akamai (United States)",
+       "ror": "https://ror.org/03tarb191",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I10734018"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chad Seaman",
+     "raw_affiliation_strings": [
+      "Akamai Technologies#TAB#"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Akamai Technologies#TAB#",
+       "institution_ids": [
+        "https://openalex.org/I10734018"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5086868064",
+      "display_name": "Nick Sullivan",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3836-4104",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3836-4104"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I27837315",
+       "display_name": "University of Michigan",
+       "ror": "https://ror.org/00jmfr291",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Nick Sullivan",
+     "raw_affiliation_strings": [
+      "†University of Michigan"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "†University of Michigan",
+       "institution_ids": [
+        "https://openalex.org/I27837315"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5024050018",
+      "display_name": "Kurt Thomas",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3762-5851",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3762-5851"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kurt Thomas",
+     "raw_affiliation_strings": [
+      "Google,,,,,"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google,,,,,",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5101784389",
+      "display_name": "Yi Zhou",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-3932-6422",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-3932-6422"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I157725225",
+       "display_name": "University of Illinois Urbana-Champaign",
+       "ror": "https://ror.org/047426m28",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Yi Zhou",
+     "raw_affiliation_strings": [
+      "University of Illinois Urbana Champaign >  >  >  >"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "University of Illinois Urbana Champaign >  >  >  >",
+       "institution_ids": [
+        "https://openalex.org/I157725225"
+       ]
+      }
+     ]
+    }
+   ],
+   "biblio": {
+    "volume": null,
+    "issue": null,
+    "first_page": "1093",
+    "last_page": "1110"
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2748868501",
+    "mag": "2748868501"
+   },
+   "referenced_works": [
+    "https://openalex.org/W155384935",
+    "https://openalex.org/W202500387",
+    "https://openalex.org/W284347760",
+    "https://openalex.org/W1249592992",
+    "https://openalex.org/W1427242644",
+    "https://openalex.org/W1487204394",
+    "https://openalex.org/W1499648394",
+    "https://openalex.org/W1561983441",
+    "https://openalex.org/W1775772884",
+    "https://openalex.org/W1796296964",
+    "https://openalex.org/W1962340579",
+    "https://openalex.org/W1989454965"
+   ],
+   "referenced_works_count": 37
+  },
+  {
+   "id": "https://openalex.org/W7132201627",
+   "doi": null,
+   "title": "Understanding the MIRAI botnet: scanning process, infection method and key features",
+   "display_name": "Understanding the MIRAI botnet: scanning process, infection method and key features",
+   "publication_year": 2023,
+   "publication_date": "2023-01-01",
+   "type": "report",
+   "cited_by_count": 0,
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "green",
+    "oa_url": "https://publications.cnr.it/doc/482082",
+    "any_repository_has_fulltext": true
+   },
+   "best_oa_location": {
+    "id": "pmh:oai:it.cnr:prodotti:482082",
+    "doi": null,
+    "is_oa": true,
+    "landing_page_url": "https://publications.cnr.it/doc/482082",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S7407055101",
+     "display_name": "CNR ExploRA",
+     "issn_l": null,
+     "issn": null,
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": null,
+     "host_organization_name": null,
+     "host_organization_lineage": [],
+     "host_organization_lineage_names": [],
+     "type": "repository"
+    },
+    "license_id": "https://openalex.org/licenses/other-oa",
+    "version": "submittedVersion",
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": "TR IIT-06/2023, 2023",
+    "raw_type": "info:eu-repo/semantics/report"
+   },
+   "primary_location": {
+    "id": "pmh:oai:it.cnr:prodotti:482082",
+    "doi": null,
+    "is_oa": true,
+    "landing_page_url": "https://publications.cnr.it/doc/482082",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S7407055101",
+     "display_name": "CNR ExploRA",
+     "issn_l": null,
+     "issn": null,
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": false,
+     "is_suspected_hijacked": false,
+     "listed_in": [],
+     "host_organization": null,
+     "host_organization_name": null,
+     "host_organization_lineage": [],
+     "host_organization_lineage_names": [],
+     "type": "repository"
+    },
+    "license_id": "https://openalex.org/licenses/other-oa",
+    "version": "submittedVersion",
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": "TR IIT-06/2023, 2023",
+    "raw_type": "info:eu-repo/semantics/report"
+   },
+   "locations": [
+    {
+     "id": "pmh:oai:it.cnr:prodotti:482082",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://publications.cnr.it/doc/482082",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S7407055101",
+      "display_name": "CNR ExploRA",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license_id": "https://openalex.org/licenses/other-oa",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "TR IIT-06/2023, 2023",
+     "raw_type": "info:eu-repo/semantics/report"
+    }
+   ],
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5127001927",
+      "display_name": "Filippo Maria Lauria",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "F. M. Lauria",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "biblio": {
+    "volume": null,
+    "issue": null,
+    "first_page": null,
+    "last_page": null
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W7132201627"
+   },
+   "referenced_works": [],
+   "referenced_works_count": 0
+  }
+ ],
+ "group_by": []
+}

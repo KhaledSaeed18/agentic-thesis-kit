@@ -1,0 +1,165 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     2018,
+     7
+    ]
+   ]
+  },
+  "DOI": "10.1109/mprv.2018.03367731",
+  "type": "journal-article",
+  "page": "12-22",
+  "is-referenced-by-count": 1629,
+  "title": [
+   "N-BaIoT—Network-Based Detection of IoT Botnet Attacks Using Deep Autoencoders"
+  ],
+  "volume": "17",
+  "author": [
+   {
+    "given": "Yair",
+    "family": "Meidan",
+    "sequence": "first",
+    "affiliation": [
+     {
+      "name": "Ben-Gurion University of the Negev"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Michael",
+    "family": "Bohadana",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Ben-Gurion University of the Negev"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Yael",
+    "family": "Mathov",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Ben-Gurion University of the Negev"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Yisroel",
+    "family": "Mirsky",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Ben-Gurion University of the Negev"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Asaf",
+    "family": "Shabtai",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Ben-Gurion University of the Negev"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Dominik",
+    "family": "Breitenbacher",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Singapore University of Technology and Design"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Yuval",
+    "family": "Elovici",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Singapore University of Technology and Design"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   }
+  ],
+  "container-title": [
+   "IEEE Pervasive Computing"
+  ],
+  "subtitle": [],
+  "issued": {
+   "date-parts": [
+    [
+     2018,
+     7
+    ]
+   ]
+  },
+  "URL": "https://doi.org/10.1109/mprv.2018.03367731",
+  "relation": {},
+  "ISSN": [
+   "1536-1268",
+   "1558-2590"
+  ],
+  "published": {
+   "date-parts": [
+    [
+     2018,
+     7
+    ]
+   ]
+  }
+ }
+}

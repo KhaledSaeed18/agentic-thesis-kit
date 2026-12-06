@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "publisher": "MDPI AG",
+  "issue": "2",
+  "DOI": "10.3390/s22020432",
+  "type": "journal-article",
+  "page": "432",
+  "is-referenced-by-count": 151,
+  "title": [
+   "Realguard: A Lightweight Network Intrusion Detection System for IoT Gateways"
+  ],
+  "volume": "22",
+  "author": [
+   {
+    "given": "Xuan-Ha",
+    "family": "Nguyen",
+    "sequence": "first",
+    "affiliation": [
+     {
+      "name": "Faculty of Computer Networks and Communications, University of Information Technology, Ho Chi Minh City 70000, Vietnam"
+     },
+     {
+      "name": "Vietnam National University, Ho Chi Minh City 70000, Vietnam"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Xuan-Duong",
+    "family": "Nguyen",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Faculty of Computer Science, University of Information Technology, Ho Chi Minh City 70000, Vietnam"
+     },
+     {
+      "name": "Vietnam National University, Ho Chi Minh City 70000, Vietnam"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "ORCID": "https://orcid.org/0000-0002-9188-8564",
+    "authenticated-orcid": false,
+    "given": "Hoang-Hai",
+    "family": "Huynh",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Faculty of Computer Networks and Communications, University of Information Technology, Ho Chi Minh City 70000, Vietnam"
+     },
+     {
+      "name": "Vietnam National University, Ho Chi Minh City 70000, Vietnam"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "ORCID": "https://orcid.org/0000-0002-2781-8043",
+    "authenticated-orcid": false,
+    "given": "Kim-Hung",
+    "family": "Le",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "Faculty of Computer Networks and Communications, University of Information Technology, Ho Chi Minh City 70000, Vietnam"
+     },
+     {
+      "name": "Vietnam National University, Ho Chi Minh City 70000, Vietnam"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   }
+  ],
+  "published-online": {
+   "date-parts": [
+    [
+     2022,
+     1,
+     7
+    ]
+   ]
+  },
+  "container-title": [
+   "Sensors"
+  ],
+  "subtitle": [],
+  "issued": {
+   "date-parts": [
+    [
+     2022,
+     1,
+     7
+    ]
+   ]
+  },
+  "URL": "https://doi.org/10.3390/s22020432",
+  "relation": {},
+  "ISSN": [
+   "1424-8220"
+  ],
+  "published": {
+   "date-parts": [
+    [
+     2022,
+     1,
+     7
+    ]
+   ]
+  }
+ }
+}

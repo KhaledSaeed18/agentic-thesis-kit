@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/a4L2BlgJhEWVkek+VQL572FZhyI</id>
+  <title>arXiv Query: search_query=&amp;id_list=1802.09089,1805.03409&amp;start=0&amp;max_results=10</title>
+  <updated>2026-12-06T19:08:33Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=1802.09089,1805.03409" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1805.03409v1</id>
+    <title>N-BaIoT: Network-based Detection of IoT Botnet Attacks Using Deep Autoencoders</title>
+    <updated>2018-05-09T08:26:40Z</updated>
+    <link href="https://arxiv.org/abs/1805.03409v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1805.03409v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>(abstract removed from the test fixture)</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-05-09T08:26:40Z</published>
+    <arxiv:comment>Accepted for publication in July September issue of IEEE Pervasive Computing</arxiv:comment>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Yair Meidan</name>
+    </author>
+    <author>
+      <name>Michael Bohadana</name>
+    </author>
+    <author>
+      <name>Yael Mathov</name>
+    </author>
+    <author>
+      <name>Yisroel Mirsky</name>
+    </author>
+    <author>
+      <name>Dominik Breitenbacher</name>
+    </author>
+    <author>
+      <name>Asaf Shabtai</name>
+    </author>
+    <author>
+      <name>Yuval Elovici</name>
+    </author>
+    <arxiv:doi>10.1109/MPRV.2018.03367731</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/MPRV.2018.03367731" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1802.09089v2</id>
+    <title>Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection</title>
+    <updated>2018-05-27T09:50:10Z</updated>
+    <link href="https://arxiv.org/abs/1802.09089v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1802.09089v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>(abstract removed from the test fixture)</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-02-25T21:42:56Z</published>
+    <arxiv:comment>Appears in Network and Distributed Systems Security Symposium (NDSS) 2018</arxiv:comment>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Yisroel Mirsky</name>
+    </author>
+    <author>
+      <name>Tomer Doitshman</name>
+    </author>
+    <author>
+      <name>Yuval Elovici</name>
+    </author>
+    <author>
+      <name>Asaf Shabtai</name>
+    </author>
+  </entry>
+</feed>

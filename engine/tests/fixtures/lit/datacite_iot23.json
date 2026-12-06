@@ -1,0 +1,494 @@
+{
+ "data": {
+  "id": "10.5281/zenodo.4743746",
+  "type": "dois",
+  "attributes": {
+   "doi": "10.5281/zenodo.4743746",
+   "suffix": "zenodo.4743746",
+   "identifiers": [],
+   "alternateIdentifiers": [],
+   "creators": [
+    {
+     "name": "Garcia, Sebastian",
+     "nameType": "Personal",
+     "givenName": "Sebastian",
+     "familyName": "Garcia",
+     "affiliation": [
+      "Czech Technical University in Prague"
+     ],
+     "nameIdentifiers": [
+      {
+       "schemeUri": "https://orcid.org",
+       "nameIdentifier": "https://orcid.org/0000-0001-6238-9910",
+       "nameIdentifierScheme": "ORCID"
+      }
+     ]
+    },
+    {
+     "name": "Parmisano, Agustin",
+     "nameType": "Personal",
+     "givenName": "Agustin",
+     "familyName": "Parmisano",
+     "affiliation": [
+      "Czech Technical University in Prague"
+     ],
+     "nameIdentifiers": []
+    },
+    {
+     "name": "Erquiaga, Maria Jose",
+     "nameType": "Personal",
+     "givenName": "Maria Jose",
+     "familyName": "Erquiaga",
+     "affiliation": [
+      "Czech Technical University in Prague"
+     ],
+     "nameIdentifiers": []
+    }
+   ],
+   "titles": [
+    {
+     "title": "IoT-23: A labeled dataset with malicious and benign IoT network traffic"
+    }
+   ],
+   "publisher": "Zenodo",
+   "container": {
+    "type": "DataRepository",
+    "identifier": "https://zenodo.org/communities/cybersane_h2020",
+    "identifierType": "URL"
+   },
+   "publicationYear": 2020,
+   "subjects": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+   ],
+   "contributors": [],
+   "dates": [
+    {
+     "date": "2020-01-20",
+     "dateType": "Issued"
+    }
+   ],
+   "types": {
+    "ris": "DATA",
+    "bibtex": "misc",
+    "citeproc": "dataset",
+    "schemaOrg": "Dataset",
+    "resourceTypeGeneral": "Dataset"
+   },
+   "relatedIdentifiers": [
+    {
+     "relationType": "IsVersionOf",
+     "relatedIdentifier": "10.5281/zenodo.4743745",
+     "relatedIdentifierType": "DOI"
+    },
+    {
+     "relationType": "IsPartOf",
+     "relatedIdentifier": "https://zenodo.org/communities/cybersane_h2020",
+     "relatedIdentifierType": "URL"
+    }
+   ],
+   "relatedItems": [],
+   "sizes": [],
+   "formats": [],
+   "version": "1.0.0",
+   "rightsList": [
+    {
+     "rights": "Creative Commons Attribution 4.0 International",
+     "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+     "schemeUri": "https://spdx.org/licenses/",
+     "rightsIdentifier": "cc-by-4.0",
+     "rightsIdentifierScheme": "SPDX"
+    },
+    {
+     "rights": "Open Access",
+     "rightsUri": "info:eu-repo/semantics/openAccess"
+    }
+   ],
+   "geoLocations": [],
+   "fundingReferences": [],
+   "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00LjEvbWV0YWRhdGEueHNkIj4KICA8aWRlbnRpZmllciBpZGVudGlmaWVyVHlwZT0iRE9JIj4xMC41MjgxL1pFTk9ETy40NzQzNzQ2PC9pZGVudGlmaWVyPgogIDxjcmVhdG9ycz4KICAgIDxjcmVhdG9yPgogICAgICA8Y3JlYXRvck5hbWU+U2ViYXN0aWFuIEdhcmNpYTwvY3JlYXRvck5hbWU+CiAgICAgIDxuYW1lSWRlbnRpZmllciBuYW1lSWRlbnRpZmllclNjaGVtZT0iT1JDSUQiIHNjaGVtZVVSST0iaHR0cDovL29yY2lkLm9yZy8iPjAwMDAtMDAwMS02MjM4LTk5MTA8L25hbWVJZGVudGlmaWVyPgogICAgICA8YWZmaWxpYXRpb24+Q3plY2ggVGVjaG5pY2FsIFVuaXZlcnNpdHkgaW4gUHJhZ3VlPC9hZmZpbGlhdGlvbj4KICAgIDwvY3JlYXRvcj4KICAgIDxjcmVhdG9yPgogICAgICA8Y3JlYXRvck5hbWU+QWd1c3RpbiBQYXJtaXNhbm88L2NyZWF0b3JOYW1lPgogICAgICA8YWZmaWxpYXRpb24+Q3plY2ggVGVjaG5pY2FsIFVuaXZlcnNpdHkgaW4gUHJhZ3VlPC9hZmZpbGlhdGlvbj4KICAgIDwvY3JlYXRvcj4KICAgIDxjcmVhdG9yPgogICAgICA8Y3JlYXRvck5hbWU+TWFyaWEgSm9zZSBFcnF1aWFnYTwvY3JlYXRvck5hbWU+CiAgICAgIDxhZmZpbGlhdGlvbj5DemVjaCBUZWNobmljYWwgVW5pdmVyc2l0eSBpbiBQcmFndWU8L2FmZmlsaWF0aW9uPgogICAgPC9jcmVhdG9yPgogIDwvY3JlYXRvcnM+CiAgPHRpdGxlcz4KICAgIDx0aXRsZT5Jb1QtMjM6IEEgbGFiZWxlZCBkYXRhc2V0IHdpdGggbWFsaWNpb3VzIGFuZCBiZW5pZ24gSW9UIG5ldHdvcmsgdHJhZmZpYzwvdGl0bGU+CiAgPC90aXRsZXM+CiAgPHB1Ymxpc2hlcj5aZW5vZG88L3B1Ymxpc2hlcj4KICA8cHVibGljYXRpb25ZZWFyPjIwMjA8L3B1YmxpY2F0aW9uWWVhcj4KICA8c3ViamVjdHM+CiAgICA8c3ViamVjdD5pb3Q8L3N1YmplY3Q+CiAgICA8c3ViamVjdD5tYWx3YXJlPC9zdWJqZWN0PgogICAgPHN1YmplY3Q+ZGF0YXNldDwvc3ViamVjdD4KICAgIDxzdWJqZWN0PmJvdG5ldDwvc3ViamVjdD4KICAgIDxzdWJqZWN0PmNvbXB1dGVyIHNlY3VyaXR5PC9zdWJqZWN0PgogICAgPHN1YmplY3Q+bmV0d29yayB0cmFmZmljPC9zdWJqZWN0PgogIDwvc3ViamVjdHM+CiAgPGRhdGVzPgogICAgPGRhdGUgZGF0ZVR5cGU9Iklzc3VlZCI+MjAyMC0wMS0yMDwvZGF0ZT4KICA8L2RhdGVzPgogIDxsYW5ndWFnZT5lbjwvbGFuZ3VhZ2U+CiAgPHJlc291cmNlVHlwZSByZXNvdXJjZVR5cGVHZW5lcmFsPSJEYXRhc2V0Ii8+CiAgPGFsdGVybmF0ZUlkZW50aWZpZXJzPgogICAgPGFsdGVybmF0ZUlkZW50aWZpZXIgYWx0ZXJuYXRlSWRlbnRpZmllclR5cGU9InVybCI+aHR0cHM6Ly96ZW5vZG8ub3JnL3JlY29yZC80NzQzNzQ2PC9hbHRlcm5hdGVJZGVudGlmaWVyPgogIDwvYWx0ZXJuYXRlSWRlbnRpZmllcnM+CiAgPHJlbGF0ZWRJZGVudGlmaWVycz4KICAgIDxyZWxhdGVkSWRlbnRpZmllciByZWxhdGVkSWRlbnRpZmllclR5cGU9IkRPSSIgcmVsYXRpb25UeXBlPSJJc1ZlcnNpb25PZiI+MTAuNTI4MS96ZW5vZG8uNDc0Mzc0NTwvcmVsYXRlZElkZW50aWZpZXI+CiAgICA8cmVsYXRlZElkZW50aWZpZXIgcmVsYXRlZElkZW50aWZpZXJUeXBlPSJVUkwiIHJlbGF0aW9uVHlwZT0iSXNQYXJ0T2YiPmh0dHBzOi8vemVub2RvLm9yZy9jb21tdW5pdGllcy9jeWJlcnNhbmVfaDIwMjA8L3JlbGF0ZWRJZGVudGlmaWVyPgogIDwvcmVsYXRlZElkZW50aWZpZXJzPgogIDx2ZXJzaW9uPjEuMC4wPC92ZXJzaW9uPgogIDxyaWdodHNMaXN0PgogICAgPHJpZ2h0cyByaWdodHNVUkk9Imh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS80LjAvbGVnYWxjb2RlIj5DcmVhdGl2ZSBDb21tb25zIEF0dHJpYnV0aW9uIDQuMCBJbnRlcm5hdGlvbmFsPC9yaWdodHM+CiAgICA8cmlnaHRzIHJpZ2h0c1VSST0iaW5mbzpldS1yZXBvL3NlbWFudGljcy9vcGVuQWNjZXNzIj5PcGVuIEFjY2VzczwvcmlnaHRzPgogIDwvcmlnaHRzTGlzdD4KICA8ZGVzY3JpcHRpb25zPgogICAgPGRlc2NyaXB0aW9uIGRlc2NyaXB0aW9uVHlwZT0iQWJzdHJhY3QiPiZsdDtwJmd0O0lvVC0yMyBpcyBhIGRhdGFzZXQgb2YgbmV0d29yayB0cmFmZmljIGZyb20gSW50ZXJuZXQgb2YgVGhpbmdzIChJb1QpIGRldmljZXMuIEl0IGhhcyAyMCBtYWx3YXJlIGNhcHR1cmVzIGV4ZWN1dGVkIGluIElvVCBkZXZpY2VzLCBhbmQgMyBjYXB0dXJlcyBmb3IgYmVuaWduIElvVCBkZXZpY2VzIHRyYWZmaWMuIEl0IHdhcyBmaXJzdCBwdWJsaXNoZWQgaW4gSmFudWFyeSAyMDIwLCB3aXRoIGNhcHR1cmVzIHJhbmdpbmcgZnJvbSAyMDE4IHRvIDIwMTkuIFRoZXNlIElvVCBuZXR3b3JrIHRyYWZmaWMgd2FzIGNhcHR1cmVkIGluIHRoZSBTdHJhdG9zcGhlcmUgTGFib3JhdG9yeSwgQUlDIGdyb3VwLCBGRUwsIENUVSBVbml2ZXJzaXR5LCBDemVjaCBSZXB1YmxpYy4gSXRzIGdvYWwgaXMgdG8gb2ZmZXIgYSBsYXJnZSBkYXRhc2V0IG9mIHJlYWwgYW5kIGxhYmVsZWQgSW9UIG1hbHdhcmUgaW5mZWN0aW9ucyBhbmQgSW9UIGJlbmlnbiB0cmFmZmljIGZvciByZXNlYXJjaGVycyB0byBkZXZlbG9wIG1hY2hpbmUgbGVhcm5pbmcgYWxnb3JpdGhtcy4gVGhpcyBkYXRhc2V0IGFuZCBpdHMgcmVzZWFyY2ggd2FzJmFtcDtuYnNwO2Z1bmRlZCBieSBBdmFzdCBTb2Z0d2FyZS4gVGhlIG1hbHdhcmUgd2FzIGFsbG93IHRvIGNvbm5lY3QgdG8gdGhlIEludGVybmV0LiZsdDsvcCZndDs8L2Rlc2NyaXB0aW9uPgogICAgPGRlc2NyaXB0aW9uIGRlc2NyaXB0aW9uVHlwZT0iT3RoZXIiPk1vcmUgZGV0YWlscyBoZXJlIGh0dHBzOi8vd3d3LnN0cmF0b3NwaGVyZWlwcy5vcmcvZGF0YXNldHMtaW90MjM8L2Rlc2NyaXB0aW9uPgogIDwvZGVzY3JpcHRpb25zPgo8L3Jlc291cmNlPg==",
+   "url": "https://zenodo.org/record/4743746",
+   "contentUrl": null,
+   "metadataVersion": 1,
+   "schemaVersion": "http://datacite.org/schema/kernel-4",
+   "isActive": true,
+   "state": "findable",
+   "reason": null,
+   "viewCount": 0,
+   "viewsOverTime": [],
+   "downloadCount": 0,
+   "downloadsOverTime": [],
+   "referenceCount": 0,
+   "citationCount": 73,
+   "citationsOverTime": [
+    {
+     "year": "2022",
+     "total": 11
+    },
+    {
+     "year": "2023",
+     "total": 5
+    },
+    {
+     "year": "2024",
+     "total": 4
+    },
+    {
+     "year": "2025",
+     "total": 21
+    },
+    {
+     "year": "2026",
+     "total": 32
+    }
+   ],
+   "partCount": 0,
+   "partOfCount": 0,
+   "versionCount": 0,
+   "versionOfCount": 1,
+   "registered": "2021-05-11T09:47:15.000Z",
+   "published": "2020",
+   "updated": "2025-02-14T08:55:15.000Z"
+  },
+  "relationships": {
+   "client": {
+    "data": {
+     "id": "cern.zenodo",
+     "type": "clients"
+    }
+   },
+   "provider": {
+    "data": {
+     "id": "cern",
+     "type": "providers"
+    }
+   },
+   "media": {
+    "data": {
+     "id": "10.5281/zenodo.4743746",
+     "type": "media"
+    }
+   },
+   "references": {
+    "data": []
+   },
+   "citations": {
+    "data": [
+     {
+      "id": "10.5281/zenodo.24842396",
+      "type": "dois"
+     },
+     {
+      "id": "10.5281/zenodo.24861224",
+      "type": "dois"
+     },
+     {
+      "id": "10.5281/zenodo.24842397",
+      "type": "dois"
+     },
+     {
+      "id": "10.5281/zenodo.24662135",
+      "type": "dois"
+     },
+     {
+      "id": "10.5281/zenodo.24318685",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s10922-026-10122-w",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s11277-026-12263-2",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s42452-026-08967-6",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s44163-026-02452-0",
+      "type": "dois"
+     },
+     {
+      "id": "10.3389/friot.2026.1883900",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/978-3-032-23396-7_25",
+      "type": "dois"
+     },
+     {
+      "id": "10.4018/979-8-3373-2922-2.ch009",
+      "type": "dois"
+     },
+     {
+      "id": "10.14778/3819518.3819561",
+      "type": "dois"
+     },
+     {
+      "id": "10.1038/s41598-026-67535-5",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/978-3-032-33957-7_18",
+      "type": "dois"
+     },
+     {
+      "id": "10.1038/s41598-026-54935-w",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/978-3-032-19215-8_12",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/978-3-032-32026-1_14",
+      "type": "dois"
+     },
+     {
+      "id": "10.1002/dac.70565",
+      "type": "dois"
+     },
+     {
+      "id": "10.1038/s41598-026-55768-3",
+      "type": "dois"
+     },
+     {
+      "id": "10.1038/s41598-026-50089-x",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3820494",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s43926-026-00323-9",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/978-3-032-20026-6_9",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/978-3-032-19102-1_22",
+      "type": "dois"
+     },
+     {
+      "id": "10.3389/fcomp.2026.1803271",
+      "type": "dois"
+     },
+     {
+      "id": "10.3389/fcomp.2026.1770179",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3802513.3803482",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.iot.2026.101939",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.comnet.2026.112250",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.comnet.2026.112220",
+      "type": "dois"
+     },
+     {
+      "id": "10.14778/3773731.3773740",
+      "type": "dois"
+     },
+     {
+      "id": "10.1080/23335777.2025.2510423",
+      "type": "dois"
+     },
+     {
+      "id": "10.5281/zenodo.17854389",
+      "type": "dois"
+     },
+     {
+      "id": "10.5281/zenodo.17854388",
+      "type": "dois"
+     },
+     {
+      "id": "10.32604/cmc.2025.060935",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.iot.2025.101804",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.dib.2025.112167",
+      "type": "dois"
+     },
+     {
+      "id": "10.3390/electronics14204095",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s10586-025-05480-0",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s11235-025-01352-5",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.measurement.2025.119103",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3747587",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s44196-025-00939-9",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s42044-025-00309-w",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3731596",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3731715.3733457",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.inffus.2025.103435",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3714393.3726004",
+      "type": "dois"
+     },
+     {
+      "id": "10.56211/blendsains.v3i4.800",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s40031-025-01221-4",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3695998",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3695719.3695726",
+      "type": "dois"
+     },
+     {
+      "id": "10.48185/jitc.v4i2.890",
+      "type": "dois"
+     },
+     {
+      "id": "10.1080/1206212x.2024.2401069",
+      "type": "dois"
+     },
+     {
+      "id": "10.1002/cpe.8258",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s10922-024-09848-2",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s10586-022-03810-0",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s12243-023-00953-y",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3600160.3605094",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.cose.2023.103167",
+      "type": "dois"
+     },
+     {
+      "id": "10.1016/j.iswa.2023.200189",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3530812",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3571156",
+      "type": "dois"
+     },
+     {
+      "id": "10.21203/rs.3.rs-2141835/v1",
+      "type": "dois"
+     },
+     {
+      "id": "10.53070/bbd.1173687",
+      "type": "dois"
+     },
+     {
+      "id": "10.3390/app12199636",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s11227-022-04783-y",
+      "type": "dois"
+     },
+     {
+      "id": "10.1007/s40860-022-00184-3",
+      "type": "dois"
+     },
+     {
+      "id": "10.32890/jict2022.21.2.3",
+      "type": "dois"
+     },
+     {
+      "id": "10.3390/iot3020017",
+      "type": "dois"
+     },
+     {
+      "id": "10.1145/3508072.3508102",
+      "type": "dois"
+     },
+     {
+      "id": "10.1108/ijpcc-10-2021-0259",
+      "type": "dois"
+     }
+    ]
+   },
+   "parts": {
+    "data": []
+   },
+   "partOf": {
+    "data": []
+   },
+   "versions": {
+    "data": []
+   },
+   "versionOf": {
+    "data": [
+     {
+      "id": "10.5281/zenodo.4743745",
+      "type": "dois"
+     }
+    ]
+   }
+  }
+ }
+}
