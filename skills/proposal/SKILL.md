@@ -41,7 +41,7 @@ Take the works the chosen candidate cites (its data, baseline and gap) and any o
 
 1. Include each: `LIT add KEY --subject SUBJECT --why "REASON"`. It writes the bib entry from the record and marks the source included. Subjects are three to six short folder names, such as `detection`, `datasets` or `background`; the `literature` skill keeps using them.
 2. `LIT fetch`. It downloads the legal open copies and extracts their text. Give the students the list of papers to download by hand, each with the path to save it to. Once they have, run `LIT text`.
-3. **A note per included source:** `LIT note KEY`, then one fact per row with the source's exact numbers and where each is. To find a fact's page, run `LIT read KEY --find "EXACT WORDS"`. A dataset's note quotes its record. Write only the facts the proposal needs; the `literature` skill adds more later.
+3. **A note per included source:** `LIT note KEY1 KEY2 ...` (one command for all of them), then one fact per row with the source's exact numbers and where each is. To find a fact's page, run `LIT read KEY --find "EXACT WORDS"`. A dataset's note quotes its record. Write only the facts the proposal needs; the `literature` skill adds more later.
 4. **The first gap:** write the candidate's gap in `notes/gaps.md` as a `##` section, in the format of `notes/README.md`: the gap with its scope, citing the facts it rests on as `key:ID`, and one sentence on why it matters.
 5. `LIT check-notes`. Fix every FAIL and WARN. A number "not in the source's text" means the fact must be read again in the source.
 

@@ -470,9 +470,8 @@ class Workspace:
         return f"{who}, “{row['title']},”{venue} {row['year']}.{ident}".replace(" ,", ",")
 
     def refs(self, file: Path, write: bool = False) -> int:
-        file = Path(file)
-        if not file.is_absolute():
-            file = (Path.cwd() / file)
+        import workspace
+        file = workspace.file_arg(file, self.root).absolute()
         if not file.exists():
             self.out(f"!! no file {file}")
             return 2

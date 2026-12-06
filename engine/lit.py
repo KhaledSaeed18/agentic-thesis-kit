@@ -13,7 +13,7 @@ Run it inside a workspace (the folder with thesis.yaml), with `py` on Windows:
   fetch [KEY ...]   download legal open-access copies of included sources, and their text
   text [KEY ...]    extract the text of the PDFs in sources/papers/ (pages kept)
   list [--status S] the catalogue, with what each source still lacks
-  note KEY          start notes/KEY.md (never overwrites)
+  note KEY [KEY ...] start notes/KEY.md for each key (never overwrites)
   read KEY [--page N] [--find TEXT]
                     one page of a source's text, or every place a phrase occurs, with its page
   check-notes       check the notes and the gap list
@@ -80,6 +80,11 @@ class Lit:
         self.cat = catmod.Catalogue(paths["catalogue"])
 
     # ------------------------------------------------------------------ helpers
+    def file_arg(self, p: Path | str) -> Path:
+        """A path from the command line, read from the current folder or else the workspace's root."""
+        import workspace
+        return workspace.file_arg(p, self.root)
+
     def rel(self, p: Path) -> str:
         try:
             return Path(p).resolve().relative_to(self.root.resolve()).as_posix()
@@ -637,6 +642,10 @@ class Lit:
         self.out(f"made {self.rel(p)}: fill in one fact per row, with its exact numbers and where it is")
         return 0
 
+    def notes(self, keys: list[str]) -> int:
+        """Start the note of each key: 0 if every one was made or exists, else 1."""
+        return max([self.note(k) for k in keys] + [0])
+
     def check_notes(self) -> int:
         problems, counts = claims.check_notes(self.paths["notes"], set(self.bib_entries()),
                                               self.paths["papers_text"])
@@ -767,7 +776,7 @@ class Lit:
         return p
 
     def claims(self, draft: Path, verbose: bool = False) -> int:
-        draft = Path(draft)
+        draft = self.file_arg(draft)
         years = {k: e.get("year", "") for k, e in self.bib_entries().items()}
         src = claims.Sources(self.paths["papers_text"], self.paths["notes"], years)
         res = claims.check_draft(draft.read_text(encoding="utf-8"), src)
@@ -864,6 +873,7 @@ class Lit:
         out and listed."""
         import bib
         import bibtexparser
+        file = self.file_arg(file)
         theirs = bib.load(file)
         raw = {b.key: b.raw for b in bibtexparser.parse_file(str(file)).entries}
         problems = 0
@@ -905,7 +915,7 @@ class Lit:
         return 1 if problems else 0
 
     def import_pdfs(self, folder: Path, subject: str) -> int:
-        folder = Path(folder)
+        folder = self.file_arg(folder)
         unknown = []
         for pdf in sorted(folder.rglob("*.pdf")):
             try:
@@ -1009,7 +1019,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("list")
     s.add_argument("--status", choices=catmod.STATUSES)
     s = sub.add_parser("note")
-    s.add_argument("key")
+    s.add_argument("keys", nargs="+")
     s = sub.add_parser("read", help="one page of a source's text, or where a phrase occurs")
     s.add_argument("key")
     s.add_argument("--page", type=int)
@@ -1051,7 +1061,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == "list":
             return lit.list_sources(a.status)
         if a.cmd == "note":
-            return lit.note(a.key)
+            return lit.notes(a.keys)
         if a.cmd == "read":
             return lit.read(a.key, a.page, a.find)
         if a.cmd == "check-notes":

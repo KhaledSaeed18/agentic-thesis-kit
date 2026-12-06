@@ -4,6 +4,7 @@
 """
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -326,6 +327,14 @@ class NotesAndAudit(Workspace):
         for p in (DEMO / "notes").glob("*.md"):
             shutil.copy(p, self.root / "notes" / p.name)
 
+    def test_notes_for_several_keys(self):
+        """One command for several notes: an agent need not loop in the shell (install test)."""
+        self.lit.add(["10.14722/ndss.2018.23204", "10.1109/MPRV.2018.03367731"])
+        self.assertEqual(self.lit.notes(["mirsky2018kitsune", "ghost2020x", "meidan2018nbaiot"]), 1)
+        self.assertTrue((self.root / "notes" / "mirsky2018kitsune.md").exists())
+        self.assertTrue((self.root / "notes" / "meidan2018nbaiot.md").exists())
+        self.assertIn("ghost2020x is not in the bib", self.out())
+
     def test_note_skeleton(self):
         self.lit.add(["10.14722/ndss.2018.23204"])
         self.assertEqual(self.lit.note("mirsky2018kitsune"), 0)
@@ -406,6 +415,19 @@ class NotesAndAudit(Workspace):
         p.write_text(draft.replace("about 5,400 with", "about 5,900 with"), encoding="utf-8")
         self.assertEqual(self.lit.claims(p), 1)
         self.assertIn("**5,900**", self.out())
+
+    def test_claims_finds_a_draft_from_a_subfolder(self):
+        self.demo()
+        (self.root / "drafts").mkdir(exist_ok=True)
+        shutil.copy(DEMO / "drafts" / "ch1_introduction.md", self.root / "drafts" / "ch1.md")
+        (self.root / "notes").mkdir(exist_ok=True)
+        here = os.getcwd()
+        os.chdir(self.root / "notes")
+        try:
+            self.assertEqual(self.lit.claims(Path("drafts/ch1.md")), 0)
+        finally:
+            os.chdir(here)
+        self.assertIn("RESULT: PASS", self.out())
 
     def test_check_notes(self):
         self.demo()

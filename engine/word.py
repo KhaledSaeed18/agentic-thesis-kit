@@ -41,9 +41,14 @@ import workspace  # noqa: E402
 wdActiveEndPageNumber = 3  # physical page, counted from the first page
 
 
+def arg_path(proj, p) -> Path:
+    """A path from the command line, from the current folder or else the workspace's root."""
+    return workspace.file_arg(p, proj.root).resolve() if proj.root else Path(p).resolve()
+
+
 def doc_path(proj, a) -> Path:
     p = getattr(a, "path", None)
-    return Path(p).resolve() if p else proj.paths["report"]
+    return arg_path(proj, p) if p else proj.paths["report"]
 
 
 def cmd_check_template(proj, a) -> int:
@@ -52,7 +57,7 @@ def cmd_check_template(proj, a) -> int:
 
 
 def cmd_test_copy(proj, a) -> int:
-    dest = wl.make_test_copy(proj, a.name, Path(a.source) if a.source else None)
+    dest = wl.make_test_copy(proj, a.name, arg_path(proj, a.source) if a.source else None)
     print(f"copied to {dest} (sha256 {wl.sha256(dest)[:12]}...)")
     return 0
 
@@ -88,8 +93,8 @@ def cmd_update(proj, a) -> int:
 def cmd_place(proj, a) -> int:
     import place_draft
     if a.dry_run:
-        return place_draft.dry_run(proj, Path(a.draft))
-    place_draft.place(proj, doc_path(proj, a), Path(a.draft).resolve(), a.chapter, not a.hidden, a.replace_placed)
+        return place_draft.dry_run(proj, arg_path(proj, a.draft))
+    place_draft.place(proj, doc_path(proj, a), arg_path(proj, a.draft), a.chapter, not a.hidden, a.replace_placed)
     return 0
 
 

@@ -259,6 +259,17 @@ def find_root(start: Path | None = None) -> Path:
                        "(the `start` skill creates one)")
 
 
+def file_arg(path: Path | str, root: Path) -> Path:
+    """A file or folder named on the command line. A relative path is read from the current
+    folder; if nothing is there, from the workspace's root, so that `drafts/ch1.md` works
+    from any folder inside the workspace (an agent's shell can be left in `notes/`)."""
+    p = Path(path)
+    if p.is_absolute() or p.exists():
+        return p
+    alt = Path(root) / p
+    return alt if alt.exists() else p
+
+
 @dataclass
 class Project:
     """One workspace (or, for the self-test, a pack with no workspace)."""

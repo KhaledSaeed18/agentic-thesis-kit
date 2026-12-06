@@ -2,6 +2,7 @@
 
     py -m unittest discover -s engine/tests
 """
+import os
 import shutil
 import sys
 import tempfile
@@ -369,6 +370,20 @@ class Proposal(Base):
         rc, out = self.check()
         self.assertIn("FAIL drafts/proposal.md: 'Risks' is not written yet", out.replace("'## Risks'", "'Risks'"))
         self.assertIn("WARN drafts/proposal.md: no '## Related work and the gap' section", out)
+
+
+    def test_paths_are_found_from_a_subfolder(self):
+        """In the install test the agent's shell was left in notes/, and `refs drafts/proposal.md`
+        found no file: a relative path is also read from the workspace's root."""
+        p = self.write()
+        (self.root / "notes").mkdir(exist_ok=True)
+        here = os.getcwd()
+        os.chdir(self.root / "notes")
+        try:
+            self.assertEqual(self.ws.refs(Path("drafts/proposal.md"), write=True), 0)
+        finally:
+            os.chdir(here)
+        self.assertIn("## References\n\n- [@mirsky2018kitsune]", p.read_text(encoding="utf-8"))
 
 
 class Refs(Base):

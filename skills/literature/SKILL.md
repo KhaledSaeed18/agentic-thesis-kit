@@ -80,7 +80,7 @@ It downloads the open copies of the included sources into `sources/papers/<subje
 
 ## 6. Take notes
 
-One note per included source, `notes/<key>.md`. The format is in `notes/README.md`. Start each with `LIT note KEY`, which never overwrites a note.
+One note per included source, `notes/<key>.md`. The format is in `notes/README.md`. Start them with `LIT note KEY [KEY ...]` (one command for several keys), which never overwrites a note.
 
 - Read the source's text, `.cache/papers_text/<key>.txt`. To find where a fact is, run `LIT read KEY --find "EXACT WORDS"`: it gives the PDF page (or the section, for Europe PMC text, which has no pages) of every match. `LIT read KEY --page N` shows one page. Do not count page breaks yourself. Say in the note's second line which copy the page numbers belong to (the publisher's PDF, the arXiv copy); if the copy prints its own page numbers (proceedings, journals), give those, and check one against the page's footer.
 - One fact per row, with the source's exact numbers and units, and where it is: section, table or figure, and page. Quote exact words in quotation marks.

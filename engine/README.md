@@ -127,7 +127,7 @@ py engine/lit.py exclude KEY|ID [...] --why W
 py engine/lit.py fetch [KEY ...]                    # legal open-access copies, and their text
 py engine/lit.py text [KEY ...] [--force]           # text of the PDFs in sources/papers/
 py engine/lit.py list [--status included|candidate|excluded]
-py engine/lit.py note KEY                           # start notes/KEY.md; never overwrites
+py engine/lit.py note KEY [KEY ...]                 # start notes/KEY.md for each; never overwrites
 py engine/lit.py read KEY [--page N] [--find TEXT]  # one page, or where a phrase is (its page)
 py engine/lit.py check-notes                        # the notes and notes/gaps.md
 py engine/lit.py verify [KEY ...]                   # the audit of the bib; never edits
