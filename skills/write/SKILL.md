@@ -23,7 +23,7 @@ Read these before writing, and follow them over anything in this skill that disa
 
 - Write the draft as `drafts/chN_<short-name>.md` in the format of `drafts/README.md`: `##`, `###`, `####` headings with their numbers, `[@key]` citations, `[XREF: ...]` cross-references, `[FIGURE ...]` and `[TABLE ...]` blocks.
 - Use only what is in the workspace: `sources/papers/`, `notes/`, `ideas/`, and the students' own results.
-- Cite with keys from `sources/references.bib`. If a source is not there, find it, check that it exists and that its details are right (DOI, arXiv ID or the publisher's page), add its entry, then cite it. **Never invent a citation, a key, a number or a quotation.**
+- Cite with keys from `sources/references.bib`. If a source is not there, add it with the `literature` skill (`py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" add DOI --subject S --why W`), which checks it against its registered record and writes the entry, then cite it. **Never invent a citation, a key, a number or a quotation.**
 - Write about a source in your own words, from understanding it, not by editing its sentences. Word-for-word text goes in quotation marks, with a citation.
 - Follow what the template asks each chapter to do (the guide). For example, an introduction says why the domain matters; a problem statement says what specific problem the thesis solves.
 - State a gap with its scope: "among the N studies reviewed, none measured X on Y", not "no paper has studied this".
@@ -33,7 +33,8 @@ Read these before writing, and follow them over anything in this skill that disa
 
 ## 2. Verify every claim
 
-- Check every number and claim against the PDF or the note it came from, not against memory. Note where it is (page, table, section).
+- Run the number check: `py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" claims drafts/chN_<name>.md`. It looks up every number in each cited sentence and table row in the cited sources' text and notes, and gives the page. Resolve every number it does not find: fix it, fix the citation, or show where the source has it. Numbers in sentences without a citation must be the students' own results.
+- Check every claim against the PDF or the note it came from, not against memory. Note where it is (page, table, section).
 - Check that each cited work says what the sentence claims, at the right scope (the dataset, the setting, the model size, the year).
 - Prefer peer-reviewed sources. Say when a source is a preprint if the claim depends on it.
 - Articles, blog posts and vendor pages support motivation and context, not research claims.

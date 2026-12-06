@@ -9,7 +9,7 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. Run its scripts with `py` on Window
 
 ## 1. Gather the facts
 
-Run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" status`. It prints the pack, template, part and stage; whether the template and its workspace copy are unchanged; the number of bib entries and PDFs; the drafts; the report's last save; the snapshots; and the result of the last report check.
+Run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" status`. It prints the pack, template, part and stage; whether the template and its workspace copy are unchanged; the number of bib entries and PDFs; the catalogue's counts (included, candidates, excluded), the notes and whether there is a gap list; the drafts; the report's last save; the snapshots; and the result of the last report check.
 
 If it says a template **CHANGED**: stop. Tell the student the template must never change and that it has to be restored (from the pack, or from git) before any other work. Nothing else matters until then.
 
@@ -24,7 +24,7 @@ Then read, in this order, and only what exists:
 
 In a short message, plain language:
 - **Where they are:** the part and stage, what is done (drafts written, chapters placed, sources collected), and the last check's result.
-- **What is next:** the one or two next steps, from the part's deliverables and the stage. Name the skill that does each (`write` for a chapter, `report` to place and check it).
+- **What is next:** the one or two next steps, from the part's deliverables and the stage. Name the skill that does each (`literature` to find and note sources, `audit` to check them, `write` for a chapter, `report` to place and check it). For what each included source still lacks (a PDF, its text, a note), run `py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" list`.
 - **What needs them:** open questions for the supervisor, unverified sources or numbers flagged in the drafts, a lock file showing the report may be open in Word.
 
 Do not invent progress. If something cannot be told from the files, say so.
