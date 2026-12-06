@@ -15,6 +15,7 @@ All notable changes to this project are listed here, newest first. The format fo
 - Unit tests (2026-12-06): `test_ideas.py` (the ideas engine on the LIU pack) and `test_kit.py` (`init` and `status`); 113 tests.
 - Decision D35 (2026-12-06): a number that names a part of a document is not a claim.
 - Decision D36 (2026-12-06): a search sorted by citations or date looks in titles and abstracts.
+- Demo thesis (2026-12-06): `ideate` and `proposal` run on it from the interest "IoT security". `ideas/candidates.md` holds three candidates, each scored against the pack's five checks with evidence, a ranking and the fictional students' choice; `ideas/` holds the three one-page summaries, each with the ten most cited papers of 2022–2026 on its topic and a generated reference list; `drafts/proposal.md` is the proposal, citing only the seven checked sources. Ten new searches are logged, and the 33 works the candidates name are catalogue candidates. `ideas.py check`: PASS; `claims` on the proposal: 18 of 18 numbers found; `verify`: 7 OK. The demo test in `test_ideas.py` now runs (116 tests).
 
 ### Changed
 

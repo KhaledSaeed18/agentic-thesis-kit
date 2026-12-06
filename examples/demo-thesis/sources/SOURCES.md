@@ -4,7 +4,7 @@ Every entry in `references.bib` was checked on 2026-12-06 against the source's o
 
 Two papers have no PDF a script can fetch: their publisher refuses scripted downloads. Get the PDFs of CICIoT2023 and Realguard in a browser; until then, `lit.py fetch` takes their text from Europe PMC's full text (PMC10346235 and PMC8778231), which has sections but no page numbers. IoT-23 is a dataset, so it has a record but no paper.
 
-`catalogue.csv` also lists the candidates not read yet and the works excluded, each with its reason.
+`catalogue.csv` also lists the candidates not read yet and the works excluded, each with its reason. 33 of the candidates are the works that the topic candidates in `ideas/` name (their reasons start with C1, C2 or C3): each was checked against its Crossref record when added, but none is in the bib, since none has been read.
 
 | Key | What it is | Checked against | Open copy |
 |---|---|---|---|
