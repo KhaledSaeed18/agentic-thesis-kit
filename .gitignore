@@ -1,0 +1,20 @@
+# Private, machine-only notes and the leak-check patterns. Never commit.
+local/
+
+# Caches and test output
+.cache/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Word lock files left while a document is open
+~$*
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

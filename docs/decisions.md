@@ -1,0 +1,50 @@
+# Decisions
+
+Settled decisions, with their date and reason. A decision is never rewritten: a later one replaces it and says so.
+
+## D1. Name: agentic-thesis-kit (2026-12-06)
+
+Descriptive rather than a made-up brand. A name check on 2026-12-06 found it free on GitHub, npm, PyPI and .com, with no repository of the same name. Two other names were dropped because projects with the same purpose already use them: `thesis-agent-kit` (two small repositories) and `thesis-workbench` (several, one with over 600 stars; the .com is taken). The plugin can carry a shorter name for its commands (section 15 of `design.md`).
+
+## D2. A personal project, one maintainer for now (2026-12-06)
+
+The repository lives on the owner's personal GitHub account. Contributions are welcome later; there is no co-maintainer for now.
+
+## D3. Licence: Apache-2.0 (2026-12-06)
+
+It covers everything written for the kit: code, skills and documentation.
+- Anyone who redistributes the kit must keep the `NOTICE` file, so attribution survives forks, for example a fork made for another university.
+- Contributions come in under the same licence by default, and the licence includes a patent grant.
+- Copyleft (GPL) was not chosen: it would discourage departments from adapting the kit, and it is hard to apply to instruction files.
+- A university template shipped in a pack is not covered; `NOTICE` says so.
+
+## D4. A generic core, with universities in packs (2026-12-06)
+
+The kit contains nothing specific to one university. Each university or program is a pack under `packs/`. The first pack is LIU's MCCE program. A new template, or another university, means a new or updated pack, not a change to the kit.
+
+## D5. The LIU pack ships the current template (2026-12-06)
+
+The CCE 2025–2026 Word template is included in the LIU pack, unchanged, with a note on where it comes from and how to replace it.
+
+## D6. Windows first (2026-12-06)
+
+The report module drives desktop Microsoft Word on Windows. macOS is discussed later.
+
+## D7. The kit and the student's thesis stay apart (2026-12-06)
+
+The kit is installed and updated. A student's material lives in a workspace that the kit creates and never overwrites. Updating the kit never touches a student's work.
+
+## D8. Agent Skills format, Claude Code first (2026-12-06)
+
+The modules are skills in the open Agent Skills format, so other agents can use them. Claude Code hooks and subagents are added on top as optional layers.
+
+## D9. Nothing personal reaches this repository (2026-12-06)
+
+- The repository was started from scratch, not forked, so no private history comes with it. Code brought in from elsewhere is copied file by file and cleaned.
+- It stays private until the first leak check passes, then becomes public.
+- A leak check (`scripts/leak_check.py`) runs before every push through `.githooks/pre-push`. It reads its patterns from `local/denylist.txt`, which is gitignored: a list of the terms to protect, kept in the public repository, would itself reveal them.
+- Examples and tests use a fictional demo thesis.
+
+## D10. Word is changed only through Word (2026-12-06)
+
+The report module works through Word's object model (COM), never by editing a `.docx` file's internals, and never changes a template. This keeps Word's own fields, captions, cross-references and lists correct.

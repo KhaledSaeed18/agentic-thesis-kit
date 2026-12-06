@@ -1,0 +1,15 @@
+agentic-thesis-kit
+Copyright 2026 Khaled Saeed
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material
+--------------------
+A university report template shipped in a pack (under packs/) belongs to
+its university. It is not covered by the Apache License. It is included
+only so that students of that program can start without looking for the
+file. Each pack's README says where its template comes from and how to
+replace it with another one.
+
+This is an independent project. It is not an official tool of Lebanese
+International University or of any other university.

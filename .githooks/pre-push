@@ -1,0 +1,7 @@
+#!/bin/sh
+# Blocks a push when the leak check finds a private term (docs/decisions.md, D9).
+# Turn it on once per clone: git config core.hooksPath .githooks
+if command -v py >/dev/null 2>&1; then
+  exec py -I scripts/leak_check.py --commits
+fi
+exec python3 -I scripts/leak_check.py --commits

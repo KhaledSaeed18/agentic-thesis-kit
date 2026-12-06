@@ -1,0 +1,212 @@
+# Design
+
+Status: draft, 2026-12-06. Settled points are logged in [`decisions.md`](decisions.md); everything else here is a proposal open to change.
+
+## 1. Goal
+
+Help a student do a whole thesis well with an AI agent: choose a topic, find and check sources, write, and deliver the report in the university's Word template. The kit gives the agent the steps, the checks and the university's rules, so that the result follows the template and every claim is sourced.
+
+The methods come from a real thesis written this way. The kit keeps the methods and none of that thesis's content.
+
+## 2. Who it is for
+
+- **First:** students of the M.S. in Computer and Communication Engineering (MCCE) at Lebanese International University (LIU), writing CENG695A and CENG695B, with Claude Code on Windows.
+- **Next:** other programs that use the same template family (senior projects included), then other universities through their own packs.
+- **Contributors** who want to add a pack, a module or support for another agent.
+
+## 3. What it is not
+
+- **Not a thesis generator.** It does not turn a one-line prompt into a thesis. It runs a process in which the students make the choices and the kit checks the work.
+- **Not a reference manager.** It reads and writes BibTeX, so Zotero and similar tools work alongside it.
+- **Not an official university tool.**
+
+## 4. Principles
+
+1. **Start anywhere.** Each module says what it needs and what it makes. If something it needs is missing, it offers to import what the student already has or to run only the smallest step that makes it.
+2. **The kit and the thesis stay apart.** The kit is installed and updated; the student's thesis lives in a workspace the kit creates and never overwrites.
+3. **Rules are data.** A university's template, chapters and course rules live in a pack. A supervisor's rules and the students' own decisions live in the workspace. No skill or script hard-codes them.
+4. **Word does the work in Word.** The report module changes documents only through Word's object model, works on copies, keeps the template read-only, and audits after every change.
+5. **Verify before writing.** No citation without a checked source; every number checked against the full text; anything unverified is flagged, never left silently.
+6. **The students decide.** Drafts mark with `[AUTHORS: …]` the places only the students can fill: their choices, their results, their judgement.
+7. **Everything is logged and reversible.** Drafts in Markdown first, then Word becomes the master; a changelog; dated snapshots of the report.
+8. **Any agent, Claude Code first.** The modules are Agent Skills. Claude Code adds hooks and subagents on top.
+
+## 5. Architecture
+
+```
+agentic-thesis-kit (installed, updated)        student workspace (private folder or repo)
+├─ skills/   the modules                        ├─ thesis.yaml   choices and current stage
+├─ agents/   subagents (Claude Code)            ├─ AGENTS.md, CLAUDE.md   generated brief
+├─ hooks/    guards (Claude Code)               ├─ rules/        supervisor and project rules
+├─ engine/   Python: Word, PDFs, bib, checks    ├─ ideas/  sources/  notes/  drafts/
+└─ packs/    one per university or program      ├─ report/       working .docx and snapshots
+                                                 └─ log/          changelog, meetings
+```
+
+The workspace records which kit version and which pack it was made with, so a kit update can warn when a pack's template or rules change.
+
+## 6. Layers of rules
+
+Each layer adds to or narrows the one before it. A rule that would change the template itself never applies silently: the kit stops and asks.
+
+| Layer | Where it lives | Who sets it | Examples |
+|---|---|---|---|
+| Template | pack: template profile | the university's template | the paragraph style, caption formats, page setup, fixed chapter titles |
+| Program | pack: `pack.yaml`, `rules.md` | the department and the course | parts A and B, which chapters are due in each, grading |
+| Supervisor | workspace: `rules/supervisor.md` | the supervisor, through meetings | one table design for every table, chapter lengths |
+| Project | workspace: `rules/project.md` | the students | where sources are kept, a figure colour palette |
+
+Every rule has an ID and a source (the template, a syllabus, a meeting date), so checks and reviews can point to it. The supervisor module turns meeting notes into rules for this layer.
+
+## 7. Modules
+
+| Module | Needs | Makes | Can import instead |
+|---|---|---|---|
+| `init` | nothing | a workspace, `thesis.yaml`, the generated brief | an existing folder |
+| `doctor` | nothing | a check of Word, Python, packages and paths, with fixes | — |
+| `ideate` | the pack's topic domains, or the students' interests | 3–5 candidates, each with a problem sentence, method, data or testbed, baseline, feasibility (a laptop, two semesters) and a novelty check against the most cited recent papers; one-page summaries for the first supervisor meeting | the students' own ideas |
+| `proposal` | a chosen topic | a proposal draft and its first sources | an existing proposal |
+| `literature` | a topic and research questions | papers filed by subject, a catalogue, bib entries, notes with exact numbers and where they are in each PDF, a list of gaps, a survey report | a folder of PDFs, a BibTeX or Zotero export |
+| `audit` | a set of sources | checks that each source exists, its venue is right, its claims match the text, and how much of the field the set covers | — |
+| `write` | an outline, sources, bib entries | chapter drafts in Markdown that went through: draft from sources, verify, edit for reading, overlap check | text the students already wrote |
+| `report` | drafts and a template profile | the report in Word, the audit and link-check results, snapshots, a PDF | a report already half written (audited against the template first) |
+| `supervisor` | meetings, emails, comments | a meeting log, open questions, rules for the supervisor layer | — |
+| `progress` | the logs | a weekly progress summary | — |
+
+Later: `figures`, `experiments`, `presentation`, `defense`.
+
+Entry points a student can name: "I have nothing yet", "I have an idea", "I have my sources", "I only need to write the report", "I have a report to fix". `init` asks which one and sets up only what that path needs.
+
+The module order follows the thesis stages already described on the MCCE site. Linking the two is a later step.
+
+## 8. Distribution and repository layout
+
+Planned layout, to be checked against the current Claude Code plugin docs when it is built:
+
+```
+.claude-plugin/
+  plugin.json          the plugin; a short name such as "thesis" gives commands like /thesis:ideate
+  marketplace.json     this repository as a one-plugin marketplace
+skills/<module>/       SKILL.md, plus scripts/ and references/ where needed
+agents/                subagents (paper reader, claim checker)
+hooks/                 guards (template read-only, snapshots read-only)
+engine/                the Python code the skills call
+packs/liu-mcce/        the first pack
+examples/demo-thesis/  a fictional workspace for tests and documentation
+docs/
+scripts/               maintenance of this repository (the leak check)
+```
+
+How students will install it:
+- **Claude Code:** add this repository as a plugin marketplace, then install the plugin from it.
+- **Other agents:** install the skills from this repository with the `skills` command-line tool (`npx skills add KhaledSaeed18/agentic-thesis-kit`).
+- **Python:** `doctor` installs what the engine needs (pywin32, PyMuPDF, a BibTeX parser). A PyPI package can come later if useful (the name was free on 2026-12-06).
+
+## 9. The report module on Windows
+
+- Drives the installed desktop Microsoft Word through COM (pywin32). Each run starts its own Word process and quits only that process, so the student's open documents are never touched. It saves only when a whole operation succeeds, and refuses to open the template or a snapshot for editing.
+- **Operations:** place a Markdown draft (headings, paragraphs, bullets, figures, tables, captions, cross-references, citations, abbreviations); audit the document against the template profile (styles, direct formatting, heading outline, captions, highlighted placeholders, field errors); check every link across the report (each cross-reference resolves, each figure and table is cited, references in order of first citation, contents and lists in sync, citation groups in ascending order); build the reference list from the bib in the pack's citation style; update all fields; export a PDF and page images for a visual check; save a snapshot with its hash.
+- **Everything that is a name or a format comes from the template profile.** No style name, caption format or chapter title is written in the code.
+- **A self-test** runs every operation on a copy of the pack's template, so a pack is proven before a student relies on it.
+- **A new template:** `onboard-template` reads an unfamiliar `.docx` (its styles, sample captions, page setup, chapter headings and instruction text) and drafts a profile and a guide for a person to check. The self-test then runs on it.
+
+## 10. The workspace
+
+Created by `init`. A private git repository is recommended. Git cannot merge Word files, so only one person changes the report at a time.
+
+```yaml
+# thesis.yaml (example)
+kit_version: 0.1.0
+pack: liu-mcce
+template: cce-2025-2026
+citation_style: ieee
+language: en
+team:
+  - name: Student One
+  - name: Student Two
+stage: literature        # ideate | proposal | literature | write | report
+platform: windows
+```
+
+## 11. Packs and template profiles
+
+```
+packs/liu-mcce/
+  README.md            where the template comes from and how to replace it
+  pack.yaml            program, courses, parts, deliverables, grading, topic domains
+  rules.md             program rules, each with an ID and a source
+  templates/cce-2025-2026/
+    template.docx      the university's file, unchanged (not under the Apache licence; see NOTICE)
+    profile.yaml       styles, captions, chapters, page setup, the file's SHA-256
+    guide.md           what each part of the template asks for, for people and agents
+```
+
+A sketch of a profile, with values from the CCE template:
+
+```yaml
+id: cce-2025-2026
+file: template.docx
+sha256: "<filled when the template is added>"
+styles:
+  body: Body
+  bullet: Body Bulleted
+  headings: [Heading 1, Heading 2, Heading 3, Heading 4]
+  figure: Figure Style
+  figure_caption: Caption
+  table_caption: Caption_table
+  table_header: table col head
+  table_cell: table body
+  reference: references
+captions:
+  figure: { label: Figure, chapter_separator: non-breaking hyphen, position: below, final_period: true }
+  table:  { label: Table, chapter_separator: ".", position: above }
+chapters:
+  - { number: 1, title: Introduction, fixed: true }
+  - { number: 2, title: Problem Statement, fixed: true }
+  # ... the rest of the template's chapters
+```
+
+**Switching templates:** add a new folder under `templates/`, check it with the self-test, and set `template:` in `thesis.yaml`. Moving a report that is already placed into a new template is an open question (section 15).
+
+## 12. Integrity and privacy
+
+- **Citations:** each one points to a bib entry whose source was fetched and checked (DOI, arXiv ID or URL). Venues are checked. Numbers are checked against the full text. Anything not verified is flagged to the students.
+- **Overlap check:** runs locally against the students' own PDFs, and states what it cannot see (paraphrase, web pages, sources without a PDF).
+- **Editing for reading:** plain writing, terms and numbers kept exact. No tricks against AI detectors: no invisible characters, look-alike letters or automatic word swapping.
+- **Privacy:** the workspace stays on the student's machine and in their own repository. Scholarly APIs are called without personal data; an email address is sent only if the student agrees. Only legal open-access copies of papers are downloaded.
+- **This repository:** a leak check runs before every push ([`decisions.md`](decisions.md), D9).
+
+## 13. Edge cases to keep in view
+
+- macOS and Linux (later). Research and drafting work anywhere; only the report module needs Windows for now.
+- Word versions, and Word in another display language, where built-in style names are translated (for example, "Heading 1" has another name in French Word). The engine should find built-in styles by Word's built-in style constants, not by their English names.
+- Groups of two and single students.
+- Citation styles other than IEEE (through CSL style files).
+- Theses written in another language, including right-to-left scripts.
+- A report already half written directly in Word.
+- A template that changes in the middle of a thesis.
+- A supervisor rule that disagrees with the template: stop and ask.
+- The token cost of a large literature search: subagents, cached text from PDFs, work in batches.
+- Rate limits of scholarly APIs.
+- Students who use another agent than Claude Code: the skills work, the Claude Code extras do not.
+- Permission to redistribute a university's template.
+
+## 14. Roadmap
+
+| Version | Content | Done when |
+|---|---|---|
+| **0.1 Foundations** | plugin and marketplace skeleton; `init`, `doctor`; the LIU MCCE pack with the CCE 2025–2026 template profile; the report engine, driven by the profile; `write`; the demo thesis | on Windows, a student installs the kit, sets up a workspace with the LIU pack, writes a chapter from given sources and places it in the template, with the audit and link check passing, all shown on the demo thesis |
+| **0.2 Literature** | `literature`, bibliography handling, `audit` | a topic goes in; filed papers, a catalogue, notes, a bib and a gap list come out |
+| **0.3 Ideas and proposal** | `ideate`, `proposal` | a course or interest goes in; checked candidates and a proposal draft come out |
+| **0.4 Supervisor and progress** | `supervisor`, `progress` | meeting notes become rules the other modules follow |
+| Later | figures, experiments, presentation, defense, macOS, other packs, the MCCE site link | |
+
+## 15. Open questions
+
+- The plugin's short name (`thesis`?).
+- The Python engine inside the plugin, or as a PyPI package.
+- How to move a report that is already placed into a new template.
+- Which Word versions to support and test.
+- Whether to support LaTeX templates at all.
+- macOS, later.
+- How the MCCE site links to the kit, later.
