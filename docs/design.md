@@ -65,8 +65,8 @@ Every rule has an ID and a source (the template, a syllabus, a meeting date), so
 | `start` | nothing | a workspace, `thesis.yaml`, the generated brief (D20) | an existing folder |
 | `doctor` | nothing | a check of Word, Python, packages and paths, with fixes | — |
 | `status` | a workspace | where the thesis stands and what is next | — |
-| `ideate` | the pack's topic domains, or the students' interests | 3–5 candidates, each with a problem sentence, method, data or testbed, baseline, feasibility (a laptop, two semesters) and a novelty check against the most cited recent papers; one-page summaries for the first supervisor meeting | the students' own ideas |
-| `proposal` | a chosen topic | a proposal draft and its first sources | an existing proposal |
+| `ideate` | the pack's topic domains, or the students' interests | 3–5 candidates in `ideas/candidates.md` (D29), each with a problem, method, data, baseline, gap, feasibility and novelty searches run through `lit.py` (D30), and a score with evidence for each of the pack's topic checks (D31); a ranking; one-page summaries of the shortlist for the first supervisor meeting; the students' choice | the students' own ideas, checked the same way |
+| `proposal` | a chosen topic | `drafts/proposal.md` in the pack's sections (D32), its first sources in the bib with notes, and two to four research questions for `literature` | an existing proposal, whose sources and claims are then checked |
 | `literature` | a topic and research questions | papers filed by subject, a catalogue, bib entries, notes with exact numbers and where they are in each PDF, a list of gaps, a survey report | a folder of PDFs, a BibTeX or Zotero export |
 | `audit` | a set of sources | checks that each source exists, its venue is right, its claims match the text, and how much of the field the set covers | — |
 | `write` | an outline, sources, bib entries | chapter drafts in Markdown that went through: draft from sources, verify, edit for reading, overlap check | text the students already wrote |
@@ -110,7 +110,7 @@ Students install the kit once and keep their thesis in a separate folder; they d
    ```
    The same can be done from the `/plugin` panel inside Claude Code. A plugin installed for the user works in the terminal, the desktop app's local sessions and VS Code on that computer. Cloud sessions do not load it.
 3. **Start:** make an empty folder, open it in Claude Code, and type `/thesis:start` (or say "I want to start my thesis"). The kit asks where the students are (nothing yet, an idea, sources, only the report, a report to fix), which pack, Part A or B, the team and the supervisor. It runs `doctor` (Word, Python, packages, installed after asking), then creates the workspace (section 10): `thesis.yaml`, a generated `CLAUDE.md` and `AGENTS.md`, the folders, a working copy of the template, and optionally a private git repository.
-4. **Every day:** open the thesis folder and talk ("find papers on …", "write section 3.2", "the supervisor said …"). Skills start from what the student says; commands are shortcuts: `/thesis:status` (where am I, what is next), `/thesis:ideate`, `/thesis:literature`, `/thesis:write`, `/thesis:report`, `/thesis:meeting`. A new session picks up where the last one stopped, because the workspace records its stage.
+4. **Every day:** open the thesis folder and talk ("find papers on …", "write section 3.2", "the supervisor said …"). Skills start from what the student says; commands are shortcuts: `/thesis:status` (where am I, what is next), `/thesis:ideate`, `/thesis:proposal`, `/thesis:literature`, `/thesis:write`, `/thesis:report`, `/thesis:meeting`. A new session picks up where the last one stopped, because the workspace records its stage.
 5. **Updates** come through the plugin system and never touch the workspace.
 
 - **The second student of a pair:** a project setting in the workspace's `.claude/settings.json` may make Claude Code offer the kit to a teammate who opens the shared repository. To be confirmed in the docs.
@@ -153,14 +153,14 @@ report:                  # the supervisor and project layers (D17)
   table_design: null     # or {style: <a Word table style>, options: {...}}
 ```
 
-Folders: `ideas/`, `sources/` (`references.bib`; `catalogue.csv`, every source considered (D24); `searches.md`, the search log; `papers/<subject>/<key>.pdf` (D26)), `notes/` (one note per source, `gaps.md`, `survey.md` (D28)), `drafts/` (Markdown chapter drafts, `figures/`), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`), `log/` (`CHANGELOG.md`, `meetings/`) and `.cache/` (not versioned: the text of papers, cached service answers, check reports). `paths:` in `thesis.yaml` may move any of them.
+Folders: `ideas/` (`candidates.md`, every topic candidate with its checks and the students' choice; one `<slug>.md` summary per shortlisted candidate (D29)), `sources/` (`references.bib`; `catalogue.csv`, every source considered (D24); `searches.md`, the search log; `papers/<subject>/<key>.pdf` (D26)), `notes/` (one note per source, `gaps.md`, `survey.md` (D28)), `drafts/` (Markdown chapter drafts, the proposal `proposal.md` (D32), `figures/`), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`), `log/` (`CHANGELOG.md`, `meetings/`) and `.cache/` (not versioned: the text of papers, cached service answers, check reports). `paths:` in `thesis.yaml` may move any of them.
 
 ## 11. Packs and template profiles
 
 ```
 packs/liu-mcce/
   README.md            where the template comes from and how to replace it
-  pack.yaml            program, courses, parts, deliverables, grading, topic domains
+  pack.yaml            program, courses, parts, deliverables, grading, topic domains and checks, proposal
   rules.md             program rules, each with an ID and a source
   templates/cce-2025-2026/
     template.docx      the university's file, unchanged (not under the Apache licence; see NOTICE)
@@ -192,6 +192,24 @@ chapters:
   - { number: 2, title: Problem Statement, fixed: true }
   # ... the rest of the template's chapters
 ```
+
+What `ideate` and `proposal` read from `pack.yaml` (D29–D32):
+
+```yaml
+topic:
+  requirement: Whatever the domain, the topic must have AI at its core.
+  checks: [AI is at its core, ...]       # each candidate scores each one: met, unclear, not met
+  domains: [{course: CENG685, title: Security, examples: "..."}, ...]
+  shortlist: 3                           # candidates that get a one-page summary
+  summary: [Problem, Gap, ML method, Data, Preliminary approach]   # the summary's sections
+  most_cited: {count: 10, years: 5}      # the papers each summary lists
+proposal:
+  official: false                        # the program names no proposal document
+  note: "..."                            # where the sections come from
+  sections: [Problem and motivation, ..., References]
+```
+
+A pack without these blocks gets the kit's defaults (`engine/ideas.py`).
 
 **Switching templates:** add a new folder under `templates/`, check it with the self-test, and set `template:` in `thesis.yaml`. Moving a report that is already placed into a new template is an open question (section 15).
 

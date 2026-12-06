@@ -7,6 +7,7 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Added
 
 - The plan for v0.3 (2026-12-06), `docs/plan-v0.3.md`: what `ideate` and `proposal` make, what the pack already gives, six decisions to settle (each with a recommendation), the steps, the demo, the checks and the install test.
+- Decisions D29–D34 (2026-12-06), settled with the plan's recommendations: ideas live in `ideas/` (`candidates.md` and one-page summaries); the novelty check runs through `lit.py`, and the kit never calls a topic novel; the pack's topic checks are scored with evidence and the students choose; the proposal is `drafts/proposal.md` in the pack's sections; `engine/ideas.py` makes and checks the ideas and the proposal; the stage moves only with the students' agreement. `design.md` sections 7, 8, 10 and 11 follow them.
 
 ## [0.2.0] - 2026-12-06
 

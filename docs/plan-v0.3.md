@@ -1,6 +1,6 @@
 # Plan for v0.3: Ideas and proposal
 
-Status: plan, written 2026-12-06, after v0.2.0 was released. It is the working brief for v0.3. When a point here is settled, it moves to [`decisions.md`](decisions.md) with its date and reason, and this plan is updated to match.
+Status: plan, written 2026-12-06, after v0.2.0 was released. It is the working brief for v0.3. When a point here is settled, it moves to [`decisions.md`](decisions.md) with its date and reason, and this plan is updated to match. The six decisions of section 3 were settled on 2026-12-06 as D29–D34.
 
 **Done when** (design section 14): a course or an interest goes in; checked topic candidates and a proposal draft come out. Shown on the demo thesis, and by an install test from GitHub.
 
@@ -26,7 +26,10 @@ What is missing: a proposal format. The public guide names no proposal document;
 
 ## 3. Decisions to settle
 
-Each has a recommendation. Settle it before building the part it governs, record it in `decisions.md` (D29 onwards), and update `design.md`.
+Each had a recommendation. All six were settled on 2026-12-06 with their recommendations, as D29–D34 in `decisions.md`, with these details:
+- D29: the candidate's field is "Method", not "AI method", because the kit is generic; the pack's checks say whether it must be AI. The one-pagers' sections, their number and their paper list come from the pack (`topic.summary`, `topic.shortlist`, `topic.most_cited`).
+- D32: the proposal's research questions are labelled RQ1 to RQ4, and its reference list is generated from the bib (`ideas.py refs --write`).
+- D33: the checker is a new module, `engine/ideas.py`, which also writes the skeletons (`new`, `summary`, `proposal`) and records the choice (`choose`).
 
 1. **Where ideas live.** Recommended: `ideas/candidates.md` holds every candidate as one section with fixed fields (problem, AI method, data, baseline, gap with its sources, feasibility, the pack's checks, the novelty searches). `ideas/<slug>.md` holds the one-page summary of each shortlisted candidate (at most three, as `first_meeting` asks). The students' choice is written at the top of `candidates.md` with its date, and in `log/CHANGELOG.md`.
 2. **The novelty check runs through the literature engine.** Recommended: for each candidate, two or three `lit.py search` runs (the most cited of the last five years, and the most recent), so every search is logged in `sources/searches.md`. The papers a candidate's gap rests on are added with `lit.py add ID --candidate --why "..."`, so they are resolved against their records and sit in the catalogue; they get no bib entry until the topic is chosen. The kit never says a topic is "novel": it says which searches found no paper doing the same thing, and the limits of those searches (one index, the words used).

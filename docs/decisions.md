@@ -127,3 +127,50 @@ Unpaywall and Semantic Scholar are not used: Unpaywall requires an email address
 ## D28. Notes hold numbered facts; the gap list cites them (2026-12-06)
 
 A source's note is `notes/<key>.md`: a table with one fact per row, each with an ID (`K1`, `K2`) and where it is in the source (section, table, page). A fact keeps the source's exact numbers. The gap list, `notes/gaps.md`, states each gap with its scope and cites the facts behind it as `key:ID` (`mirsky2018kitsune:K4`). The kit checks that every cited fact exists and that a note's numbers appear in the source's text, so a gap can be traced to the page it rests on.
+
+## D29. Topic ideas live in `ideas/` (2026-12-06)
+
+- `ideas/candidates.md` holds every candidate as one `## C1. Title` section with fixed fields: Problem, Method, Data, Baseline, Gap, Feasibility and Novelty searches, then a table that scores the pack's topic checks. A `## Ranking` section orders the candidates and says why. The file's header names the domain or interest and the students' choice ("not yet" until they choose).
+- `ideas/<slug>.md` is the one-page summary of a shortlisted candidate, for the first supervisor meeting. Its sections, the number of candidates that get one and the list of most cited papers it carries come from the pack (`topic.summary`, `topic.shortlist`, `topic.most_cited`). The LIU pack takes them from the guide's first-meeting steps: three candidates; problem, gap, ML method, data and a preliminary approach; the ten most cited papers of the last five years.
+- The choice is written at the top of `candidates.md` with its date, and as a dated line in `log/CHANGELOG.md`, by `ideas.py choose` (D33).
+- The field is "Method", not "AI method": the kit is generic, and whether the method must be AI is the pack's check (rule P5 for LIU).
+
+Reason: one file shows the candidates side by side in a format a script can check; the one-pagers are what the supervisor reads.
+
+## D30. The novelty check runs through the literature engine; the kit never calls a topic novel (2026-12-06)
+
+- Each candidate gets two or three `lit.py search` runs: the most cited works of the pack's recent years (`--sort cited`), the most recent (`--sort recent`), and others with other words. Every search is logged in `sources/searches.md`. The candidate's Novelty searches field names its searches in backticks, and the checker finds each one in the log.
+- The papers a candidate rests on (its data, its baseline, its gap) are added with `lit.py add ID --candidate --why "C1: ..."`, so they are resolved against their records and sit in the catalogue. They get no bib entry until the topic is chosen and the proposal includes them.
+- The kit says which searches found no work doing the same thing, and their limits: one index, the words used, the years. It never says a topic is novel, the first or unstudied, and the checker warns on such words.
+
+Reason: it keeps the rule of v0.2 (no paper named without a checked record), makes the check repeatable, and stays honest about what a search can show.
+
+## D31. The pack's topic checks are scored with evidence; the students choose (2026-12-06)
+
+Each candidate scores every check in the pack's `topic.checks` as met, unclear or not met, each with its evidence: a dataset or baseline paper, the gap's sources, or the reasoning about time and hardware. A candidate with a "not met" is still shown, and flagged. The kit ranks the candidates and says why; the students choose (principle 6). The kit never records a choice the students did not make.
+
+Reason: a hidden filter would take the decision from the students; a score without evidence could not be checked.
+
+## D32. The proposal is `drafts/proposal.md`, with the pack's sections (2026-12-06)
+
+- It is written in the kit's draft format, so `lit.py verify`, `lit.py claims` and the overlap check cover it. It is never placed in the report; its parts later seed Chapters 1, 2, 4 and 6.
+- Its sections come from the pack's `proposal:` block. The LIU pack's block says that the public guide names no proposal document (Part A's first deliverable is the topic agreed with the supervisor, rule P3), and gives the kit's default: problem and motivation; objectives and research questions; related work and the gap; method and preliminary design; data, baseline and evaluation; the plan across Parts A and B; risks; references. A format the supervisor gives (`rules/supervisor.md`) wins over it.
+- Its research questions are labelled RQ1 to RQ4 (two to four), so the `literature` skill can take them as its scope.
+- Its reference list is generated from the bib, never typed (`ideas.py refs --write`), as the report's list is (D16). A draft's text ends at `## References` for the checks.
+- Markdown only in v0.3: no Word or PDF export.
+
+Reason: one format and one set of checks for everything the students write; the supervisor's own format, when there is one, is the one that counts.
+
+## D33. `engine/ideas.py` makes and checks the ideas and the proposal (2026-12-06)
+
+- A separate module, so `lit.py` stays the engine of the sources. Its commands: `new` (a candidate's skeleton), `summary` (a one-pager's skeleton), `choose` (record the students' choice), `proposal` (the proposal's skeleton), `refs` (a Markdown file's reference list) and `check`.
+- `check` reports and never edits, like the audit (D27). Every candidate has every field; every pack check has a score and evidence; every paper named (`[@key]`, a DOI, an arXiv ID or an OpenAlex ID) is in the catalogue; every search named is in the search log; the one-pagers have the pack's sections and are no more than the shortlist; the proposal has the pack's sections and two to four research questions, and its reference list matches its citations.
+- `new`, `summary` and `proposal` write skeletons from the pack and never overwrite. `refs --write` replaces only the generated reference list. `choose` writes only the choice line and a log line.
+
+Reason: skeletons from the pack make the format right from the start; a check that never edits leaves every decision with the students.
+
+## D34. The stage moves only with the students' agreement (2026-12-06)
+
+`start` sets `stage: ideate` for the entry "nothing" and `stage: proposal` for "idea". `ideate` ends by offering `stage: proposal`; `proposal` ends by offering `stage: literature` and the working `title:` in `thesis.yaml`. Each change is made only after the students say yes, with a dated line in `log/CHANGELOG.md`.
+
+Reason: the stage tells every later session where the thesis is; only the students know when a step is done.
