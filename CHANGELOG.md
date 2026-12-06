@@ -4,6 +4,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 
 - Install test (2026-12-06): the plugin was installed from GitHub (`claude plugin marketplace add` and `claude plugin install`) and run headless in a fresh folder. `/thesis:start` made the workspace. `/thesis:report` placed the demo's Chapter 1 through a test copy, with the audit and the link check passing on the copy and on the report, then ran the overlap check, saved a snapshot and logged it. The hook blocked a write into the template copy, a `.docx` written as text, a delete and an unlock, and let a normal note through. This meets v0.1's "done when".
@@ -35,3 +37,6 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Fixed
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
+
+[Unreleased]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/releases/tag/v0.1.0

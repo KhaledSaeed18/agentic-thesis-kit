@@ -20,7 +20,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-> **Status: version 0.1 in progress, not released.** The `start`, `doctor`, `status`, `write` and `report` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
+> **Status: version 0.1.0, the first release.** The `start`, `doctor`, `status`, `write` and `report` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). Version 0.2 (finding and checking sources) is in progress. The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
 
 ## What it will do
 
