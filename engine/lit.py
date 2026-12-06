@@ -714,7 +714,10 @@ class Lit:
         cited: dict[str, list[str]] = {}
         drafts = self.paths["drafts"]
         for p in sorted(drafts.glob("*.md")) if drafts.exists() else []:
-            for k in claims.CITE.findall(p.read_text(encoding="utf-8")):
+            if p.name.lower() == "readme.md":       # the draft format, with example citations
+                continue
+            text = re.sub(r"<!--.*?-->", "", p.read_text(encoding="utf-8"), flags=re.S)
+            for k in claims.CITE.findall(text):
                 cited.setdefault(k, [])
                 if p.name not in cited[k]:
                     cited[k].append(p.name)

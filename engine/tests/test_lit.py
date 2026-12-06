@@ -376,6 +376,21 @@ class NotesAndAudit(Workspace):
         self.assertIn("FAIL `ghost2020x` is cited in ch1.md but is not in the bib", out)
         self.assertIn("WARN `meidan2018nbaiot` is cited in ch1.md, but the catalogue excludes it (off topic)", out)
 
+    def test_cross_check_skips_the_draft_format_and_comments(self):
+        """drafts/README.md cites example keys, and the proposal's skeleton names [@key] in a
+        comment: neither is a citation (found in the v0.3 demo)."""
+        self.lit.add(["10.14722/ndss.2018.23204"])
+        (self.root / "drafts").mkdir()
+        (self.root / "drafts" / "README.md").write_text("A citation: [@someone2019example].\n", encoding="utf-8")
+        (self.root / "drafts" / "proposal.md").write_text(
+            "<!--\n[@key] citations to the bib\n-->\nText [@mirsky2018kitsune].\n", encoding="utf-8")
+        self.lines.clear()
+        self.lit.verify()
+        out = self.out()
+        self.assertNotIn("someone2019example", out)
+        self.assertNotIn("`key`", out)
+        self.assertIn("RESULT: 1 OK, 0 WARN, 0 FAIL", out)
+
     def test_claims_on_the_demo_draft(self):
         self.demo()
         rc = self.lit.claims(DEMO / "drafts" / "ch1_introduction.md")
