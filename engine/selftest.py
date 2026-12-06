@@ -1,0 +1,387 @@
+"""Self-test of the Word engine against one pack template, on copies only.
+
+    py engine/selftest.py --pack PACK [--template ID] [--hidden] [--only 1,2,9]
+
+It needs no workspace: it works on byte copies of the pack's template in
+%TEMP%/agentic-thesis-kit/selftest-<pack>-<template>/word-tests/ and cites the
+two real papers in engine/tests/selftest.bib. Run it after any change to the
+engine, and when a pack gets a new template, before anyone uses it.
+Anchors in the template's sample text come from the profile's `selftest:` keys.
+
+Checks:
+ 1. guards: the template cannot be opened for editing, nothing is written into
+    the snapshots folder, and a failed edit is not saved
+ 2. replace in place keeps the style and removes the placeholder highlight
+ 3. updating every field on a fresh copy gives exactly the template's own
+    expected 'Error!' results (profile: template_facts)
+ 4. PDF export of page 1 and PNG rendering
+ 5. the audit passes an untouched copy and an updated copy
+ 6. the audit catches deliberately broken content (made through Word on a copy)
+    and accepts correct content (a cross-reference, a table caption that keeps
+    with its table)
+ 7. citing, syncing and renumbering references
+ 8. citation groups: an unsorted "[2], [1]" in a paragraph and in a table cell
+    is flagged by the link check and sorted by sort_citations()
+ 9. placing two test drafts (engine/tests/selftest_ch1.md and _ch3.md): text,
+    headings, a figure, a table, citations, cross-references across chapters
+    and abbreviations; then the audit and the link check pass, and placing
+    over a placed chapter is refused
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit  # noqa: E402
+import place_draft  # noqa: E402
+import refs  # noqa: E402
+import wordlib as wl  # noqa: E402
+import workspace  # noqa: E402
+import xrefs  # noqa: E402
+
+TESTS = Path(__file__).resolve().parent / "tests"
+KEY_A, KEY_B = "mirsky2018kitsune", "meidan2018nbaiot"  # both in tests/selftest.bib
+results: list[tuple[str, bool, str]] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    results.append((name, ok, detail))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else
+                                                     (f" ({detail})" if detail else "")))
+
+
+def insert_after(doc, n: int, text: str, style):
+    """Insert a new paragraph after paragraph n, through Word; return it."""
+    doc.Paragraphs(n).Range.InsertParagraphAfter()
+    p = doc.Paragraphs(n + 1)
+    p.Style = style
+    p.Range.InsertBefore(text)
+    p = doc.Paragraphs(n + 1)
+    p.Range.HighlightColorIndex = wl.wdNoHighlight  # a new paragraph can inherit a placeholder's highlight
+    return p
+
+
+def violations(text: str) -> str:
+    return "; ".join(ln.strip() for ln in text.splitlines() if ln.strip().startswith("VIOLATION"))[:400]
+
+
+def sample_table(proj, doc):
+    first = proj.profile.need("captions.sample_table_first_cell")
+    return next(t for t in doc.Tables if wl.para_text(t.Cell(1, 1).Range.Paragraphs(1)).strip() == first)
+
+
+# --------------------------------------------------------------------------
+def t1_guards(proj, visible):
+    with wl.WordSession(proj, visible=visible) as ws:
+        try:
+            ws.open(proj.profile.template_file)
+            check("refuse to open the pack template for editing", False, "it opened!")
+        except PermissionError:
+            check("refuse to open the pack template for editing", True)
+    check("the snapshots folder is protected", proj.is_protected(proj.paths["snapshots"] / "x_v01_test.docx"))
+    c = wl.make_test_copy(proj, "st_guard")
+    h0 = wl.sha256(c)
+    try:
+        with wl.edit(proj, c, visible=visible) as (ws, doc):
+            wl.replace_paragraph_text(doc, 2, "X", expect_old="NOT THIS PARAGRAPH")
+    except ValueError:
+        pass
+    check("a failed edit leaves the file unsaved", wl.sha256(c) == h0)
+    check("no lock files left", not wl.lock_files(proj.test_dir), str(wl.lock_files(proj.test_dir)))
+
+
+def t2_replace(proj, visible):
+    prof = proj.profile
+    old, new = prof.need("selftest.title_page_placeholder"), "Test City, Test Country"
+    c = wl.make_test_copy(proj, "st_replace")
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        i = wl.find_paragraphs(doc, old, "exact")
+        check("test setup: the title page placeholder is found once", len(i) == 1, str(i))
+        wl.replace_paragraph_text(doc, i[0], new, expect_old=old)
+    with wl.WordSession(proj, visible=visible) as ws:
+        doc = ws.open(c, read_only=True)
+        p = doc.Paragraphs(i[0])
+        want = prof.need("selftest.title_page_placeholder_style")
+        check("replace keeps the style", wl.style_name(p) == want, wl.style_name(p))
+        check("replace sets the text", wl.para_text(p) == new, wl.para_text(p))
+        check("replace removes the highlight", wl.content_range(p).HighlightColorIndex == 0,
+              str(wl.content_range(p).HighlightColorIndex))
+
+
+def t3_update(proj, visible):
+    want = proj.profile.get("template_facts.expected_field_errors_after_update", 0)
+    c = wl.make_test_copy(proj, "st_update")
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        res = wl.update_all(doc)
+    check(f"update gives the template's {want} expected 'Error!' results", len(res["errors"]) == want,
+          f"{len(res['errors'])} errors")
+
+
+def t4_pdf(proj, visible):
+    c = proj.test_dir / "st_update.docx"
+    if not c.exists():
+        c = wl.make_test_copy(proj, "st_update")
+    with wl.WordSession(proj, visible=visible) as ws:
+        doc = ws.open(c, read_only=True)
+        pdf = wl.export_pdf(doc, proj.test_dir / "st_update_p1.pdf", 1, 1)
+    pngs = wl.pdf_pages_to_png(pdf, proj.test_dir / "png")
+    check("PDF of page 1 exported and rendered", pdf.exists() and len(pngs) == 1, str(pngs[0]))
+
+
+def t5_audit_clean(proj, visible):
+    text, code = audit.run_audit(proj, wl.make_test_copy(proj, "st_untouched"))
+    check("audit passes an untouched copy", code == 0 and "0 violation(s)" in text, violations(text))
+    c = proj.test_dir / "st_update.docx"
+    if not c.exists():
+        t3_update(proj, visible)
+    want = proj.profile.get("template_facts.expected_field_errors_after_update", 0)
+    text, code = audit.run_audit(proj, c)
+    n = text.count("template's own example text")
+    check(f"audit passes the updated copy, {want} expected errors listed", code == 0 and n == want,
+          f"code {code}, {n} expected errors; {violations(text)}")
+
+
+def t6_audit_broken(proj, visible):
+    prof = proj.profile
+    fig, tab = prof.get("captions.figure.label", "Figure"), prof.get("captions.table.label", "Table")
+    c = wl.make_test_copy(proj, "st_broken")
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        st = proj.styles(doc)
+        sec = wl.find_paragraphs(doc, prof.need("selftest.body_anchor"), "exact")[0]
+        insert_after(doc, sec, "Our sentence typed in Normal after a heading.", prof.style_ref("normal"))
+        p = insert_after(doc, sec + 1, "Our Body sentence with a direct font size.", st.body)
+        p.Range.Font.Size = 14
+        insert_after(doc, sec + 2, f"As {fig} 1-1 shows and as [3] says, typed numbers are wrong.", st.body)
+        p = insert_after(doc, sec + 3, "Our highlighted Body sentence.", st.body)
+        wl.content_range(p).HighlightColorIndex = 7
+        p = insert_after(doc, sec + 4, "Our left-aligned Body sentence.", st.body)
+        p.Format.Alignment = 0
+        ch2 = wl.find_paragraphs(doc, prof.need("selftest.chapter_2_title_shown"), "exact")[0]
+        insert_after(doc, ch2, "A Level Three Heading Straight After a Chapter Title", prof.style_ref("headings.3"))
+        doc.Styles(st.body).Font.Size = 13  # a style change
+        # correct content: a cross-reference field, and a table caption that keeps with its table
+        good = insert_after(doc, sec + 5, "Correct text citing ", st.body)
+        r = wl.content_range(good)
+        r.Collapse(wl.wdCollapseEnd)
+        r.InsertCrossReference(ReferenceType=fig, ReferenceKind=3, ReferenceItem=1, InsertAsHyperlink=True)
+        wl.content_range(doc.Paragraphs(sec + 6)).InsertAfter(" in the text.")
+        doc.Paragraphs(sec + 6).Range.InsertParagraphAfter()
+        sample = prof.need("captions.table.sample")
+        cap_src = [i for i in wl.find_paragraphs(doc, sample, "contains")
+                   if wl.style_name(doc.Paragraphs(i)) == st.table_caption][0]
+        doc.Paragraphs(sec + 7).Range.FormattedText = doc.Paragraphs(cap_src).Range.FormattedText
+        r = doc.Paragraphs(sec + 7).Range
+        if r.Find.Execute(FindText=sample):  # r becomes the found text
+            r.Text = "Our test table caption"
+        doc.Paragraphs(sec + 7).Format.KeepWithNext = True
+        wl.update_all(doc)  # rebuilding the contents shifts paragraph indices: look up by text
+        good = doc.Paragraphs(wl.find_paragraphs(doc, "Correct text citing", "startswith")[0])
+        cap = doc.Paragraphs([i for i in wl.find_paragraphs(doc, "Our test table caption", "contains")
+                              if wl.style_name(doc.Paragraphs(i)) == st.table_caption][0])
+        check("test setup: the cross-reference paragraph has a REF field",
+              good.Range.Fields.Count == 1 and good.Range.Fields(1).Type == wl.wdFieldRef, wl.para_text(good))
+        check("test setup: the copied caption has its style, a SEQ field and Keep with next",
+              wl.style_name(cap) == st.table_caption and any(f.Type == wl.wdFieldSequence for f in cap.Range.Fields)
+              and cap.Format.KeepWithNext == -1, repr(wl.para_text(cap)))
+        body, normal, h3 = st.body, st.normal, st.headings[2]
+    text, code = audit.run_audit(proj, c)
+    (proj.test_dir / "st_broken_audit.txt").write_text(text, encoding="utf-8")
+    expect = {
+        "style change caught": f"style {body!r} differs from the template",
+        "Normal paragraph caught": f"(ours) style {normal!r}",
+        "direct font size caught": "direct font.Size = 14.0",
+        "typed figure number caught": "typed figure number",
+        "typed citation caught": "typed citation number",
+        "own highlight caught": "(ours) highlighted text",
+        "unjustified body text caught": f"[{body}] not justified",
+        "skipped heading level caught": f"{h3} after level 1 skips a level",
+    }
+    for name, needle in expect.items():
+        check(name, needle in text, "" if needle in text else f"missing: {needle!r}")
+    ours = [ln for ln in text.splitlines() if ("Correct text citing" in ln or "Our test table caption" in ln)
+            and ("VIOLATION" in ln or "WARNING" in ln)]
+    check("a correct cross-reference and a kept-with-next caption are not flagged", not ours, "; ".join(ours))
+    check("the broken copy fails the audit", code == 1)
+
+
+def t7_cite(proj, visible):
+    prof = proj.profile
+    c = wl.make_test_copy(proj, "st_cite")
+    want_err = prof.get("template_facts.expected_field_errors_after_update", 0)
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        st = proj.styles(doc)
+        n = wl.find_paragraphs(doc, prof.need("selftest.intro_anchor"), "startswith")[0]
+        insert_after(doc, n, "Citation test A. Citation test B.", st.body)
+        refs.cite_after_text(proj, doc, n + 1, "test A.", [KEY_A])
+        refs.cite_after_text(proj, doc, n + 1, "test B.", [KEY_B, KEY_A])
+        order = refs.sync_references(proj, doc)
+        res = wl.update_all(doc)
+        cites = [f.Result.Text for f in doc.Paragraphs(n + 1).Range.Fields]
+        _, rp = refs.references_block(proj, doc)
+        check("cite + sync: the list is in order of first citation", order == [KEY_A, KEY_B], str(order))
+        check("cite + sync: the list holds exactly the cited sources (template samples gone)", len(rp) == 2,
+              f"{len(rp)} entries")
+        check("cite + sync: citations show [1] [2] [1]", cites == ["[1]", "[2]", "[1]"], str(cites))
+        check("cite + sync: no new 'Error!' fields", len(res["errors"]) == want_err, f"{len(res['errors'])} errors")
+        entry = wl.para_text(doc.Paragraphs(rp[0]))
+        check("the entry text comes from the .bib in the citation style", "Kitsune" in entry and "NDSS" in entry,
+              entry[:120])
+        doc.Paragraphs(n + 1).Range.Fields(1).Delete()  # remove the first citation, then re-sync
+        order = refs.sync_references(proj, doc)
+        wl.update_all(doc)
+        cites = [f.Result.Text for f in doc.Paragraphs(n + 1).Range.Fields]
+        check("removing a citation renumbers the rest", order == [KEY_B, KEY_A] and cites == ["[1]", "[2]"],
+              f"{order} {cites}")
+    text, code = audit.run_audit(proj, c)
+    check("audit passes the cited copy", code == 0, violations(text))
+
+
+def t8_sort(proj, visible):
+    prof = proj.profile
+    c = wl.make_test_copy(proj, "st_sortcites")
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        st = proj.styles(doc)
+        n = wl.find_paragraphs(doc, prof.need("selftest.intro_anchor"), "startswith")[0]
+        insert_after(doc, n, "Sort test A here, test B here, and test C here.", st.body)
+        refs.cite_after_text(proj, doc, n + 1, "test A", [KEY_A])          # [1]
+        refs.cite_after_text(proj, doc, n + 1, "test B", [KEY_B])          # [2]
+        refs.cite_after_text(proj, doc, n + 1, "test C", [KEY_B, KEY_A])   # "[2], [1]"
+        r = sample_table(proj, doc).Cell(2, 2).Range
+        r.MoveEnd(wl.wdCharacter, -1)  # without the end-of-cell mark
+        r.Text = "Cell test"
+        refs.cite_keys(proj, doc, r.End, [KEY_B, KEY_A])                   # "[2], [1]" in a table cell
+        refs.sync_references(proj, doc)
+        wl.update_all(doc)
+        planted = refs.unsorted_groups(proj, doc)
+        check("sort test setup: two unsorted groups planted (paragraph and table cell)",
+              len(planted) == 2 and all(g["shown"] == ["[2]", "[1]"] for g in planted),
+              str([g["shown"] for g in planted]))
+    text, _ = xrefs.run_check(proj, c)
+    flagged = [ln for ln in text.splitlines() if "citation group not in ascending order" in ln]
+    check("the link check flags both unsorted groups, one in a table cell",
+          len(flagged) == 2 and sum("table cell" in ln for ln in flagged) == 1, "; ".join(flagged)[:300])
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        n = wl.find_paragraphs(doc, "Sort test A", "startswith")[0]
+        before = wl.para_text(doc.Paragraphs(n))
+        smart = ws.word.Options.SmartCutPaste
+        log = refs.sort_citations(proj, doc, ws.word)
+        p = doc.Paragraphs(n)
+        cell = sample_table(proj, doc).Cell(2, 2).Range
+        check("sort-cites: the paragraph reads [1], [2] and nothing else moved",
+              wl.para_text(p) == before.replace("[2], [1]", "[1], [2]") and "[1], [2]" in wl.para_text(p),
+              repr(wl.para_text(p)))
+        check("sort-cites: the table cell reads [1], [2]", [f.Result.Text for f in cell.Fields] == ["[1]", "[2]"]
+              and cell.Text.startswith("Cell test[1], [2]"), repr(cell.Text))
+        check("sort-cites: two groups changed, Smart Cut and Paste restored",
+              len(log) == 2 and ws.word.Options.SmartCutPaste == smart, "; ".join(log)[:200])
+    text, _ = xrefs.run_check(proj, c)
+    flagged = [ln for ln in text.splitlines() if "citation group not in ascending order" in ln]
+    check("the link check finds no unsorted group after sort-cites", not flagged, "; ".join(flagged)[:300])
+
+
+def t9_place(proj, visible):
+    prof = proj.profile
+    d1, d3 = TESTS / "selftest_ch1.md", TESTS / "selftest_ch3.md"
+    check("dry run: both test drafts parse and cite only keys in the .bib",
+          place_draft.dry_run(proj, d1) == 0 and place_draft.dry_run(proj, d3) == 0)
+    c = wl.make_test_copy(proj, "st_place")
+    place_draft.place(proj, c, d1, 1, visible)
+    place_draft.place(proj, c, d3, 3, visible)
+    fig, tab = prof.get("captions.figure.label", "Figure"), prof.get("captions.table.label", "Table")
+    with wl.WordSession(proj, visible=visible) as ws:
+        doc = ws.open(c, read_only=True)
+        st = proj.styles(doc)
+        h, nxt = place_draft.chapter_bounds(proj, doc, 1)
+        ch1 = [doc.Paragraphs(i) for i in range(h + 1, nxt)]
+        # Word returns the text of an All Caps style in capitals: compare without case
+        heads = [(wl.style_name(p), wl.para_text(p).casefold()) for p in ch1 if st.heading_level(wl.style_name(p))]
+        check("chapter 1: three headings at levels 2, 2 and 3",
+              heads == [(st.headings[1], "first section"), (st.headings[1], "second section"),
+                        (st.headings[2], "a subsection")], str(heads))
+        lo, hi = doc.Paragraphs(h).Range.End, doc.Paragraphs(nxt).Range.Start
+        rng = doc.Range(lo, hi)
+        check("chapter 1: one picture, in the figure style", rng.InlineShapes.Count == 1
+              and wl.style_name(rng.InlineShapes(1).Range.Paragraphs(1)) == st.figure, str(rng.InlineShapes.Count))
+        check("chapter 1: one table of 3 rows and 2 columns", rng.Tables.Count == 1
+              and rng.Tables(1).Rows.Count == 3 and rng.Tables(1).Columns.Count == 2, str(rng.Tables.Count))
+        caps = [p for p in ch1 if wl.style_name(p) in st.captions]
+        check("chapter 1: two captions, each with a SEQ field",
+              len(caps) == 2 and all(any(f.Type == wl.wdFieldSequence for f in p.Range.Fields) for p in caps),
+              str([wl.para_text(p) for p in caps]))
+        text = rng.Text
+        check("no marker is left as text", not any(m in text for m in ("[@", "XREF", place_draft.OPEN, "[FIGURE",
+                                                                         "[TABLE")), text[:200])
+        grp = next((wl.para_text(p) for p in ch1 if "a group written in the wrong order" in wl.para_text(p)), "")
+        check("the citation group was sorted to [1], [2]", grp.endswith("order [1], [2]."), repr(grp))
+        _, rp = refs.references_block(proj, doc)
+        check("the reference list holds the two cited papers", len(rp) == 2, f"{len(rp)} entries")
+        h3, n3 = place_draft.chapter_bounds(proj, doc, 3)
+        ch3 = " ".join(wl.para_text(doc.Paragraphs(i)) for i in range(h3 + 1, n3))
+        label = prof.get("numbering.chapter_label", "Chapter")
+        sep = prof.get("captions.figure.separator", "-")
+        want = [f"{label} 1 introduced", "Section 1.2.1", f"{tab} 1.1", f"{fig} 1{sep}1"]
+        miss = [w for w in want if w not in ch3]
+        check("chapter 3: cross-references to chapter 1 show their numbers", not miss, f"missing {miss} in {ch3[:200]!r}")
+        title = prof.need("lists.abbreviations_title").strip().upper()
+        i = next(i for i, p in enumerate(doc.Paragraphs, 1)
+                 if wl.style_name(p) == st.unnumbered_title and wl.para_text(p).strip().upper() == title)
+        listed = [wl.para_text(doc.Paragraphs(i + k)) for k in (1, 2)]
+        check("the abbreviations list holds the draft's entries, sorted",
+              listed == ["IDS: Intrusion Detection System", "IoT: Internet of Things"], str(listed))
+    text, code = audit.run_audit(proj, c)
+    (proj.test_dir / "st_place_audit.txt").write_text(text, encoding="utf-8")
+    check("the audit passes the placed copy", code == 0, violations(text))
+    text, code = xrefs.run_check(proj, c)
+    (proj.test_dir / "st_place_xrefs.txt").write_text(text, encoding="utf-8")
+    check("the link check passes the placed copy", code == 0, text.split("## Violations")[-1].strip()[:400])
+    h0 = wl.sha256(c)
+    try:
+        place_draft.place(proj, c, d1, 1, visible)
+        check("placing over a placed chapter is refused", False, "it was placed again")
+    except RuntimeError as e:
+        check("placing over a placed chapter is refused", "no longer holds" in str(e), str(e)[:120])
+    check("the refused placement left the file unchanged", wl.sha256(c) == h0)
+
+
+TESTS_IN_ORDER = [t1_guards, t2_replace, t3_update, t4_pdf, t5_audit_clean, t6_audit_broken, t7_cite, t8_sort,
+                  t9_place]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--pack", help="the pack to test (default: the only pack in the kit)")
+    ap.add_argument("--template", help="the template id (default: the pack's default template)")
+    ap.add_argument("--hidden", action="store_true", help="do not show the Word windows")
+    ap.add_argument("--only", help="run only these checks, e.g. 1,9")
+    a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    pack = a.pack
+    if not pack:
+        packs = sorted(p.name for p in workspace.KIT_PACKS.iterdir() if (p / "pack.yaml").exists())
+        if len(packs) != 1:
+            ap.error(f"name a pack with --pack ({', '.join(packs)})")
+        pack = packs[0]
+    proj = workspace.for_pack(pack, a.template)
+    print(f"[selftest] pack {pack}, template {proj.profile.id}, work folder {proj.test_dir}")
+    only = {int(x) for x in a.only.split(",")} if a.only else None
+    wl.check_template(proj)
+    for n, t in enumerate(TESTS_IN_ORDER, 1):
+        if only and n not in only:
+            continue
+        print(f"\n== {n}. {t.__name__[3:]} ==")
+        try:
+            t(proj, not a.hidden)
+        except Exception as e:  # one broken group must not hide the others
+            check(f"{t.__name__} ran to the end", False, f"{type(e).__name__}: {e}")
+    wl.check_template(proj)
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
+    for name, _, detail in failed:
+        print(f"  FAILED: {name} -- {detail}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
