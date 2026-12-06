@@ -132,10 +132,18 @@ def load(path: Path | str) -> dict[str, dict]:
 
 def kind_of(e: dict) -> str:
     t = e["type"]
-    if t == "inproceedings":
+    if t in ("inproceedings", "conference"):
         return "conference"
     if t == "article":
         return "journal"
+    if t in ("incollection", "inbook"):
+        return "chapter"
+    if t == "book":
+        return "book"
+    if t == "techreport":
+        return "report"
+    if t in ("phdthesis", "mastersthesis"):
+        return "thesis"
     if t == "software":
         return "software"
     if t in ("misc", "online") and (e.get("archiveprefix", "").lower() == "arxiv"
@@ -143,7 +151,7 @@ def kind_of(e: dict) -> str:
         return "arxiv"
     if t == "dataset":
         return "dataset"
-    if t in ("online", "misc", "techreport"):
+    if t in ("online", "misc"):
         return "web"
     return "other"
 
@@ -214,11 +222,21 @@ def status_note(e: dict) -> str:
 
 
 def proc(booktitle: str) -> str:
-    """IEEE: 'in Proc. <conference>'; 'Proceedings of the' is abbreviated."""
-    b = re.sub(r"^Proceedings of (the )?", "Proc. ", booktitle)
+    """IEEE: 'in Proc. <conference>'; 'Proceedings of the' (or Crossref's
+    'Proceedings 2018 ...') is abbreviated."""
+    b = re.sub(r"^Proceedings\s+(of\s+(the\s+)?)?", "Proc. ", booktitle)
     if b.startswith(("Proc.", "Advances", "Findings")) or b[:1].isdigit() or "Workshop" in b or "workshop" in b:
         return b
     return "Proc. " + b
+
+
+def ordinal(s: str) -> str:
+    """'2' -> '2nd' (IEEE writes editions as ordinals); other text unchanged."""
+    if not s.isdigit():
+        return s
+    n = int(s)
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
 
 
 def ieee(e: dict) -> str:
@@ -267,6 +285,30 @@ def _ieee(e: dict) -> str:
                 parts.append(f"Art. no. {pg[4:].strip() if pg.lower().startswith('art.') else pg}")
         parts.append(ieee_date(e, with_day=False))
         return f"{A}, \u201c{T},\u201d {', '.join(parts)}{tail_doi}.{online}"
+    if k == "book":
+        ed = f", {ordinal(tex(e['edition']))} ed." if e.get("edition") else ""
+        where = ": ".join(x for x in (tex(e.get("address")), tex(e.get("publisher"))) if x)
+        series = f" ({tex(e['series'])})" if e.get("series") else ""
+        tail = ", ".join(x for x in (where, e.get("year", "n.d.")) if x)
+        return f"{A}, {T}{ed}{'' if ed else '.'} {tail}{series}{tail_doi}.{online}"
+    if k == "chapter":
+        eds = parse_names(e["editor"]) if e.get("editor") else []
+        ed = f", {ieee_authors(eds)}, Ed{'s' if len(eds) > 1 else ''}." if eds else ""
+        where = ": ".join(x for x in (tex(e.get("address")), tex(e.get("publisher"))) if x)
+        parts = [x for x in (where, tex(e.get("series")), e.get("year", "n.d.")) if x]
+        if e.get("pages"):
+            parts.append(f"pp. {tex(e['pages'])}")
+        return f"{A}, \u201c{T},\u201d in {tex(e.get('booktitle'))}{ed} {', '.join(parts)}{tail_doi}.{online}"
+    if k == "report":
+        parts = [tex(e.get("institution")) or tex(e.get("publisher")), tex(e.get("address"))]
+        if e.get("number"):
+            parts.append(f"Rep. {tex(e['number'])}")
+        parts.append(ieee_date(e, with_day=False) if (e.get("year") or e.get("date")) else "n.d.")
+        return f"{A}, \u201c{T},\u201d {', '.join(x for x in parts if x)}{tail_doi}.{online}"
+    if k == "thesis":
+        what = "Ph.D. dissertation" if e["type"] == "phdthesis" else "M.S. thesis"
+        parts = [what, tex(e.get("school")), tex(e.get("address")), e.get("year", "n.d.")]
+        return f"{A}, \u201c{T},\u201d {', '.join(x for x in parts if x)}{tail_doi}.{online}"
     if k == "arxiv":
         return f"{A}, \u201c{T},\u201d arXiv:{e.get('eprint', '')}, {ieee_date(e, with_day=False)}.{st}{online}"
     if k == "software":
@@ -299,6 +341,10 @@ def ieee_italic(e: dict) -> str:
         return tex(e.get("journal"))
     if e["kind"] == "conference":
         return proc(tex(e.get("booktitle")))
+    if e["kind"] == "book":
+        return tex(e.get("title"))
+    if e["kind"] == "chapter":
+        return tex(e.get("booktitle"))
     return ""
 
 
