@@ -4,6 +4,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- The plan for v0.3 (2026-12-06), `docs/plan-v0.3.md`: what `ideate` and `proposal` make, what the pack already gives, six decisions to settle (each with a recommendation), the steps, the demo, the checks and the install test.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
