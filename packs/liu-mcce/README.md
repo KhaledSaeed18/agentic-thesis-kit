@@ -8,11 +8,18 @@ This pack is part of agentic-thesis-kit, an independent project. It is not an of
 
 | File | What it holds |
 |---|---|
-| `pack.yaml` | The program: courses, parts, deliverables, grading, chapters per part, topic domains. Taken only from the public MCCE thesis guide, <https://mcce.khaledsaeed.tech/thesis> (read 2026-12-06). |
+| `pack.yaml` | The program: courses, parts, deliverables, grading, chapters per part, topic domains and checks, what the first supervisor meeting needs, and the proposal's sections. Taken only from the public MCCE thesis guide, <https://mcce.khaledsaeed.tech/thesis> (read 2026-12-06). |
 | `rules.md` | The template's rules (T) and the program's rules (P), each with an ID and a source. |
 | `templates/cce-2025-2026/template.docx` | The CCE 2025–2026 Word template, unchanged. |
 | `templates/cce-2025-2026/profile.yaml` | What the kit's engine needs to know about the template: styles, captions, chapters, page setup, and the file's SHA-256. |
 | `templates/cce-2025-2026/guide.md` | What each part of the template asks for, for students and agents. |
+
+## Topic and proposal
+
+The kit's `ideate` and `proposal` skills read two blocks of `pack.yaml`:
+
+- **`topic:`** The requirement (AI at the core, rule P5), the five topic checks each candidate is scored against (P9), the nine program courses as domains, and what the first meeting needs (P8): `shortlist` (three candidates get a one-page summary), `summary` (its sections: problem, gap, ML method, data, preliminary approach) and `most_cited` (each summary lists the ten most cited papers of the last five years).
+- **`proposal:`** The public guide names no proposal document: Part A's first deliverable is the topic agreed with the supervisor (P3). So the block says `official: false` and gives the kit's default sections, with the plan across Parts A and B. A format the supervisor gives wins over it.
 
 ## Where the template comes from
 

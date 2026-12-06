@@ -97,6 +97,10 @@ topic:
     - {course: CENG625, title: Cryptography, examples: "Post-quantum schemes, side-channel attacks, key management"}
     - {course: CENG566, title: Machine learning, examples: "Model compression, federated learning, explainability"}
     - {course: CENG646, title: Data mining, examples: "Anomaly detection, clustering of network logs, prediction"}
+  # What the ideate skill makes for the first meeting (from first_meeting below).
+  shortlist: 3                  # candidates that get a one-page summary
+  summary: [Problem, Gap, ML method, Data, Preliminary approach]   # the one-page summary's sections
+  most_cited: {count: 10, years: 5}   # each summary lists the most cited papers of the last five years
 
 literature:
   databases: [IEEE Xplore, Scopus, ACM Digital Library]
@@ -115,3 +119,21 @@ first_meeting:
   - Generate machine learning topic ideas with an AI tool.
   - For three candidate topics, list the ten most cited papers of the last five years.
   - "Write one page per candidate: problem, gap, ML method, data, and a preliminary approach."
+
+# The proposal skill's sections (drafts/proposal.md). The public guide names no
+# proposal document: Part A's first deliverable is the topic agreed with the
+# supervisor (rule P3). These sections are the kit's default, with the plan
+# across this program's two parts. A format the supervisor gives
+# (rules/supervisor.md in the workspace) wins over them.
+proposal:
+  official: false
+  note: The program names no proposal document; Part A's first deliverable is the topic agreed with the supervisor. Follow the supervisor's format if they give one.
+  sections:
+    - Problem and motivation
+    - Objectives and research questions
+    - Related work and the gap
+    - Method and preliminary design
+    - Data, baseline and evaluation
+    - Plan across Parts A and B
+    - Risks
+    - References
