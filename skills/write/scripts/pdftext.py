@@ -21,6 +21,9 @@ import sys
 from pathlib import Path
 
 LIGATURES = {0xFB00: "ff", 0xFB01: "fi", 0xFB02: "fl", 0xFB03: "ffi", 0xFB04: "ffl", 0xFB05: "st", 0xFB06: "st"}
+# Control characters inside a page (some PDFs' figures extract as them, form feeds
+# among them) become spaces, so the only form feeds are the page breaks.
+CLEAN = {**{c: " " for c in [*range(32), 127] if c not in (9, 10)}, **LIGATURES}
 
 
 def pdfs(args):
@@ -53,7 +56,7 @@ def main() -> int:
             continue
         try:
             with pymupdf.open(path) as doc:
-                text = "\f".join(page.get_text("text") for page in doc).translate(LIGATURES)
+                text = "\f".join(page.get_text("text").translate(CLEAN) for page in doc)
         except Exception as e:  # noqa: BLE001  (report and go on)
             print(f"could not open: {path} ({e})")
             failed += 1

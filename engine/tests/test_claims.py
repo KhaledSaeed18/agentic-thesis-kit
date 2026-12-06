@@ -202,6 +202,37 @@ class PaperText(unittest.TestCase):
     def test_ligatures(self):
         self.assertEqual("eﬃcient ﬁle".translate(papers.LIGATURES), "efficient file")
 
+    def test_a_form_feed_inside_a_page_is_not_a_page_break(self):
+        # Some PDFs' figures extract as control characters, form feeds among them
+        # (the Mirai paper's do): they must not split a page, or every later page
+        # number is off.
+        import types
+        from unittest import mock
+
+        class Page:
+            def __init__(self, text):
+                self.text = text
+
+            def get_text(self, kind):
+                return self.text
+
+        class Doc(list):
+            needs_pass = False
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        fake = types.SimpleNamespace(
+            open=lambda path: Doc([Page("one\x0c\x01figure ﬁt\n"), Page("two 600,000\x0c")]),
+            TOOLS=types.SimpleNamespace(mupdf_display_errors=lambda on: None))
+        with mock.patch.dict(sys.modules, {"pymupdf": fake}):
+            t = papers.pdf_text(Path("x.pdf"))
+        self.assertEqual(t.split("\f"), ["one  figure fit\n", "two 600,000 "])
+        self.assertEqual(papers.page_of(t, t.index("600,000")), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

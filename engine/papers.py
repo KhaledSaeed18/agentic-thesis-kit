@@ -11,6 +11,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 LIGATURES = {0xFB00: "ff", 0xFB01: "fi", 0xFB02: "fl", 0xFB03: "ffi", 0xFB04: "ffl", 0xFB05: "st", 0xFB06: "st"}
+# Control characters inside a page's text become spaces. Some PDFs draw figures with
+# glyphs that extract as control characters, form feeds among them, which would
+# otherwise split one page into several and put every later page number off.
+CONTROLS = {c: " " for c in [*range(32), 127] if c not in (9, 10)}
+CLEAN = {**CONTROLS, **LIGATURES}
 PAGE_BREAK = "\f"
 
 
@@ -21,8 +26,14 @@ def pdf_text(pdf: Path) -> str:
     with pymupdf.open(pdf) as doc:
         if doc.needs_pass:
             raise ValueError("the PDF is password-protected")
-        pages = [page.get_text("text") for page in doc]
-    return PAGE_BREAK.join(pages).translate(LIGATURES)
+        pages = [clean_page(page.get_text("text")) for page in doc]
+    return PAGE_BREAK.join(pages)
+
+
+def clean_page(text: str) -> str:
+    """One page's text: ligatures expanded, and control characters (form feeds
+    among them) made spaces, so the only form feeds are the page breaks."""
+    return text.translate(CLEAN)
 
 
 def jats_text(xml_text: str) -> str:
