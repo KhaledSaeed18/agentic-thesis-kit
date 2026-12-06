@@ -50,8 +50,9 @@ Run it on a test copy first (`word.py test-copy`). What it does, in Word:
 
 The draft's text starts after the line "-->" that closes the marker comment
 (or after the "# Chapter" line) and ends at "## Abbreviations used",
-"## Changes", "## Notes", "## Carried forward" or "## Promises this chapter
-makes", or at the end of the file. Straight quotes become typographic ones.
+"## Changes", "## Notes", "## Carried forward", "## Promises this chapter
+makes" or "## References" (Word builds the reference list), or at the end of
+the file. Straight quotes become typographic ones.
 """
 from __future__ import annotations
 
@@ -78,7 +79,7 @@ OPEN, CLOSE = "QXREFQ", "QZ"  # ASCII placeholders: symbols outside the body fon
 HEADING = re.compile(r"^(#{2,4})\s+([\d.]+)\s+(.+)$")
 FIGURE = re.compile(r"^\[FIGURE (\d+-\d+): file=(.+?) \| caption=(.+?)(?: \| width=([\d.]+))?\]$")
 TABLE = re.compile(r"^\[TABLE (\d+-\d+): caption=(.+?)(?: \| widths=([\d., ]+))?\]$")
-END = re.compile(r"^## (Abbreviations used|Changes|Notes|Carried forward|Promises this chapter makes)\b")
+END = re.compile(r"^## (Abbreviations used|Changes|Notes|Carried forward|Promises this chapter makes|References)\b")
 
 
 def token_re(chapter_label: str = "Chapter", fig: str = "Figure", tab: str = "Table") -> re.Pattern:

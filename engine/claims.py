@@ -22,7 +22,7 @@ from pathlib import Path
 from papers import page_of
 
 # Where a draft's text ends (the same rule as place_draft.py).
-END = re.compile(r"^## (Abbreviations used|Changes|Notes|Carried forward|Promises this chapter makes)\b")
+END = re.compile(r"^## (Abbreviations used|Changes|Notes|Carried forward|Promises this chapter makes|References)\b")
 CITE = re.compile(r"\[@([^\]\s,;]+)\]")
 MARKER = re.compile(r"\[(XREF|AUTHORS):[^\]]*\]")
 FIGURE = re.compile(r"^\[FIGURE [^:]+: file=.+? \| caption=(.+?)(?: \| width=[\d.]+)?\]$")
@@ -41,6 +41,12 @@ WORD_NUM = re.compile(rf"\b(?:({'|'.join(TENS)})(?:[-\s]({UNITS}))?|"
                       r"fifteen|sixteen|seventeen|eighteen|nineteen))\b", re.I)
 # A number in digits: 1,000  5,400  0.007  99.9  600  1 000 (thin spaces only).
 DIGITS = re.compile(r"(?<![\w.])(?<![A-Za-z]-)(\d{1,3}(?:[,  ]\d{3})+|\d+)(\.\d+)?(?:\s?(%))?")
+# A number right after a label that names a part of a document ("Chapters 1 to 5",
+# "Section 4.2", "Table 3", "RQ 2", "Week 6", "p. 12"), or a list or range after
+# one, is a reference, not a claim (D35).
+LABEL_BEFORE = re.compile(r"\b(?:chapters?|sections?|parts?|figures?|figs?\.|tables?|appendix|appendices|rq|steps?|"
+                          r"phases?|stages?|weeks?|months?|semesters?|pages?|pp?\.)\s+"
+                          r"(?:\d+(?:\.\d+)*\s*(?:,|and|or|to|through|–|-)\s*)*$", re.I)
 SENTENCE_END = re.compile(r"(?<=[.!?])[\"”)]?\s+(?=[A-Z\[“(])")
 ABBREV = re.compile(r"\b(e\.g|i\.e|et al|cf|vs|Fig|Figs|Eq|No|approx|Sec|Ch|pp|p|Dr|Prof|resp|incl|etc)\.$", re.I)
 
@@ -113,6 +119,11 @@ def numbers(text: str, spelled: bool = True, attached_ok: bool = False) -> list[
                 v = WORDS[m.group(3).lower()]
             out.append(Num(m.group(0), Decimal(v), 0, m.start(), m.end(), spelled=True))
     return sorted(out, key=lambda n: n.start)
+
+
+def drop_references(text: str, nums: list[Num]) -> list[Num]:
+    """The numbers of a text that are not references to a part of a document (D35)."""
+    return [n for n in nums if not LABEL_BEFORE.search(text[:n.start])]
 
 
 def value_index(text: str) -> dict[Decimal, list[int]]:
@@ -300,7 +311,7 @@ def check_draft(draft_text: str, src: Sources) -> DraftResult:
     res = DraftResult([], [], [], 0)
     for u in draft_units(draft_text):
         plain = strip_markup(u.text)
-        nums = numbers(plain)
+        nums = drop_references(plain, numbers(plain))
         if not u.keys:
             digit_nums = [n for n in nums if not n.spelled]
             if digit_nums:

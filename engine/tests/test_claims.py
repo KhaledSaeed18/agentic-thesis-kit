@@ -122,6 +122,24 @@ Our own detector ran 42 tests.
                                      claims.Sources(texts, texts))
             self.assertEqual([f.num.raw for _, f in res.missing], ["600,000"])
 
+    def test_references_to_parts_are_not_claims(self):
+        # D35: "Chapters 1 to 5", "Section 4.2", "Table 3" name parts of a document.
+        def kept(s):
+            return [n.raw for n in claims.drop_references(s, claims.numbers(s))]
+        self.assertEqual(kept("Part A writes Chapters 1 to 5 and a preliminary Chapter 6."), [])
+        self.assertEqual(kept("See Section 4.2 and Table 3 of the paper, p. 12, and Sections 2, 3 and 4."), [])
+        self.assertEqual(kept("It ran 33 attacks on 105 devices over 12 weeks, in Week 3."), ["33", "105", "12"])
+        self.assertEqual(kept("Table 5 gives 99.57% for ten attack types"), ["99.57%", "ten"])
+        draft = ("# Proposal\n\nPart A delivers Chapters 1–5 and Chapter 6 in draft.\n\n"
+                 "Kitsune handled about 5,400 packets per second (Section V-E) [@mirsky2018kitsune].\n\n"
+                 "## References\n\n- [@mirsky2018kitsune] Y. Mirsky et al., NDSS 2018, pp. 1–15.\n")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "mirsky2018kitsune.txt").write_text("about 5,400 packets per second", "utf-8")
+            res = claims.check_draft(draft, claims.Sources(Path(d), Path(d)))
+        self.assertEqual(res.uncited, [])                   # the chapter numbers are not claims
+        self.assertEqual(res.missing, [])                   # the reference list is not checked
+        self.assertEqual([f.num.raw for _, fs in res.checked for f in fs], ["5,400"])
+
 
 class NotesAndGaps(unittest.TestCase):
     def test_demo_notes_pass(self):

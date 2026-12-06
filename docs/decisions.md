@@ -174,3 +174,9 @@ Reason: skeletons from the pack make the format right from the start; a check th
 `start` sets `stage: ideate` for the entry "nothing" and `stage: proposal` for "idea". `ideate` ends by offering `stage: proposal`; `proposal` ends by offering `stage: literature` and the working `title:` in `thesis.yaml`. Each change is made only after the students say yes, with a dated line in `log/CHANGELOG.md`.
 
 Reason: the stage tells every later session where the thesis is; only the students know when a step is done.
+
+## D35. A number that names a part of a document is not a claim (2026-12-06)
+
+`lit.py claims` skips a number right after a label that names a part of a document (Chapter, Section, Part, Figure, Table, Appendix, RQ, Step, Phase, Stage, Week, Month, Semester, Page, p.), and the numbers listed or ranged after one ("Chapters 1 to 5", "Sections 2, 3 and 4"). Such a number is neither looked up in the sources nor reported as a number without a citation. A draft's text now ends at `## References` too, for the checks and for placing a draft.
+
+Reason: the proposal names the program's chapters and parts in plain text ("Part A delivers Chapters 1 to 5"), because it is never placed in Word, where cross-references would number them. Reporting those numbers as uncited would push writers to awkward wording to silence the check. A number after "Table" or "Section" is never a measured value.
