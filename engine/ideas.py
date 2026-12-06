@@ -257,6 +257,22 @@ def refs_section_keys(text: str) -> list[str] | None:
     return keys if found else None
 
 
+def novelty_runs(text: str) -> list[str]:
+    """The searches a Novelty searches field names, normalised: each span in backticks, but
+    not an option (`--in titles`); a whole command (`lit.py search "WORDS" --sort cited`)
+    names its words."""
+    runs = []
+    for s in re.findall(r"`([^`]+)`", text):
+        s = s.strip()
+        m = re.search(r"\bsearch\s+[\"“]([^\"”]+)[\"”]", s)
+        if m:
+            s = m.group(1)
+        elif s.startswith("-"):
+            continue
+        runs.append(" ".join(s.lower().split()))
+    return runs
+
+
 def searches_logged(path: Path) -> set[str]:
     """The words of every search in sources/searches.md, normalised."""
     if not path.exists():
@@ -577,7 +593,7 @@ class Workspace:
                 out.append(("WARN", where, "the baseline names no paper or tool"))
             nov = c.get("Novelty searches") or ""
             if filled(nov):
-                runs = [" ".join(s.lower().split()) for s in re.findall(r"`([^`]+)`", nov)]
+                runs = novelty_runs(nov)
                 if not runs:
                     out.append(("FAIL", where, "the novelty searches name no search: write each one's words in "
                                                "backticks, as lit.py search ran it"))

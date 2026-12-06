@@ -157,6 +157,19 @@ class CheckCandidates(Base):
         self.assertIn("the search `a search never run` is not in sources/searches.md", out)
         self.assertIn("WARN ideas/candidates.md C1: one novelty search", out)
 
+    def test_options_and_whole_commands_in_the_novelty_searches(self):
+        """An option in backticks is not a search; a whole command names its words (found in
+        the v0.3 install test, where `--in titles` was reported as a search never run)."""
+        c = candidate(**{"Novelty searches":
+                         "`lightweight intrusion detection IoT gateway` (most cited), then again with `--in titles`; "
+                         "`py lit.py search \"unsupervised anomaly detection | smart home\" --sort recent -n 10`."})
+        self.write_ideas(HEAD + c)
+        rc, out = self.check()
+        self.assertNotIn("--in titles", out)
+        self.assertNotIn("is not in sources/searches.md", out)
+        self.assertNotIn("one novelty search", out)
+        self.assertEqual(ideas.novelty_runs("`-n 10` and `lit.py search “a  B” --in titles`"), ["a b"])
+
     def test_a_doi_in_the_catalogue_is_known(self):
         c = candidate(Data="IoT-23, DOI 10.5281/zenodo.4743746.", Baseline="Kitsune, https://doi.org/10.14722/NDSS.2018.23204.")
         self.write_ideas(HEAD + c)

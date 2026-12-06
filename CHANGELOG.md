@@ -29,6 +29,7 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Fixed
 
 - Citation keys (2026-12-06): when a record gives an author's whole name in one field (a Crossref record put "Dr.", the given name and the family name in the family field), the key now starts with the family name, without the title. An organisation's name is kept whole. Found in the v0.3 demo.
+- `ideas.py check` (2026-12-06): an option in backticks in a candidate's novelty searches (`--in titles`) is no longer taken for a search never run, and a whole command (`lit.py search "WORDS" --sort cited`) names its words. Found in the v0.3 install test.
 - `lit.py verify` (2026-12-06): its cross-check of the drafts no longer reads `drafts/README.md`, whose examples cite keys a student's bib may lack, or HTML comments, such as the proposal skeleton's note on `[@key]` citations. Both were reported as keys missing from the bib. Found in the v0.3 demo.
 
 ## [0.2.0] - 2026-12-06
