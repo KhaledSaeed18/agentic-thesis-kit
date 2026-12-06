@@ -23,6 +23,7 @@ All notable changes to this project are listed here, newest first. The format fo
 - `kit.py` (2026-12-06): `init` writes `ideas/README.md` (the format of the candidates); the workspace brief lists `/thesis:ideate` and `/thesis:proposal`, and describes `ideas/` and `drafts/proposal.md`; `drafts/README.md` describes the proposal; `status` shows the candidates, the choice and the proposal.
 - `claims.py` and `place_draft.py` (2026-12-06): a draft's text ends at `## References` as well. `lit.py claims` no longer reports a number that names a part of a document ("Chapters 1 to 5", "Table 3") as a number without a citation, and no longer looks it up in the sources (D35).
 - The workspace has a new path, `ideas` (2026-12-06).
+- The plugin (2026-12-06): version 0.3.0; its description, and the marketplace's, name the topic and the proposal.
 - `lit.py search` (2026-12-06): with `--sort cited` or `--sort recent` it matches titles and abstracts only, since a full-text match sorted by citations listed famous works off the topic (D36). The new `--in titles|abstracts|all` chooses; the search log records it.
 - Skills (2026-12-06): `start` sends the entry "nothing" to `/thesis:ideate` and "idea" to `/thesis:proposal`; `status` says what is next at the stages `ideate` and `proposal`; `literature` takes its research questions from the proposal; `report` never places the proposal. The README lists the new commands.
 

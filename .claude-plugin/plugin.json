@@ -1,8 +1,8 @@
 {
   "name": "thesis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "displayName": "Agentic Thesis Kit",
-  "description": "Guides students through a thesis: sources, writing, and the report in the university's Word template, with checks at every step.",
+  "description": "Guides students through a thesis: the topic and the proposal, sources, writing, and the report in the university's Word template, with checks at every step.",
   "author": {
     "name": "Khaled Saeed",
     "url": "https://github.com/KhaledSaeed18"
