@@ -1,0 +1,107 @@
+# Template profile: everything the engine needs to know about this template.
+# The engine writes no style name, caption format or chapter title in its code;
+# it reads them from here. Facts were read from template.docx through Word itself
+# (Microsoft 365, English interface) on 2026-12-06, on a copy, read-only.
+#
+# Style references:
+#   "builtin:<name>"  one of Word's built-in styles. The engine finds it by Word's
+#                     built-in style constant, so it works in any Word language.
+#   any other text    one of the template's own styles, by its name.
+
+id: cce-2025-2026
+name: LIU CCE thesis template, 2025-2026
+file: template.docx
+sha256: 94b7903b2c65a670e1ee586d460896a39c715ceabd33fc90081c092232ad3bcd
+language: en
+
+page_setup:              # for people; the audit compares the real values with the template
+  paper: A4
+  margins_in: {left: 1.5, right: 1.0, top: 1.35, bottom: 1.25}
+  title_page_top_margin_in: 0.6
+
+sections:                # Word sections, counted from 1
+  title_page: 1          # title page and the "Approved By" table
+  front_matter: 2        # dedication to list of symbols; roman page numbers
+  body: 3                # chapters, appendices, references; arabic page numbers from 1
+
+styles:
+  normal: builtin:Normal
+  body: Body
+  bullet: Body Bulleted
+  headings: [builtin:Heading 1, builtin:Heading 2, builtin:Heading 3, builtin:Heading 4]
+  appendix_headings: [builtin:Heading 5, builtin:Heading 6, builtin:Heading 7, builtin:Heading 8]
+  unnumbered_title: builtin:Subtitle
+  figure: Figure Style
+  figure_caption: builtin:Caption
+  table_caption: Caption_table
+  appendix_table_caption: Table caption
+  table_header: table col head
+  table_cell: table body
+  reference: references
+  title_page: [builtin:Title, 1st_page_Names, Normal centered, 1st_page_Bachelor, 1st_page_approval]
+  generated: [builtin:TOC 1, builtin:TOC 2, builtin:TOC 3, builtin:TOC 4, builtin:TOC 5,
+              builtin:TOC 6, builtin:TOC 7, builtin:TOC 8, builtin:TOC 9, builtin:Table of Figures]
+  justified: [Body, Body Bulleted, references]
+  # Styles that new text must never use, with the reason the audit prints.
+  never:
+    builtin:Normal: "after a heading Word starts a Normal paragraph; set Body"
+    Figure caption: "the template's figure captions use Caption, not this style"
+    PhD Normal: "a style of the template's instruction text; use Body"
+    Default: "use Body"
+
+numbering:
+  chapter_label: Chapter          # Heading 1 shows "Chapter N."; a cross-reference to it shows "Chapter N"
+  appendix_label: Appendix        # Heading 5 shows "Appendix B."
+
+captions:
+  figure:
+    label: Figure
+    style: builtin:Caption
+    position: below
+    separator: "\x1e"             # Word's non-breaking hyphen: "Figure 1-1." (STYLEREF 1 \s, then SEQ Figure)
+    final_period: true
+    sample: First Figure in Chapter 1       # the template caption the engine copies for a new figure
+  table:
+    label: Table
+    style: Caption_table
+    position: above
+    separator: "."                # "Table 1.1." (STYLEREF 1 \s . SEQ Table); the style shows it in small capitals
+    final_period: false
+    sample: First Table in Chapter 1        # the template caption the engine copies for a new table
+  sample_table_first_cell: A-D    # first cell of the chapter sample table the engine copies
+
+lists:
+  references_title: REFERENCES                          # as Word shows it (the style is in capitals)
+  abbreviations_title: LIST OF SYMBOLS AND ABBREVIATIONS
+  abbreviations_placeholder: If appropriate list any symbols
+  abbreviations_format: "{abbr}: {meaning}"            # one Body paragraph per entry, sorted
+
+# The template's fixed chapters. "fixed" titles must not be renamed.
+chapters:
+  - {number: 1, title: Introduction, fixed: true}
+  - {number: 2, title: Problem Statement, fixed: true}
+  - {number: 3, title: Background, fixed: true}
+  - {number: 4, title: Related Work/Literature Review, fixed: true}
+  - number: 5
+    title: Non-Technical Aspects
+    fixed: true
+    sections: [Introduction, Economical/Financial, Project Management, Ethical and Social,
+               Environmental and Sustainability, Standards]
+  - {number: 6, title: Project Specifications and System Design, fixed: true}
+  - number: 7
+    title: Implementation and Results
+    fixed: true
+    sections: [Implementation, Results and Evaluation]
+  - {number: 8, title: Conclusion and Future Work, fixed: true}
+
+# Known items of the unchanged template, so checks can tell them from new problems.
+template_facts:
+  expected_field_errors_after_update: 6   # broken example cross-references in Chapter 1's instruction text
+
+# Anchors in the template's sample text that the engine's self-test uses.
+selftest:
+  title_page_placeholder: Beirut, Lebanon
+  title_page_placeholder_style: Normal centered
+  body_anchor: Use Heading 2 for the level 2 section title.
+  intro_anchor: A good introduction should tell
+  chapter_2_title_shown: PROBLEM STATEMENT

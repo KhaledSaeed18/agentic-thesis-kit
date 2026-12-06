@@ -1,0 +1,117 @@
+# Pack: the M.S. in Computer and Communication Engineering (MCCE) at
+# Lebanese International University (LIU).
+#
+# Course facts come only from the public MCCE thesis guide:
+#   https://mcce.khaledsaeed.tech/thesis
+#   (source: github.com/KhaledSaeed18/mcce, src/config/thesis.ts, read 2026-12-06)
+# The guide says: "Summarised from the CENG695A syllabus and the department's
+# thesis notices. Rules can change between cohorts, so confirm anything binding
+# with your supervisor or the thesis coordinator."
+
+id: liu-mcce
+name: M.S. in Computer and Communication Engineering (MCCE)
+university: Lebanese International University (LIU)
+school: School of Engineering
+language: en
+source:
+  url: https://mcce.khaledsaeed.tech/thesis
+  read: 2026-12-06
+
+templates:
+  default: cce-2025-2026
+  available:
+    - id: cce-2025-2026
+      folder: templates/cce-2025-2026
+      note: Shared by the thesis coordinator in the program's thesis Classroom at the start of Part A.
+
+citation_style: ieee            # numbered in IEEE style, in the order cited
+
+team:
+  size: 2
+  note: Only groups of two students are allowed. Unpaired students are matched by the coordinator.
+
+facts:
+  - Two courses, 6 credits; CENG695A in the fall and CENG695B in the spring, 3 credits each.
+  - One supervisor per group, assigned by the department committee; usually the same two committee members follow the group through both parts.
+  - A single project and a single report, written in the department template across both parts.
+  - No class sessions; the students meet their supervisor weekly.
+  - Each part has its own grade and its own presentation.
+
+eligibility:
+  - A GPA of 2.0 or above.
+  - At least 24 credits of the master program completed.
+  - CENG695A is taken in the second-to-last semester.
+
+parts:
+  - id: A
+    code: CENG695A
+    season: Fall
+    credits: 3
+    deliverables:
+      - Topic agreed with the supervisor
+      - Chapters 1 to 5 complete
+      - Chapter 6 as a preliminary design
+      - References from the systematic literature review
+      - Report and presentation to the committee
+    grading:
+      - {activity: Weekly progress, percent: 30}
+      - {activity: Final report, percent: 40}
+      - {activity: Final presentation, percent: 30}
+  - id: B
+    code: CENG695B
+    season: Spring
+    credits: 3
+    deliverables:
+      - Chapter 6 updated and detailed
+      - "Chapter 7: implementation and results"
+      - "Chapter 8: conclusion and future work"
+      - Abstract, dedication, and acknowledgements
+      - Final report and presentation
+    grading: []                 # not given in the public guide
+
+chapters:                       # which part each template chapter belongs to
+  - {number: 1, part: A, content: "Context, problem, objective, and the thesis outline."}
+  - {number: 2, part: A, content: "The specific problem the thesis solves, in a short chapter."}
+  - {number: 3, part: A, content: "The theory a CCE engineer outside your niche needs to follow."}
+  - {number: 4, part: A, content: "A critical appraisal of related work through a systematic review."}
+  - {number: 5, part: A, content: "Economic, management, ethical, environmental, and standards."}
+  - {number: 6, part: AB, content: "What the system must do, and the top-level design that does it. Preliminary in A, developed in B."}
+  - {number: 7, part: B, content: "The realisation down to code level, then the evaluation."}
+  - {number: 8, part: B, content: "Aims and main results restated, then what was left undone."}
+
+topic:
+  requirement: Whatever the domain, the topic must have AI at its core.
+  checks:
+    - AI is at its core
+    - Data, a simulator, or hardware is available
+    - A clear baseline to compare against
+    - A gap named in recent papers
+    - Doable by two students in about seven months
+  domains:
+    - {course: CENG685, title: Security, examples: "Intrusion detection, phishing, IoT trust"}
+    - {course: CENG557, title: Networking, examples: "SDN, QoS and QoE, traffic analysis"}
+    - {course: EENG537, title: Communications, examples: "Detection, coding, modulation"}
+    - {course: EENG587, title: Wireless, examples: "MIMO, OFDM, 5G and 6G"}
+    - {course: EENG527, title: Signal processing, examples: "Biomedical signals, audio, radio"}
+    - {course: CENG507, title: Embedded and IoT, examples: "Hardware projects, monitoring with AI"}
+    - {course: CENG625, title: Cryptography, examples: "Post-quantum schemes, side-channel attacks, key management"}
+    - {course: CENG566, title: Machine learning, examples: "Model compression, federated learning, explainability"}
+    - {course: CENG646, title: Data mining, examples: "Anomaly detection, clustering of network logs, prediction"}
+
+literature:
+  databases: [IEEE Xplore, Scopus, ACM Digital Library]
+  second_pass: [ScienceDirect, Web of Science, SpringerLink]
+  filter:
+    - Filter to the last five years.
+    - Keep journal and conference papers.
+    - Sort by citations, highest first.
+    - Shortlist about ten papers, including one recent survey.
+  reading_order: [Title and abstract, Conclusion and future work, Figures and result tables, The full paper, for the ones that fit]
+  note_per_paper: [dataset, method, baseline, open problems]
+  warning: Never trust the references an AI tool lists; verify each one in a database.
+
+first_meeting:
+  - Choose your domain from the program courses.
+  - Generate machine learning topic ideas with an AI tool.
+  - For three candidate topics, list the ten most cited papers of the last five years.
+  - "Write one page per candidate: problem, gap, ML method, data, and a preliminary approach."
