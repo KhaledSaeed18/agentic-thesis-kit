@@ -12,6 +12,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - Skills (2026-12-06): `start`, `doctor`, `status`, `write` (with `pdftext.py` and `overlap_check.py`, made generic) and `report`, in the Agent Skills format. A PreToolUse hook (`hooks/guard.py`) keeps the template copy and the snapshots read-only and Word files out of text editing.
 
+- Demo thesis (2026-12-06), `examples/demo-thesis/`: a fictional thesis on lightweight intrusion detection for home IoT networks, with five real, checked sources, a note per source, a Chapter 1 draft with a figure and a table, and invented supervisor rules. The PDFs stay out of git. On Windows, following the skills, its Chapter 1 was placed in the LIU template and passes the audit and the link check.
+
 - LIU MCCE pack (2026-12-06), `packs/liu-mcce/`: the CCE 2025–2026 Word template, copied byte for byte (SHA-256 `94b7903b…ad3bcd`); its profile (`profile.yaml`: styles, built-in styles by Word's constants, caption formats, chapters, lists, self-test anchors), read from the template through Word, read-only; a guide to the template (`guide.md`), with no thesis's personal values and no supervisor's decisions; the program (`pack.yaml`) and its rules with IDs (`rules.md`), taken only from the public MCCE thesis guide; and a README on where the template comes from and how to replace it.
 
 - Plugin skeleton (2026-12-06): `.claude-plugin/plugin.json` (plugin `thesis`, version 0.1.0) and `.claude-plugin/marketplace.json` (marketplace `agentic-thesis-kit`, with this repository's root as its one plugin, `"source": "./"`). `claude plugin validate .` passes; its remaining warnings are the missing icon and the root `CLAUDE.md`, which is meant for contributors, not for the plugin.
