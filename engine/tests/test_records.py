@@ -130,6 +130,24 @@ class Keys(unittest.TestCase):
                                   "title": "On the Use of Autoencoders"}
         self.assertEqual(rec.make_key(r, set()), "mullersimic2020use")
 
+    def test_names_given_as_one_string(self):
+        """Some records give each author as one string, sometimes with a title (found in the v0.3 demo)."""
+        def key(name):
+            r = rec.empty_record() | {"authors": [{"literal": name}], "year": 2026, "title": "Behavioral Models"}
+            return rec.make_key(r, set())
+        self.assertEqual(key("Dr. Jane Q. Doe"), "doe2026behavioral")
+        self.assertEqual(key("Prof Jane Doe"), "doe2026behavioral")
+        self.assertEqual(key("Doe, Jane"), "doe2026behavioral")
+        self.assertEqual(key("World Health Organization"), "worldhealthorganizat2026behavioral")
+        self.assertEqual(key("Zenodo"), "zenodo2026behavioral")
+        self.assertEqual(key("Dr."), "dr2026behavioral")
+        # A whole name in the family field, with no given name (a Crossref record did this).
+        r = rec.empty_record() | {"authors": [{"family": "Dr. Jane Doe", "given": ""}], "year": 2026,
+                                  "title": "Behavioral Models"}
+        self.assertEqual(rec.make_key(r, set()), "doe2026behavioral")
+        r["authors"] = [{"family": "van der Berg", "given": "Anna"}]
+        self.assertEqual(rec.make_key(r, set()), "vanderberg2026behavioral")
+
 
 class BibTeX(unittest.TestCase):
     def round_trip(self, r: dict, key: str) -> dict:

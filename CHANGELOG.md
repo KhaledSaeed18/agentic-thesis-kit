@@ -25,6 +25,10 @@ All notable changes to this project are listed here, newest first. The format fo
 - `lit.py search` (2026-12-06): with `--sort cited` or `--sort recent` it matches titles and abstracts only, since a full-text match sorted by citations listed famous works off the topic (D36). The new `--in titles|abstracts|all` chooses; the search log records it.
 - Skills (2026-12-06): `start` sends the entry "nothing" to `/thesis:ideate` and "idea" to `/thesis:proposal`; `status` says what is next at the stages `ideate` and `proposal`; `literature` takes its research questions from the proposal; `report` never places the proposal. The README lists the new commands.
 
+### Fixed
+
+- Citation keys (2026-12-06): when a record gives an author's whole name in one field (a Crossref record put "Dr.", the given name and the family name in the family field), the key now starts with the family name, without the title. An organisation's name is kept whole. Found in the v0.3 demo.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

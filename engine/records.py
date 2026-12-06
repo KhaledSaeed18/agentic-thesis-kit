@@ -385,12 +385,34 @@ def abstract_from_index(inv: dict | None) -> str:
 # --------------------------------------------------------------------------
 # Keys and BibTeX
 # --------------------------------------------------------------------------
+HONORIFIC = re.compile(r"^(?:(?:dr|prof|professor|mr|mrs|ms|engr|eng)\b\.?\s+)+", re.I)
+ORG_WORDS = {"agency", "association", "board", "center", "centre", "college", "committee", "consortium",
+             "council", "department", "foundation", "group", "inc", "institute", "laboratory", "ltd",
+             "ministry", "network", "office", "organisation", "organization", "project", "society", "team",
+             "union", "university"}
+
+
+def key_name(a: dict) -> str:
+    """The name a key starts with: the family name. A name given as one string (a "literal",
+    or a family name with no given name, as some registries record whole names) loses a
+    leading title (Dr., Prof.); a person's name (two to four words, or "Family, Given") gives
+    its family name, and an organisation's name is kept whole."""
+    if a.get("family") and a.get("given"):
+        return a["family"]
+    name = HONORIFIC.sub("", a.get("family") or a.get("literal") or "").strip()
+    if "," in name:
+        return name.split(",")[0]
+    words = name.split()
+    if 2 <= len(words) <= 4 and not any(w.strip(".").lower() in ORG_WORDS for w in words):
+        return words[-1]
+    return name
+
+
 def make_key(r: dict, taken: set[str]) -> str:
     """<first author's family name><year><first word of the title>, lower case
     ASCII: mirsky2018kitsune. A letter is added if the key is taken."""
     a = r["authors"][0] if r["authors"] else {}
-    who = a.get("family") or a.get("literal") or "anon"
-    who = re.sub(r"[^a-z]", "", ascii_fold(who).lower())[:20] or "anon"
+    who = re.sub(r"[^a-z]", "", ascii_fold(key_name(a)).lower())[:20] or "anon"
     words = [re.sub(r"[^a-z0-9]", "", ascii_fold(w).lower()) for w in re.split(r"[\s:–—]+", r["title"] or "")]
     word = next((w for w in words if w and w not in STOP_WORDS), "untitled")[:20]
     base = f"{who}{r['year'] or 'nd'}{word}"
