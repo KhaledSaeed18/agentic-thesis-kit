@@ -2,7 +2,7 @@
 
 Agent skills and a Claude Code plugin that take a student's thesis from the first idea to the finished report, written in the university's own Word template.
 
-> **Status: design stage.** Nothing is installable yet. The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
+> **Status: version 0.1 in progress, not released.** The `start`, `doctor`, `status`, `write` and `report` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
 
 ## What it will do
 
@@ -19,6 +19,25 @@ The kit is a set of modules. A student can start at any of them: from nothing, f
 | **supervisor** | meetings and feedback | a meeting log, open questions, and feedback turned into rules the other modules follow |
 
 Planned later: experiments, figures, presentation slides, defense preparation.
+
+## Install
+
+You need Windows, desktop Microsoft Word, Python 3.11 or later (with the `py` launcher) and Claude Code. In Claude Code:
+
+```
+/plugin install thesis --marketplace KhaledSaeed18/agentic-thesis-kit
+```
+
+Or from a terminal, in two steps:
+
+```powershell
+claude plugin marketplace add KhaledSaeed18/agentic-thesis-kit
+claude plugin install thesis@agentic-thesis-kit
+```
+
+Then make an empty folder for your thesis, open it in Claude Code and type `/thesis:start`. The kit checks your machine (`/thesis:doctor` installs the Python packages it needs, after asking) and sets up your workspace. After that, `/thesis:status` says where you are, `/thesis:write` writes a chapter from your sources and `/thesis:report` places it in your university's Word template and checks it.
+
+Other agents can use the same skills with `npx skills add KhaledSaeed18/agentic-thesis-kit`, without the Claude Code safety hook. The `report` skill also needs the kit's `engine/` folder, which that route does not install yet.
 
 ## How it is built
 
