@@ -1,0 +1,16 @@
+{
+  "name": "agentic-thesis-kit",
+  "owner": {
+    "name": "Khaled Saeed",
+    "url": "https://github.com/KhaledSaeed18"
+  },
+  "description": "The agentic-thesis-kit marketplace: one plugin, thesis.",
+  "plugins": [
+    {
+      "name": "thesis",
+      "source": "./",
+      "description": "Guides students through a thesis: sources, writing, and the report in the university's Word template, with checks at every step.",
+      "category": "productivity"
+    }
+  ]
+}
