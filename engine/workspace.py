@@ -43,6 +43,9 @@ DEFAULT_PATHS = {
     "bib": "sources/references.bib",
     "papers": "sources/papers",
     "papers_text": ".cache/papers_text",
+    "catalogue": "sources/catalogue.csv",
+    "searches": "sources/searches.md",
+    "notes": "notes",
     "drafts": "drafts",
     "figures": "drafts/figures",
     "rules": "rules",
@@ -333,6 +336,7 @@ def for_pack(pack_id: str, template_id: str | None = None, bib: Path | None = No
         "bib": (bib or ENGINE / "tests" / "selftest.bib").resolve(),
         "cache": cache,
         "drafts": cache, "figures": cache, "papers": cache, "papers_text": cache, "rules": cache, "log": cache,
+        "catalogue": cache / "catalogue.csv", "searches": cache / "searches.md", "notes": cache,
     }
     config = {"pack": pack_id, "template": template_id, "citation_style": pack.get("citation_style", "ieee")}
     return Project(None, config, pack, pdir, profile, paths, dict(DEFAULT_REPORT))
