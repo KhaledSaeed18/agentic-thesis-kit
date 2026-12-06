@@ -6,7 +6,7 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ### Added
 
-- Plugin icon (2026-12-06): `.claude-plugin/icon.png`, made from `assets/brand/thesis-icon.svg`. It follows the MCCE site's icon (same tile, cross and palette), with a page as its hub and a spark in the corner; `assets/brand/README.md` describes the family (D22). `claude plugin validate .` no longer warns about a missing icon.
+- Plugin icon (2026-12-06): `.claude-plugin/icon.png`, made from `assets/brand/thesis-icon.svg`. It follows the MCCE site's icon (same tile, cross and palette), with a page as its hub and a spark in the corner; `assets/brand/README.md` describes the family (D22). The icon also heads the README. `claude plugin validate .` no longer warns about a missing icon.
 
 - Word engine (2026-12-06), `engine/`: ported file by file from the maintainer's earlier work and cleaned. Every style, caption format, chapter title, list title and the template's hash now come from the pack's profile; built-in styles are found by Word's built-in style constants; paths and report settings come from the workspace's `thesis.yaml` (`workspace.py`). It places Markdown chapter drafts (`place_draft.py`), keeps citations and the reference list as Word cross-references (`refs.py`, `bib.py`, IEEE), audits a report against the template (`audit.py`), checks every link (`xrefs.py`), exports PDF pages (now also one chapter's, `pdf --chapter N`) and saves read-only snapshots (`word.py`). `selftest.py` runs nine groups of checks on copies of a pack's template, with two real papers (`tests/selftest.bib`) and two test drafts; `requirements.txt` and `README.md` document it.
 

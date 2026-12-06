@@ -1,6 +1,24 @@
-# agentic-thesis-kit
+<p align="center">
+  <img src="assets/brand/thesis-icon.svg" alt="The kit's icon: a page joined to four coloured nodes, with a spark in the corner" width="144" height="144">
+</p>
 
-Agent skills and a Claude Code plugin that take a student's thesis from the first idea to the finished report, written in the university's own Word template.
+<h1 align="center">agentic-thesis-kit</h1>
+
+<p align="center">
+  Agent skills and a Claude Code plugin that take a student's thesis from the first idea to the finished report, written in the university's own Word template.
+</p>
+
+<p align="center">
+  <a href="#install">Install</a>
+  ·
+  <a href="examples/demo-thesis/">Demo thesis</a>
+  ·
+  <a href="docs/design.md">Design</a>
+  ·
+  <a href="docs/decisions.md">Decisions</a>
+  ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 > **Status: version 0.1 in progress, not released.** The `start`, `doctor`, `status`, `write` and `report` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
 
