@@ -153,7 +153,7 @@ report:                  # the supervisor and project layers (D17)
   table_design: null     # or {style: <a Word table style>, options: {...}}
 ```
 
-Folders: `ideas/`, `sources/` (`references.bib`, `papers/`), `notes/`, `drafts/` (Markdown chapter drafts, `figures/`), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`), `log/` (`CHANGELOG.md`, `meetings/`) and `.cache/` (not versioned). `paths:` in `thesis.yaml` may move any of them.
+Folders: `ideas/`, `sources/` (`references.bib`; `catalogue.csv`, every source considered (D24); `searches.md`, the search log; `papers/<subject>/<key>.pdf` (D26)), `notes/` (one note per source, `gaps.md`, `survey.md` (D28)), `drafts/` (Markdown chapter drafts, `figures/`), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`), `log/` (`CHANGELOG.md`, `meetings/`) and `.cache/` (not versioned: the text of papers, cached service answers, check reports). `paths:` in `thesis.yaml` may move any of them.
 
 ## 11. Packs and template profiles
 
@@ -197,10 +197,10 @@ chapters:
 
 ## 12. Integrity and privacy
 
-- **Citations:** each one points to a bib entry whose source was fetched and checked (DOI, arXiv ID or URL). Venues are checked. Numbers are checked against the full text. Anything not verified is flagged to the students.
+- **Citations:** each one points to a bib entry written from the source's registered record: Crossref, DataCite, doi.org or arXiv (D25). The audit fetches the record again and compares title, authors, year, venue and pages, and flags retractions. Numbers are checked against the full text and the notes, with their page. Anything not verified is flagged to the students, and the audit never edits (D27).
 - **Overlap check:** runs locally against the students' own PDFs, and states what it cannot see (paraphrase, web pages, sources without a PDF).
 - **Editing for reading:** plain writing, terms and numbers kept exact. No tricks against AI detectors: no invisible characters, look-alike letters or automatic word swapping.
-- **Privacy:** the workspace stays on the student's machine and in their own repository. Scholarly APIs are called without personal data; an email address is sent only if the student agrees. Only legal open-access copies of papers are downloaded.
+- **Privacy:** the workspace stays on the student's machine and in their own repository. Scholarly services are called without personal data, with a generic client name, and their answers are cached (D23). The kit never creates an API key for a student: an optional OpenAlex key is read only from an environment variable. Only legal open-access copies of papers are downloaded (D26).
 - **This repository:** a leak check runs before every push ([`decisions.md`](decisions.md), D9).
 
 ## 13. Edge cases to keep in view

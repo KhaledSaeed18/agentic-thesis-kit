@@ -98,3 +98,32 @@ A Python reference to a document from a Word session that had quit made the next
 ## D22. The plugin icon joins the MCCE site's icon family (2026-12-06)
 
 The kit's icon keeps the MCCE site's frame: the cream tile, the ink outline, the four-node cross and its palette. It changes only the hub, to an orange page (the thesis), and adds a yellow spark in the top-right corner (the agents). Related projects can share the frame and change only their hub and corner mark, so they read as one family; `assets/brand/README.md` gives the rules. Chosen from four drawn options (a page hub alone, the MCCE icon with a badge, this one, and an ink page) because it stays closest to the MCCE icon while still being clearly its own at 32 px.
+
+## D23. Scholarly services, and what the kit sends them (2026-12-06)
+
+The literature commands ask open scholarly services, never a search engine or a site that needs a login:
+- **OpenAlex** for searching, open-access copies, citation links and retraction flags.
+- The DOI's **registration agency** for the record of truth: Crossref's REST API for Crossref DOIs, DataCite's for DataCite DOIs (datasets, Zenodo), doi.org's CSL JSON for any other agency.
+- **arXiv's API** for preprints, and **Europe PMC** for full text that a publisher's site refuses to scripts.
+
+Unpaywall and Semantic Scholar are not used: Unpaywall requires an email address with every call, and OpenAlex already holds the same open-access data. No personal data leaves the machine: a generic User-Agent names the kit and its repository, never a student or an email address. Every answer is cached in the workspace (`.cache/scholar/`), so asking again is free and works offline. OpenAlex gives each network address a small free daily budget (US$0.10 on 2026-12-06: about 100 searches; one work by its DOI or ID costs nothing). The commands show what is left, and a student who needs more puts a free key in the environment variable `OPENALEX_API_KEY`, never in a workspace file. The kit never creates the key: getting it means giving OpenAlex an email address, which is the student's choice.
+
+## D24. A catalogue of every source considered (2026-12-06)
+
+`sources/catalogue.csv` has one row per source the students considered, with its status (`candidate`, `included` or `excluded`), its subject, one line on why it was kept or left out, and the date and service it was checked against. `sources/searches.md` logs each search: the date, the words, the filters and the number of results. Together they let a committee see how the sources were found, and let anyone repeat the search. The CSV is UTF-8 with a byte-order mark, so Excel shows letters correctly.
+
+## D25. Bib entries are written from registered records (2026-12-06)
+
+`literature` writes a bib entry only from the record the identifier resolves to (D23), never from a model's memory or a PDF's first page. The key is the first author's family name, the year and the first word of the title that is not a stop word (`mirsky2018kitsune`), with a letter added on a clash. The bib is append-only: an entry already there (same key, DOI, arXiv ID or title) is never rewritten, because drafts and the report cite its key. A preprint whose published version is known is added as the published version, keeping the arXiv ID so its open copy can still be fetched.
+
+## D26. Only legal open-access copies are downloaded (2026-12-06)
+
+`fetch` downloads a paper only from an open copy that a service lists: the publisher's open-access PDF, arXiv, or Europe PMC's full text. A refusal (HTTP 401 or 403), a sign-in or robot-check page, or a file that is not a PDF is reported with the paper's landing page, so the student downloads it in a browser or through the library. The kit never works around a refusal. Papers are filed as `sources/papers/<subject>/<key>.pdf`. Their text goes to `.cache/papers_text/<key>.txt`, with a form feed between pages, so a number found in the text can be traced to its page.
+
+## D27. The audit reports; it never edits (2026-12-06)
+
+`audit` checks each bib entry against its record (title, authors, year, venue, type, volume and pages), flags retracted works and preprints that have a published version, and finds an entry without an identifier by its title. It checks every number in a cited sentence against the cited sources' text and notes, gives the page where it was found, and lists what it could not check. It also says how much of the field the set covers: works that many of the included sources cite but the set lacks, and the most cited works that cite the set. It writes its findings to the screen and to `.cache/audit/`, and changes no bib entry, note or draft: the students decide each fix.
+
+## D28. Notes hold numbered facts; the gap list cites them (2026-12-06)
+
+A source's note is `notes/<key>.md`: a table with one fact per row, each with an ID (`K1`, `K2`) and where it is in the source (section, table, page). A fact keeps the source's exact numbers. The gap list, `notes/gaps.md`, states each gap with its scope and cites the facts behind it as `key:ID` (`mirsky2018kitsune:K4`). The kit checks that every cited fact exists and that a note's numbers appear in the source's text, so a gap can be traced to the page it rests on.
