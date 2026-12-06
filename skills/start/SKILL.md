@@ -40,7 +40,7 @@ py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" init . --pack PACK --entry ENTRY [--par
 
 Check the output: every file is listed as `made` or `kept`, and it ends with `template copy checked`. If it says the folder is already a workspace, stop and run `status`.
 
-What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `notes/README.md` (the note format), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `.gitignore`, and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `report/versions/`, `log/meetings/`, `.cache/`.
+What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `notes/README.md` (the note format), `ideas/README.md` (the format of the topic candidates), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `.gitignore`, and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `report/versions/`, `log/meetings/`, `.cache/`.
 
 ## 5. Offer version control
 
@@ -52,8 +52,8 @@ Give the student a short summary: where the workspace is, what was made, and the
 
 | Entry | Next step |
 |---|---|
-| `nothing` | Choose a topic. Read the pack's topic domains (`pack.yaml`, `topic:`) with the student. (The `ideate` module comes in kit version 0.3.) |
-| `idea` | Write the idea down in `ideas/`, then find the first sources with the `literature` skill. (The `proposal` module comes in 0.3.) |
+| `nothing` | Choose a topic with the `ideate` skill (`/thesis:ideate`): three to five candidates from a program course or an interest, each checked against recent papers and the program's topic checks, with one-page summaries for the first supervisor meeting. |
+| `idea` | Write the proposal with the `proposal` skill (`/thesis:proposal`): it checks the idea like a candidate, includes its first sources, agrees the research questions and writes `drafts/proposal.md`. |
 | `sources` | Bring the sources in with the `literature` skill: a folder of PDFs or a BibTeX or Zotero export. Each is checked against its record, filed and noted. |
 | `report` | Write a chapter with the `write` skill, then place it with the `report` skill. |
 | `fix` | Bring the existing report in and check it with the `report` skill's audit. |

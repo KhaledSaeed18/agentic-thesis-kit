@@ -17,7 +17,7 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`; the engine is `py "${CLAUDE_PLUGIN_
 
 ## Place a chapter
 
-Before anything: read the chapter's section in the template guide (`packs/<pack>/templates/<template>/guide.md` in the kit), and run the `doctor` skill if Word commands have not been used on this machine.
+Before anything: read the chapter's section in the template guide (`packs/<pack>/templates/<template>/guide.md` in the kit), and run the `doctor` skill if Word commands have not been used on this machine. Only chapter drafts are placed: `drafts/proposal.md` is the proposal and is never placed in the report (its parts seed chapters through the `write` skill).
 
 1. **Dry run** (no Word): `WORD place drafts/chN_<name>.md --chapter N --dry-run`. It lists every block and any citation key missing from `sources/references.bib`. Fix the draft (or add a checked bib entry) until it ends without "NOT IN THE BIB".
 2. **Test copy of the current report:** `WORD test-copy chN_try --from report/thesis.docx`. It prints the copy's path, in `.cache/word-tests/`.

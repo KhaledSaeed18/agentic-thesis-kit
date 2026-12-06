@@ -19,12 +19,12 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. The engine is `py "${CLAUDE_PLUGIN_
 
 1. `thesis.yaml`, `rules/supervisor.md` and `rules/project.md`: rules about sources (peer review, years, how many, where kept). These win over anything below.
 2. What exists already: run `LIT list`, and read `sources/searches.md`, `notes/gaps.md` and `notes/survey.md` if they exist.
-3. `ideas/`, and any draft that states the topic or the research questions.
+3. The topic and the research questions: `drafts/proposal.md` (its RQ1, RQ2, ...) if it exists, the chosen candidate in `ideas/candidates.md`, and any draft that states them. Sources the proposal included are already in the catalogue, with notes, and `notes/gaps.md` may hold the first gap: build on them.
 
 ## 1. Agree the scope
 
 Write the scope at the top of `notes/survey.md` and show it to the students before searching:
-- **Research questions:** two to four, each one sentence.
+- **Research questions:** two to four, each one sentence. Take the proposal's RQ1, RQ2, ... when there is one.
 - **Criteria:** years, kinds of work (peer-reviewed papers, preprints, datasets), language, and what puts a work out of scope.
 - **Subjects:** three to six short folder names (`detection`, `datasets`, `background`). Each included paper is filed under one.
 
