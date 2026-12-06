@@ -271,9 +271,11 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 | `rules/supervisor.md` | the supervisor's rules, each with an ID and the meeting it came from |
 | `rules/project.md` | the students' own rules |
 | `ideas/` | topic candidates and summaries |
-| `sources/references.bib` | every source the thesis cites, each checked against the source itself |
-| `sources/papers/` | legal open-access PDFs of the sources |
-| `notes/` | notes per source: exact numbers and where they are in the PDF |
+| `sources/references.bib` | every source the thesis cites, each checked against its registered record |
+| `sources/catalogue.csv` | every source considered: included, candidate or excluded, with the reason |
+| `sources/searches.md` | every literature search: date, words, filters, results |
+| `sources/papers/` | legal open-access PDFs of the sources, one folder per subject |
+| `notes/` | notes per source: exact numbers and where they are in the PDF (`notes/README.md`); the gap list `gaps.md`; the survey `survey.md` |
 | `drafts/` | chapter drafts in Markdown, in the kit's marker format (`drafts/README.md`) |
 | `report/thesis.docx` | the report, in the university's Word template |
 | `report/template/` | a read-only copy of the template; never change it |
@@ -285,7 +287,7 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 
 1. **The template never changes.** Never open `report/template/` or a snapshot for editing. The kit checks the template's SHA-256 before and after every run.
 2. **The report changes only through the kit's Word engine**, which works through Word itself. Never edit a `.docx` file's internals, and never use a library that rewrites `.docx` files.
-3. **No invented sources or numbers.** Every citation is a key in `sources/references.bib` whose source was found and checked (DOI, arXiv ID or URL). Every number in the text comes from a source note or the students' own results. Flag anything not verified.
+3. **No invented sources or numbers.** Every citation is a key in `sources/references.bib` whose source was found and checked against its registered record (the kit's `lit.py add` writes the entry). Every number in the text comes from a source note or the students' own results. Flag anything not verified. Only legal open-access copies are downloaded.
 4. **Rules come in layers:** the template (the pack's profile and guide), the program (the pack's `rules.md`), the supervisor (`rules/supervisor.md`), the project (`rules/project.md`). A later layer narrows an earlier one. If a supervisor or project rule would change the template, stop and ask the students.
 5. **Placed chapters belong to Word.** Once a chapter is placed in the report, change it in Word (or with the kit's engine), not by placing the draft again.
 6. **Write plainly:** clear English, short sentences, defined terms, exact numbers. No tricks against AI detectors.
@@ -293,7 +295,7 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 
 ## The kit
 
-- In Claude Code: `/thesis:status` (where things stand), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:doctor` (Word, Python, packages).
+- In Claude Code: `/thesis:status` (where things stand), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:doctor` (Word, Python, packages).
 - The pack used here, when this workspace was made: `{pack_dir}` (its `rules.md`, and its template's `guide.md` and `profile.yaml`).
 """
 
@@ -382,6 +384,35 @@ A paragraph. As [XREF: Figure 1-1] shows, ...
   `## Promises this chapter makes`. The abbreviations are merged into the report's list.
 """
 
+NOTES_README = """# Notes
+
+One note per source, named after its bib key: `notes/mirsky2018kitsune.md`.
+Start one with `/thesis:literature` or `lit.py note KEY`. The format:
+
+```markdown
+# Kitsune (mirsky2018kitsune)
+
+Y. Mirsky et al., "Kitsune: ...," in Proc. NDSS, 2018.
+Page numbers below are the arXiv copy's (1802.09089).
+
+| ID | Fact | Where |
+|---|---|---|
+| K1 | One fact, with the source's exact numbers: about 1,000 packets per second. | Section V-E, p. 12 |
+| K2 | ... | Table 3, p. 9 |
+
+Use for: which chapter and claim. Limits: the data, setting, size and year it holds for.
+```
+
+- One fact per row. Keep the source's exact numbers and units; quote exact words in quotation marks.
+- Every fact says where it is: section, table or figure, and page. The kit checks each number
+  against the source's text.
+- IDs never change once a draft or the gap list cites them.
+
+`gaps.md` is the gap list. Each gap is a `##` section that states the gap with its scope
+("among the N studies reviewed, none measured X on Y") and cites the facts it rests on as
+`key:ID`, for example `mirsky2018kitsune:K4`.
+"""
+
 VERSIONS_MD = """# Report versions
 
 Read-only snapshots of `report/thesis.docx`, made by the kit.
@@ -433,6 +464,7 @@ def cmd_init(a) -> int:
     w.text("rules/project.md", PROJECT_MD)
     w.text("sources/references.bib", BIB)
     w.text("drafts/README.md", DRAFTS_README)
+    w.text("notes/README.md", NOTES_README)
     w.text("log/CHANGELOG.md", f"# Changelog\n\n## {today}\n\n- Workspace created with agentic-thesis-kit "
                                f"{kit_version()} (pack {pack['id']}, template {template}).\n")
     w.text(".gitignore", GITIGNORE)
@@ -473,8 +505,16 @@ def cmd_status(a) -> int:
     n_bib = 0
     if paths["bib"].exists():
         n_bib = sum(1 for ln in paths["bib"].read_text(encoding="utf-8").splitlines() if ln.lstrip().startswith("@"))
-    n_pdf = len(list(paths["papers"].glob("*.pdf"))) if paths["papers"].exists() else 0
+    n_pdf = len(list(paths["papers"].rglob("*.pdf"))) if paths["papers"].exists() else 0
     print(f"sources: {n_bib} bib entries, {n_pdf} PDFs")
+    if paths["catalogue"].exists():
+        import catalogue
+        c = catalogue.Catalogue(paths["catalogue"]).count()
+        print(f"catalogue: {c['included']} included, {c['candidate']} candidates, {c['excluded']} excluded")
+    notes = sorted(p for p in paths["notes"].glob("*.md") if p.stem.lower() not in ("readme", "gaps", "survey")) \
+        if paths["notes"].exists() else []
+    gaps = paths["notes"] / "gaps.md"
+    print(f"notes: {len(notes)}" + (", gap list: notes/gaps.md" if gaps.exists() else ", no gap list yet"))
     # drafts
     drafts = sorted(p for p in paths["drafts"].glob("*.md") if p.name.lower() != "readme.md") \
         if paths["drafts"].exists() else []
