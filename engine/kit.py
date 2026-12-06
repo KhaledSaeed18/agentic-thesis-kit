@@ -1,0 +1,535 @@
+"""The kit's own commands: check the machine, list packs, start a workspace, show its status.
+
+    py engine/kit.py doctor [--install] [--word]
+    py engine/kit.py packs
+    py engine/kit.py init DIR --pack PACK [--template ID] [--part A|B] [--entry ENTRY]
+                              [--member NAME ...] [--supervisor NAME] [--title TEXT]
+    py engine/kit.py status [--workspace DIR]
+
+`doctor` and `packs` need only the Python standard library, so they run before
+anything is installed. `init` never overwrites a file: it creates what is
+missing and lists what it kept. No command here opens Word except
+`doctor --word`, which starts its own Word instance and quits it.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import importlib
+import json
+import os
+import platform
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+ENGINE = Path(__file__).resolve().parent
+KIT = ENGINE.parent
+PACKS = KIT / "packs"
+REQUIREMENTS = ENGINE / "requirements.txt"
+
+# (import name, pip name, what it is for)
+PACKAGES = [
+    ("win32com.client", "pywin32", "drives Word through COM"),
+    ("psutil", "psutil", "quits only the kit's own Word instance"),
+    ("yaml", "PyYAML", "reads thesis.yaml and the pack"),
+    ("bibtexparser", "bibtexparser", "reads references.bib; version 2"),
+    ("pylatexenc", "pylatexenc", "LaTeX accents in .bib fields"),
+    ("pymupdf", "PyMuPDF", "PDF pages to images, text from papers"),
+]
+ENTRIES = {
+    "nothing": "I have nothing yet",
+    "idea": "I have an idea",
+    "sources": "I have my sources",
+    "report": "I only need to write the report",
+    "fix": "I have a report to fix",
+}
+STAGE_FOR_ENTRY = {"nothing": "ideate", "idea": "proposal", "sources": "literature", "report": "write",
+                   "fix": "report"}
+
+
+def kit_version() -> str:
+    try:
+        return json.loads((KIT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    except (OSError, KeyError, ValueError):
+        return "unknown"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+# --------------------------------------------------------------------------
+# doctor
+# --------------------------------------------------------------------------
+def word_version() -> str | None:
+    """Word's version from the registry (no Word started), or None."""
+    if os.name != "nt":
+        return None
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r"Word.Application\CurVer") as k:
+            return winreg.QueryValue(k, None)  # e.g. "Word.Application.16"
+    except OSError:
+        return None
+
+
+def try_word() -> str:
+    """Start our own Word instance, read its version, quit it."""
+    import pythoncom
+    import win32com.client
+    pythoncom.CoInitialize()
+    try:
+        w = win32com.client.DispatchEx("Word.Application")
+        try:
+            return f"Word {w.Version} (build {w.Build}) started and quit"
+        finally:
+            w.Quit(0)
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def cmd_doctor(a) -> int:
+    rows: list[tuple[str, bool, str]] = []
+    rows.append(("Windows", os.name == "nt", platform.platform()))
+    ok_py = sys.version_info >= (3, 11)
+    rows.append(("Python 3.11 or later", ok_py, f"{sys.version.split()[0]} at {sys.executable}"))
+    if sys.flags.isolated or sys.flags.no_user_site:
+        rows.append(("user site-packages visible", False,
+                     "run the engine with plain `py`, not `py -I` (packages installed with --user are hidden)"))
+    missing = []
+    for mod, pip_name, why in PACKAGES:
+        try:
+            m = importlib.import_module(mod)
+            ver = getattr(m, "__version__", "") or getattr(m, "VersionBanner", "") or ""
+            if mod == "bibtexparser" and not hasattr(m, "parse_file"):
+                rows.append((pip_name, False, f"version 1 installed; the kit needs version 2 ({why})"))
+                missing.append(pip_name)
+                continue
+            rows.append((pip_name, True, f"{ver} ({why})".strip()))
+        except ImportError:
+            rows.append((pip_name, False, f"not installed ({why})"))
+            missing.append(pip_name)
+    wv = word_version()
+    rows.append(("Microsoft Word (desktop)", wv is not None, wv or "not found in the registry"))
+    if a.word and wv and "pywin32" not in missing:
+        try:
+            rows.append(("Word starts through COM", True, try_word()))
+        except Exception as e:  # noqa: BLE001
+            rows.append(("Word starts through COM", False, f"{type(e).__name__}: {e}"))
+    git = shutil.which("git")
+    rows.append(("Git (recommended)", git is not None, git or "not found: install Git for Windows to version the workspace"))
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    width = max(len(r[0]) for r in rows)
+    for name, ok, detail in rows:
+        print(f"  [{'ok' if ok else '!!'}] {name:<{width}}  {detail}")
+    problems = [r for r in rows if not r[1] and not r[0].startswith("Git")]
+
+    if missing and a.install:
+        print(f"\ninstalling for this user: {' '.join(missing)}")
+        cmd = [sys.executable, "-m", "pip", "install", "--user", "-r", str(REQUIREMENTS)]
+        print("  " + " ".join(cmd))
+        code = subprocess.call(cmd)
+        if code:
+            print(f"pip failed (exit {code})")
+            return 1
+        if "pywin32" in missing:
+            print("pywin32 was just installed: start a new terminal (or session) before using Word.")
+        print("run `doctor` again to confirm")
+        return 0
+    if missing:
+        print(f"\nmissing packages: {' '.join(missing)}")
+        print(f"to install them for this user: py -m pip install --user -r \"{REQUIREMENTS}\"")
+        print("(or run `doctor --install` after the student agrees)")
+    print("\nDOCTOR: " + ("OK" if not problems else f"{len(problems)} problem(s)"))
+    return 0 if not problems else 1
+
+
+# --------------------------------------------------------------------------
+# packs
+# --------------------------------------------------------------------------
+def read_yaml(path: Path) -> dict:
+    import yaml
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def cmd_packs(a) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    for d in sorted(PACKS.iterdir()):
+        if not (d / "pack.yaml").exists():
+            continue
+        p = read_yaml(d / "pack.yaml")
+        print(f"{p.get('id', d.name)}: {p.get('name', '')}, {p.get('university', '')}")
+        default = (p.get("templates") or {}).get("default")
+        for t in (p.get("templates") or {}).get("available", []):
+            print(f"    template {t['id']}{' (default)' if t['id'] == default else ''}: {t.get('note', '')}")
+    return 0
+
+
+# --------------------------------------------------------------------------
+# init
+# --------------------------------------------------------------------------
+class Writer:
+    """Creates files and folders, never overwriting; records what it did."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.made: list[str] = []
+        self.kept: list[str] = []
+
+    def rel(self, p: Path) -> str:
+        return p.relative_to(self.root).as_posix()
+
+    def folder(self, rel: str) -> Path:
+        p = self.root / rel
+        if p.exists():
+            self.kept.append(rel + "/")
+        else:
+            p.mkdir(parents=True)
+            self.made.append(rel + "/")
+        return p
+
+    def text(self, rel: str, content: str) -> Path:
+        p = self.root / rel
+        if p.exists():
+            self.kept.append(rel)
+            return p
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8", newline="\n")
+        self.made.append(rel)
+        return p
+
+    def copy(self, rel: str, source: Path, want_sha: str, read_only: bool) -> Path:
+        p = self.root / rel
+        if p.exists():
+            self.kept.append(rel)
+            return p
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != want_sha:
+            raise SystemExit(f"the pack's template {source} does not match its profile's SHA-256; not copying it")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+        if read_only:
+            os.chmod(p, stat.S_IREAD)
+        self.made.append(rel + (" (read-only)" if read_only else ""))
+        return p
+
+
+def thesis_yaml(a, pack: dict, template: str, today: str) -> str:
+    q = json.dumps  # a JSON string is a valid YAML scalar, whatever the name holds
+    members = "\n".join(f"  - name: {q(m, ensure_ascii=False)}" for m in a.member) if a.member else "  []"
+    part = a.part or "A"
+    return f"""# The thesis workspace. The kit's skills read this file; change it with care.
+kit_version: {kit_version()}       # the kit version that made this workspace
+created: {today}
+pack: {pack['id']}               # {pack.get('name', '')}
+template: {template}       # packs/{pack['id']}/templates/{template}/ in the kit
+citation_style: {pack.get('citation_style', 'ieee')}
+language: {pack.get('language', 'en')}
+title: {q(a.title or "", ensure_ascii=False)}
+team:
+{members}
+supervisor: {q(a.supervisor or "", ensure_ascii=False)}
+part: {part}                       # the course part now under way
+entry: {a.entry}                  # where the students started: {ENTRIES[a.entry]}
+stage: {STAGE_FOR_ENTRY[a.entry]}                 # ideate | proposal | literature | write | report
+platform: windows
+
+# Report settings (the supervisor and project layers). Defaults shown.
+report:
+  keep_tables_whole: true        # a table's caption and rows stay on one page
+  figure_width: 0.95             # share of the text width for a figure without its own width
+  table_design: null             # null: the template's sample table look
+  # A supervisor or project choice, for example:
+  # table_design:
+  #   style: Grid Table 4 - Accent 1          # a Word built-in table style
+  #   options: {{ApplyStyleHeadingRows: true, ApplyStyleFirstColumn: false, ApplyStyleRowBands: true}}
+"""
+
+
+def agents_md(pack: dict, template: str, pack_dir: Path) -> str:
+    return f"""# Thesis workspace: brief for agents
+
+This folder is a thesis workspace made with agentic-thesis-kit {kit_version()}.
+Program: {pack.get('name', pack['id'])}, {pack.get('university', '')}.
+Report template: `{template}` from the kit's `{pack['id']}` pack.
+`thesis.yaml` records the choices and the current stage.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `thesis.yaml` | pack, template, team, part, stage, report settings |
+| `rules/supervisor.md` | the supervisor's rules, each with an ID and the meeting it came from |
+| `rules/project.md` | the students' own rules |
+| `ideas/` | topic candidates and summaries |
+| `sources/references.bib` | every source the thesis cites, each checked against the source itself |
+| `sources/papers/` | legal open-access PDFs of the sources |
+| `notes/` | notes per source: exact numbers and where they are in the PDF |
+| `drafts/` | chapter drafts in Markdown, in the kit's marker format (`drafts/README.md`) |
+| `report/thesis.docx` | the report, in the university's Word template |
+| `report/template/` | a read-only copy of the template; never change it |
+| `report/versions/` | read-only snapshots of the report, listed in `report/VERSIONS.md` |
+| `log/CHANGELOG.md` | what changed, and when |
+| `.cache/` | text from PDFs, test copies, check reports (not versioned) |
+
+## Rules
+
+1. **The template never changes.** Never open `report/template/` or a snapshot for editing. The kit checks the template's SHA-256 before and after every run.
+2. **The report changes only through the kit's Word engine**, which works through Word itself. Never edit a `.docx` file's internals, and never use a library that rewrites `.docx` files.
+3. **No invented sources or numbers.** Every citation is a key in `sources/references.bib` whose source was found and checked (DOI, arXiv ID or URL). Every number in the text comes from a source note or the students' own results. Flag anything not verified.
+4. **Rules come in layers:** the template (the pack's profile and guide), the program (the pack's `rules.md`), the supervisor (`rules/supervisor.md`), the project (`rules/project.md`). A later layer narrows an earlier one. If a supervisor or project rule would change the template, stop and ask the students.
+5. **Placed chapters belong to Word.** Once a chapter is placed in the report, change it in Word (or with the kit's engine), not by placing the draft again.
+6. **Write plainly:** clear English, short sentences, defined terms, exact numbers. No tricks against AI detectors.
+7. **Log every change** in `log/CHANGELOG.md` with its date.
+
+## The kit
+
+- In Claude Code: `/thesis:status` (where things stand), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:doctor` (Word, Python, packages).
+- The pack used here, when this workspace was made: `{pack_dir}` (its `rules.md`, and its template's `guide.md` and `profile.yaml`).
+"""
+
+
+CLAUDE_MD = """@AGENTS.md
+
+## Claude Code notes
+
+- The thesis skills (`/thesis:...`) know the engine's commands; use them for report work.
+- Use subagents for wide reading (many papers, many files) so the main context stays small.
+"""
+
+SUPERVISOR_MD = """# Supervisor rules
+
+Rules the supervisor set, one per line, each with an ID and where it came from.
+They narrow the template and the program rules; they never change the template.
+If one would, ask the supervisor and the students before applying it.
+
+| ID | Rule | Source (meeting date, email) |
+|---|---|---|
+| S1 | (none yet) | |
+"""
+
+PROJECT_MD = """# Project rules
+
+The students' own choices, for example where sources are kept or a figure colour palette.
+A table design for every table goes in `thesis.yaml` under `report: table_design`.
+
+| ID | Rule | Since |
+|---|---|---|
+| J1 | (none yet) | |
+"""
+
+BIB = """% The thesis bibliography. One entry per source, each checked against the
+% source itself (DOI, arXiv ID or URL) before it is cited. No invented entries.
+"""
+
+DRAFTS_README = """# Chapter drafts
+
+One Markdown file per chapter, for example `ch1_introduction.md`. The kit places a
+draft into the Word report with `/thesis:report`. The format:
+
+```markdown
+# Chapter 1: Introduction
+
+<!--
+Notes for the authors. Everything up to the line "-->" is skipped.
+-->
+
+The text of the chapter starts here. A citation: [@mirsky2018kitsune].
+Two citations: [@mirsky2018kitsune], [@meidan2018nbaiot].
+A cross-reference to a section: Section [XREF: 1.2]. To a chapter: Chapter [XREF: 2].
+
+## 1.1 A Section Title
+
+A paragraph. As [XREF: Figure 1-1] shows, ...
+
+- A bullet item.
+
+[FIGURE 1-1: file=drafts/figures/overview.png | caption=What the figure shows. | width=0.8]
+
+### 1.1.1 A Subsection
+
+[TABLE 1-1: caption=What the table lists | widths=30,70]
+| Column one | Column two |
+|---|---|
+| a cell | another cell [@meidan2018nbaiot] |
+[/TABLE]
+
+[XREF: Table 1-1] lists ...
+
+## Abbreviations used
+
+- IDS: Intrusion Detection System
+
+## Changes
+
+- 2026-01-15: first draft.
+```
+
+- `##`, `###` and `####` are section headings at levels 2, 3 and 4. Word numbers them; the numbers in the draft only name them for cross-references.
+- Every citation key must be in `sources/references.bib`. Never type a citation number.
+- Never type a figure, table, section or chapter number in the text: use `[XREF: ...]`.
+- `width=` is a share of the text width; `widths=` are column shares in percent. Both are optional.
+- The text ends at `## Abbreviations used`, `## Changes`, `## Notes`, `## Carried forward` or
+  `## Promises this chapter makes`. The abbreviations are merged into the report's list.
+"""
+
+VERSIONS_MD = """# Report versions
+
+Read-only snapshots of `report/thesis.docx`, made by the kit.
+
+| Version | Date | File | SHA-256 | Note |
+|---|---|---|---|---|
+"""
+
+GITIGNORE = """# The kit's caches: text from PDFs, test copies, check reports
+.cache/
+
+# Word lock files left while a document is open
+~$*
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+"""
+
+
+def cmd_init(a) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.path.insert(0, str(ENGINE))
+    import workspace
+    root = Path(a.dir).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    if (root / "thesis.yaml").exists():
+        print(f"{root / 'thesis.yaml'} exists: this folder is already a workspace. Nothing changed.")
+        return 1
+    for parent in root.parents:
+        if (parent / "thesis.yaml").exists():
+            print(f"{parent} above is already a workspace; make the new one somewhere else. Nothing changed.")
+            return 1
+    pack, pdir = workspace.load_pack(a.pack)
+    template = a.template or (pack.get("templates") or {}).get("default")
+    prof = workspace.load_profile(pdir, template)
+    today = dt.date.today().isoformat()
+    w = Writer(root)
+    for f in ("ideas", "sources/papers", "notes", "drafts/figures", "report/template", "report/versions",
+              "rules", "log/meetings", ".cache"):
+        w.folder(f)
+    w.copy("report/template/template.docx", prof.template_file, prof.sha256, read_only=True)
+    w.copy("report/thesis.docx", prof.template_file, prof.sha256, read_only=False)
+    w.text("report/VERSIONS.md", VERSIONS_MD)
+    w.text("AGENTS.md", agents_md(pack, template, pdir))
+    w.text("CLAUDE.md", CLAUDE_MD)
+    w.text("rules/supervisor.md", SUPERVISOR_MD)
+    w.text("rules/project.md", PROJECT_MD)
+    w.text("sources/references.bib", BIB)
+    w.text("drafts/README.md", DRAFTS_README)
+    w.text("log/CHANGELOG.md", f"# Changelog\n\n## {today}\n\n- Workspace created with agentic-thesis-kit "
+                               f"{kit_version()} (pack {pack['id']}, template {template}).\n")
+    w.text(".gitignore", GITIGNORE)
+    w.text("thesis.yaml", thesis_yaml(a, pack, template, today))  # last: its presence marks a finished init
+    print(f"workspace: {root}")
+    for m in w.made:
+        print(f"  made  {m}")
+    for k in w.kept:
+        print(f"  kept  {k} (already there)")
+    print(f"template copy checked: sha256 {prof.sha256[:12]}...")
+    return 0
+
+
+# --------------------------------------------------------------------------
+# status
+# --------------------------------------------------------------------------
+def cmd_status(a) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.path.insert(0, str(ENGINE))
+    import workspace
+    proj = workspace.load(Path(a.workspace) if a.workspace else None)
+    cfg, paths = proj.config, proj.paths
+    print(f"workspace: {proj.root}")
+    print(f"pack {cfg['pack']}, template {cfg['template']}, part {cfg.get('part', '?')}, "
+          f"stage {cfg.get('stage', '?')}")
+    if str(cfg.get("kit_version")) != kit_version():
+        print(f"  note: made with kit {cfg.get('kit_version')}, this kit is {kit_version()}; "
+              "check the pack's changes before going on")
+    # the template
+    for label, p in (("pack template", proj.profile.template_file), ("workspace template copy", paths["template"])):
+        if not p.exists():
+            print(f"  !! {label} missing: {p}")
+        elif sha256(p) != proj.profile.sha256:
+            print(f"  !! {label} CHANGED (SHA-256 differs from the profile): restore it before anything else")
+        else:
+            print(f"  ok {label} unchanged")
+    # sources
+    n_bib = 0
+    if paths["bib"].exists():
+        n_bib = sum(1 for ln in paths["bib"].read_text(encoding="utf-8").splitlines() if ln.lstrip().startswith("@"))
+    n_pdf = len(list(paths["papers"].glob("*.pdf"))) if paths["papers"].exists() else 0
+    print(f"sources: {n_bib} bib entries, {n_pdf} PDFs")
+    # drafts
+    drafts = sorted(p for p in paths["drafts"].glob("*.md") if p.name.lower() != "readme.md") \
+        if paths["drafts"].exists() else []
+    print(f"drafts: {', '.join(p.name for p in drafts) or 'none'}")
+    # report
+    rep = paths["report"]
+    if rep.exists():
+        when = dt.datetime.fromtimestamp(rep.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+        print(f"report: {rep.name}, last saved {when}")
+    locks = list(rep.parent.glob("~$*")) if rep.parent.exists() else []
+    if locks:
+        print(f"  note: lock file {locks[0].name}: the report may be open in Word")
+    log = paths["versions_log"]
+    if log.exists():
+        rows = [ln for ln in log.read_text(encoding="utf-8").splitlines() if ln.startswith("| v")]
+        last = ""
+        if rows:
+            cells = [c.strip() for c in rows[-1].strip().strip("|").split("|")]
+            # Version | Date | File | SHA-256 | Note
+            last = f", last: {cells[0]} of {cells[1]}" + (f" ({cells[4]})" if len(cells) > 4 and cells[4] else "")
+        print(f"snapshots: {len(rows)}{last}")
+    check_dir = paths["cache"] / "checks"
+    for kind in ("audit", "xrefs"):
+        found = sorted(check_dir.glob(f"{kind}_*.txt"), key=lambda p: p.stat().st_mtime) if check_dir.exists() else []
+        if found:
+            res = next((ln.strip() for ln in reversed(found[-1].read_text(encoding="utf-8").splitlines())
+                        if "RESULT" in ln), "?")
+            print(f"last {kind}: {found[-1].name}: {res}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("doctor", help="check Windows, Python, packages, Word and Git")
+    s.add_argument("--install", action="store_true", help="install missing packages for this user (ask first)")
+    s.add_argument("--word", action="store_true", help="also start and quit a Word instance of our own")
+    s.set_defaults(fn=cmd_doctor)
+    sub.add_parser("packs", help="list the kit's packs and templates").set_defaults(fn=cmd_packs)
+    s = sub.add_parser("init", help="create a thesis workspace (never overwrites)")
+    s.add_argument("dir")
+    s.add_argument("--pack", required=True)
+    s.add_argument("--template")
+    s.add_argument("--part", choices=["A", "B"])
+    s.add_argument("--entry", choices=list(ENTRIES), default="nothing")
+    s.add_argument("--member", action="append", default=[], help="a team member's name (repeat)")
+    s.add_argument("--supervisor", help="the supervisor's name (optional; stays in the workspace)")
+    s.add_argument("--title", help="the working title, if there is one")
+    s.set_defaults(fn=cmd_init)
+    s = sub.add_parser("status", help="where the workspace stands")
+    s.add_argument("--workspace")
+    s.set_defaults(fn=cmd_status)
+    a = ap.parse_args()
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

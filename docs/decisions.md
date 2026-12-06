@@ -75,6 +75,14 @@ v0.1 is built and tested on the maintainer's desktop Microsoft 365 Word on Windo
 
 The reference list is the template's own `references` paragraphs, one per cited source, each holding a bookmark `ref_<bibkey>`; its text is generated from the workspace's `.bib`, never typed. A citation is a Word cross-reference to that bookmark's paragraph number (`REF ref_<key> \n \h`), so Word renumbers every citation when the list changes. The list is kept in order of first citation, and citation groups in ascending order. Word's Source Manager is not used: its list uses a style the template does not have and lists every source in the document, cited or not. v0.1 formats entries in IEEE only, the LIU pack's style; other styles (through CSL files) come later.
 
+## D17. A supervisor's table design is a workspace setting (2026-12-06)
+
+A pack describes only what the university's template defines. A table design one supervisor asks for (a Word table style, its options, colours) is not the template's, so it lives in the workspace's `thesis.yaml` under `report: table_design`, empty by default (the template's sample table look). Keeping tables whole on one page (`report: keep_tables_whole`) is on by default, because it changes only page breaks, never how a table looks.
+
+## D18. The workspace keeps a read-only copy of the template (2026-12-06)
+
+`start` copies the pack's template byte for byte into `report/template/template.docx`, read-only, and makes the working report `report/thesis.docx` from the same bytes. The engine checks both against the profile's SHA-256 before and after every run, and audits the report against the copy. A workspace stays checkable even if the kit is updated or moved.
+
 ## D19. The engine runs with `py`, not `py -I` (2026-12-06)
 
 Python's isolated mode hides the user's site-packages, where `doctor` installs pywin32 and the other packages. Engine scripts run with plain `py` and add their own folder to Python's path. The repository's leak check still runs with `py -I`, because it needs only the standard library.
