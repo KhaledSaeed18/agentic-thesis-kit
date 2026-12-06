@@ -6,7 +6,7 @@ This file is for agents (Claude Code, Codex and others) that work **on the kit i
 
 An open-source kit of agent skills, plus a Claude Code plugin, that guides a student through a thesis: choosing a topic, finding and checking sources, writing, and producing the report in the university's Word template. See `README.md` for the summary, `docs/design.md` for the plan and `docs/decisions.md` for what is settled.
 
-**Status:** v0.2.0 released on 2026-12-06. v0.1 brought the LIU pack, the Word engine (with its self-test), the skills `start`, `doctor`, `status`, `write` and `report`, the guard hook and the demo thesis. v0.2 adds the literature engine (`engine/lit.py`, with unit tests in `engine/tests/`), the skills `literature` and `audit`, and the demo's literature pass. Both were tested by installing the plugin from GitHub. v0.3 (Ideas and proposal: `ideate`, `proposal`) is next.
+**Status:** v0.2.0 released on 2026-12-06. v0.1 brought the LIU pack, the Word engine (with its self-test), the skills `start`, `doctor`, `status`, `write` and `report`, the guard hook and the demo thesis. v0.2 adds the literature engine (`engine/lit.py`, with unit tests in `engine/tests/`), the skills `literature` and `audit`, and the demo's literature pass. Both were tested by installing the plugin from GitHub. v0.3 (Ideas and proposal: `ideate`, `proposal`) is next: its plan, with the decisions still to settle, is `docs/plan-v0.3.md`.
 
 ## Rules for working here
 
