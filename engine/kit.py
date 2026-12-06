@@ -270,13 +270,13 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 | `thesis.yaml` | pack, template, team, part, stage, report settings |
 | `rules/supervisor.md` | the supervisor's rules, each with an ID and the meeting it came from |
 | `rules/project.md` | the students' own rules |
-| `ideas/` | topic candidates and summaries |
+| `ideas/` | topic candidates (`candidates.md`: each scored against the pack's topic checks, and the students' choice) and one-page summaries of the shortlist (`ideas/README.md`) |
 | `sources/references.bib` | every source the thesis cites, each checked against its registered record |
 | `sources/catalogue.csv` | every source considered: included, candidate or excluded, with the reason |
 | `sources/searches.md` | every literature search: date, words, filters, results |
 | `sources/papers/` | legal open-access PDFs of the sources, one folder per subject |
 | `notes/` | notes per source: exact numbers and where they are in the PDF (`notes/README.md`); the gap list `gaps.md`; the survey `survey.md` |
-| `drafts/` | chapter drafts in Markdown, in the kit's marker format (`drafts/README.md`) |
+| `drafts/` | chapter drafts in Markdown, in the kit's marker format (`drafts/README.md`), and the proposal `proposal.md` (never placed in the report) |
 | `report/thesis.docx` | the report, in the university's Word template |
 | `report/template/` | a read-only copy of the template; never change it |
 | `report/versions/` | read-only snapshots of the report, listed in `report/VERSIONS.md` |
@@ -295,7 +295,7 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 
 ## The kit
 
-- In Claude Code: `/thesis:status` (where things stand), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:doctor` (Word, Python, packages).
+- In Claude Code: `/thesis:status` (where things stand), `/thesis:ideate` (topic candidates, checked, for the first supervisor meeting), `/thesis:proposal` (the proposal and its first sources), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:doctor` (Word, Python, packages).
 - The pack used here, when this workspace was made: `{pack_dir}` (its `rules.md`, and its template's `guide.md` and `profile.yaml`).
 """
 
@@ -380,8 +380,48 @@ A paragraph. As [XREF: Figure 1-1] shows, ...
 - Every citation key must be in `sources/references.bib`. Never type a citation number.
 - Never type a figure, table, section or chapter number in the text: use `[XREF: ...]`.
 - `width=` is a share of the text width; `widths=` are column shares in percent. Both are optional.
-- The text ends at `## Abbreviations used`, `## Changes`, `## Notes`, `## Carried forward` or
-  `## Promises this chapter makes`. The abbreviations are merged into the report's list.
+- The text ends at `## Abbreviations used`, `## Changes`, `## Notes`, `## Carried forward`,
+  `## Promises this chapter makes` or `## References`. The abbreviations are merged into the
+  report's list.
+
+`proposal.md` is the thesis proposal (`/thesis:proposal`), in the same format. It is never
+placed in the report. Its research questions are labelled RQ1, RQ2, ..., and its
+`## References` list is made from the bib by `ideas.py refs drafts/proposal.md --write`.
+"""
+
+IDEAS_README = """# Ideas
+
+Topic candidates and their summaries, made with `/thesis:ideate` (the kit's `ideas.py`).
+
+`candidates.md` starts with the domain or interest and the students' choice, holds one
+section per candidate, and ends with `## Ranking`. A candidate:
+
+```markdown
+## C1. Lightweight intrusion detection on a home gateway
+
+- **Problem:** what goes wrong, and for whom, in one or two sentences.
+- **Method:** the method, and why it fits the problem.
+- **Data:** the dataset, simulator or hardware, cited: [@garcia2020iot23].
+- **Baseline:** what the result is compared with, cited: [@mirsky2018kitsune].
+- **Gap:** what recent papers leave open, with its scope, cited.
+- **Feasibility:** hardware, data, skills and time.
+- **Novelty searches:** `the words of each search`, as lit.py search ran it: what it
+  found, and its limits.
+
+| Check | Score | Evidence |
+|---|---|---|
+| each of the pack's topic checks | met, unclear or not met | the evidence |
+```
+
+Each other file, `<title>.md`, is the one-page summary of a shortlisted candidate, for the
+first supervisor meeting: the pack's sections, the most cited recent papers on the topic,
+and a reference list made by `ideas.py refs FILE --write`.
+
+- Every paper named is in `sources/catalogue.csv` (added with `lit.py add ID --candidate`),
+  and every search named is in `sources/searches.md`.
+- The kit never says a topic is novel: it says what its searches found, and their limits.
+- The students choose the topic; `ideas.py choose C1` records it. `ideas.py check` checks
+  everything here and never edits it.
 """
 
 NOTES_README = """# Notes
@@ -465,6 +505,7 @@ def cmd_init(a) -> int:
     w.text("sources/references.bib", BIB)
     w.text("drafts/README.md", DRAFTS_README)
     w.text("notes/README.md", NOTES_README)
+    w.text("ideas/README.md", IDEAS_README)
     w.text("log/CHANGELOG.md", f"# Changelog\n\n## {today}\n\n- Workspace created with agentic-thesis-kit "
                                f"{kit_version()} (pack {pack['id']}, template {template}).\n")
     w.text(".gitignore", GITIGNORE)
@@ -515,6 +556,11 @@ def cmd_status(a) -> int:
         if paths["notes"].exists() else []
     gaps = paths["notes"] / "gaps.md"
     print(f"notes: {len(notes)}" + (", gap list: notes/gaps.md" if gaps.exists() else ", no gap list yet"))
+    # ideas and the proposal
+    import ideas
+    ws = ideas.Workspace(proj.root, paths, proj.pack)
+    for line in ws.status_lines():
+        print(line)
     # drafts
     drafts = sorted(p for p in paths["drafts"].glob("*.md") if p.name.lower() != "readme.md") \
         if paths["drafts"].exists() else []

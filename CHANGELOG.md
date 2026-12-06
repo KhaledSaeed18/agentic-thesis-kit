@@ -8,6 +8,16 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - The plan for v0.3 (2026-12-06), `docs/plan-v0.3.md`: what `ideate` and `proposal` make, what the pack already gives, six decisions to settle (each with a recommendation), the steps, the demo, the checks and the install test.
 - Decisions D29–D34 (2026-12-06), settled with the plan's recommendations: ideas live in `ideas/` (`candidates.md` and one-page summaries); the novelty check runs through `lit.py`, and the kit never calls a topic novel; the pack's topic checks are scored with evidence and the students choose; the proposal is `drafts/proposal.md` in the pack's sections; `engine/ideas.py` makes and checks the ideas and the proposal; the stage moves only with the students' agreement. `design.md` sections 7, 8, 10 and 11 follow them.
+- Ideas engine (2026-12-06), `engine/ideas.py` (D33): `new`, `summary`, `choose`, `proposal`, `refs` and `check`. It writes skeletons of the topic candidates, their one-page summaries and the proposal from the pack, records the students' choice, makes a Markdown file's reference list from the bib (or the catalogue, for papers that are only candidates), and checks it all: every field filled in, every pack check scored with evidence, every paper named in the catalogue, every novelty search in the search log, no claim that a topic is novel, the pack's sections, two to four research questions, and reference lists that match their citations. It reports and never edits.
+- Unit tests (2026-12-06): `test_ideas.py` (the ideas engine on the LIU pack) and `test_kit.py` (`init` and `status`); 113 tests.
+- Decision D35 (2026-12-06): a number that names a part of a document is not a claim.
+
+### Changed
+
+- The LIU pack (2026-12-06): `topic:` gets `shortlist`, `summary` and `most_cited`, from the guide's first-meeting steps; a new `proposal:` block says the program names no proposal document and gives the kit's default sections; `rules.md` gets P8 (what the first meeting needs) and P9 (the topic checks), and P5 is now scored by `ideate`.
+- `kit.py` (2026-12-06): `init` writes `ideas/README.md` (the format of the candidates); the workspace brief lists `/thesis:ideate` and `/thesis:proposal`, and describes `ideas/` and `drafts/proposal.md`; `drafts/README.md` describes the proposal; `status` shows the candidates, the choice and the proposal.
+- `claims.py` and `place_draft.py` (2026-12-06): a draft's text ends at `## References` as well. `lit.py claims` no longer reports a number that names a part of a document ("Chapters 1 to 5", "Table 3") as a number without a citation, and no longer looks it up in the sources (D35).
+- The workspace has a new path, `ideas` (2026-12-06).
 
 ## [0.2.0] - 2026-12-06
 

@@ -4,6 +4,7 @@ Python helpers behind the skills. A student never needs to run them by hand.
 
 - **The Word engine** drives the installed desktop Microsoft Word through COM (pywin32), so that a thesis report is built inside the university's own Word template. The `report` skill calls it.
 - **The literature engine** (`lit.py`) finds, checks, files and reads the sources, and checks the drafts' numbers against them. The `literature` and `audit` skills call it. It is described [below](#the-literature-engine).
+- **The ideas engine** (`ideas.py`) makes and checks the topic candidates and the proposal. The `ideate` and `proposal` skills call it. It is described [below](#the-ideas-engine).
 
 The rest of this section is about the Word engine.
 
@@ -116,7 +117,7 @@ It also prints which chapter refers to which, for a review by eye. It changes no
 | `records.py` | One record shape from every service; bib keys; BibTeX entries written from a record; the comparison of a bib entry with its record (D25, D27) |
 | `catalogue.py` | `sources/catalogue.csv`: every source considered, with its status and reason (D24) |
 | `papers.py` | The text of a PDF, with a form feed between pages (and only there: control characters inside a page become spaces); Europe PMC's full text; the DOIs and arXiv IDs on a paper's first pages |
-| `claims.py` | The numbers in a draft's cited sentences, looked up in the cited sources' text and notes; the notes' and the gap list's checks (D27, D28) |
+| `claims.py` | The numbers in a draft's cited sentences, looked up in the cited sources' text and notes; the notes' and the gap list's checks (D27, D28). A number that names a part of a document ("Chapters 1 to 5", "Table 3") is not a claim (D35), and a draft's text ends at `## References` |
 | `lit.py` | The command line (below) |
 
 ```powershell
@@ -140,6 +141,21 @@ py engine/lit.py budget
 `ID` is a DOI, an arXiv ID (`arXiv:1802.09089`), an OpenAlex work ID (`W2748868501`) or a PMCID. `--offline` (before the command) uses only cached answers. Exit code 0 means done, 1 something to check (listed), 2 the command could not run.
 
 No personal data is sent: the User-Agent names the kit, never a person or an email address. A student who needs a larger OpenAlex budget sets their own key in the environment variable `OPENALEX_API_KEY`.
+
+## The ideas engine
+
+`ideas.py` makes and checks the topic candidates, their one-page summaries and the proposal (D29–D33). It needs no network and no Word: the papers and searches it checks were found and logged by `lit.py`. The sections, the topic checks, the shortlist and the paper list come from the pack (`topic:` and `proposal:` in `pack.yaml`), with defaults for a pack that has none.
+
+```powershell
+py engine/ideas.py new "TITLE" [--interest TEXT]   # a candidate's skeleton in ideas/candidates.md
+py engine/ideas.py summary C1                     # its one-page summary, ideas/<title>.md
+py engine/ideas.py choose C1                      # the students' choice, and a line in log/CHANGELOG.md
+py engine/ideas.py proposal [--title TEXT]        # drafts/proposal.md in the pack's sections
+py engine/ideas.py refs FILE [--write]            # the reference list of a Markdown file's [@key] citations
+py engine/ideas.py check                          # the candidates, summaries and proposal; never edits
+```
+
+`new`, `summary` and `proposal` never overwrite a file. `refs --write` replaces only the file's `## References` section, from the bib (or the catalogue, for a paper that is only a candidate). `check` finds, for each candidate: every field filled in, every pack check scored met, unclear or not met with its evidence, every paper named (`[@key]`, a DOI, an arXiv ID, an OpenAlex ID) in the catalogue, every novelty search in the search log, and no claim that the topic is novel; for each summary: the pack's sections, about one page, the most cited papers, a reference list that matches; for the proposal: the pack's sections, two to four research questions (RQ1, RQ2, ...), every citation in the bib and a reference list that matches. It writes its report to `.cache/audit/ideas_DATE.md`.
 
 ## Tests
 
