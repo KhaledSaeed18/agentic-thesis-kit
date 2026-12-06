@@ -4,6 +4,47 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Literature engine (2026-12-06), `engine/lit.py`, with the modules `scholar.py` (the scholarly services), `records.py` (records, keys and BibTeX), `catalogue.py`, `papers.py` (text from PDFs and Europe PMC) and `claims.py` (the number and notes checks).
+  - Commands: `search`, `add`, `exclude`, `fetch`, `text`, `list`, `note`, `check-notes`, `verify`, `claims`, `coverage`, `import-bib`, `import-pdfs` and `budget`.
+  - Records: every bib entry is written from the source's registered record (Crossref, DataCite, doi.org or arXiv). The bib is append-only, and a key never changes. A preprint whose published version is known is cited as the published version. A retracted work is recorded as excluded.
+  - Downloads: only legal open-access copies. When a publisher refuses scripts, the text comes from Europe PMC, and the papers to download in a browser are listed with the path to save each one to.
+  - The catalogue (`sources/catalogue.csv`) holds every source considered, with its status and reason. Every search is logged in `sources/searches.md`.
+  - Checks: `verify` compares each entry with its record and cross-checks the drafts, the bib and the catalogue. `claims` finds every number of a cited sentence in the cited sources' text or notes, with its page. `check-notes` checks the notes and the gap list. `coverage` lists the works the sources share and the most cited works that cite them. Every check reports and never edits, and writes its report to `.cache/audit/`.
+  - Services: answers are cached, so a repeated command costs nothing. OpenAlex's free daily budget is shown after each command. No personal data is sent. The optional key is read only from `OPENALEX_API_KEY`, and the kit never asks for one on a student's behalf.
+- Skills (2026-12-06):
+  - `literature`: scope, search, screen, include, fetch, notes, gap list, survey report, check and hand-over.
+  - `audit`: the sources, the numbers, the claims, the notes and the coverage. It reports only.
+- Unit tests (2026-12-06): `engine/tests/`, 82 tests, run with `py -m unittest discover -s engine/tests`. A fake network (`litfake.py`) answers with trimmed real records (`fixtures/lit/`), so the tests need no Internet.
+- Demo literature pass (2026-12-06), `examples/demo-thesis/`. The `literature` skill was run on the demo topic, live:
+  - the catalogue: 7 included, 4 candidates, 3 excluded;
+  - the search log;
+  - two new sources, DÏoT and Realguard, each with a note;
+  - a gap list with three gaps, each citing the facts it rests on;
+  - a survey report.
+  - Every entry matches its record. The notes and the gap list pass `check-notes`. Every number in Chapter 1 and the survey is found in its cited source.
+- Decisions D23–D28 (2026-12-06): the scholarly services and what is sent to them; the catalogue and the search log; bib entries from registered records; legal copies only; the audit reports and never edits; notes hold numbered facts and the gap list cites them.
+
+### Changed
+
+- `kit.py` (2026-12-06):
+  - `status` counts PDFs in subject folders and shows the catalogue's counts, the notes and the gap list.
+  - `init` writes `notes/README.md`, and the workspace brief describes the catalogue, the search log, the papers and the notes.
+- The workspace has three new paths (2026-12-06): `catalogue`, `searches` and `notes`.
+- `bib.py` (2026-12-06):
+  - Books, chapters, reports and theses get their own IEEE formats; a technical report no longer formats as a web page.
+  - Editions read as ordinals (2nd ed.).
+  - Crossref's "Proceedings 2018 ..." is abbreviated to "Proc." like "Proceedings of the".
+- `pdftext.py` separates pages with a form feed, so a match can be traced to its page (2026-12-06).
+- The `write`, `status` and `start` skills point to the `literature` and `audit` skills (2026-12-06). A new source is added with `lit.py add`, and a draft's numbers are checked with `lit.py claims`.
+
+### Fixed
+
+- `coverage` no longer drops a shared reference that OpenAlex's list filter leaves out: it looks the work up by its ID (2026-12-06).
+- `list` no longer asks for the PDF or text of a dataset (2026-12-06).
+- A test fixture's name was in upper case while the tests asked for lower case, so it was found only on a case-insensitive disk (2026-12-06).
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

@@ -1,4 +1,4 @@
-# Python packages the Word engine needs (Windows, Python 3.11 or later).
+# Python packages the kit's engine needs (Windows, Python 3.11 or later): Word, references, literature.
 # Install with: py -m pip install --user -r engine/requirements.txt
 # The `doctor` skill checks them and installs only after asking.
 pywin32>=306        # Word through COM
@@ -6,4 +6,4 @@ psutil>=5.9         # find and quit only our own Word instance
 PyYAML>=6.0         # thesis.yaml, pack.yaml and the template profile
 bibtexparser>=2.0.0  # the workspace's references.bib
 pylatexenc>=2.10    # LaTeX accents and symbols in .bib fields
-PyMuPDF>=1.24       # PDF pages to PNG, and PDF text for the overlap check
+PyMuPDF>=1.24       # PDF pages to PNG, and the text of papers (overlap check, literature)
