@@ -1,0 +1,51 @@
+---
+name: report
+description: Build and check the thesis report in the university's Word template, in a workspace made by agentic-thesis-kit (Windows with desktop Word). Use to place a chapter draft into the report, audit the report against the template, check every cross-reference and citation, add a citation, rebuild the reference list, export PDF pages to look at, or save a snapshot. Works only through Word itself; never edits a .docx file directly and never changes the template.
+---
+
+# The report in Word
+
+The kit's folder is `${CLAUDE_PLUGIN_ROOT}`; the engine is `py "${CLAUDE_PLUGIN_ROOT}/engine/word.py"` (written `WORD` below). Run it with plain `py`, never `py -I`, from inside the workspace. Every command checks the template's hash before and after, starts a Word instance of its own and quits only that one; add `--hidden` right after `word.py` to keep its window out of sight.
+
+## Rules that are never broken
+
+1. **The report changes only through `WORD`.** Never open, unzip, rewrite or convert a `.docx` any other way, and never use a library that writes `.docx` files.
+2. **The template never changes.** `report/template/` and `report/versions/` are read-only. If `check-template` reports a change, stop everything and tell the students.
+3. **Test copy first.** Every change to `report/thesis.docx` is tried on a test copy, checked and shown to the students before it is made on the report.
+4. **Close the report in Word first.** If a command reports a lock file, ask the students to close the document, then run it again. Never delete a lock file while Word has the document open.
+5. **A placed chapter belongs to Word.** Placing a draft replaces a chapter only while it still holds the template's sample text. Later changes are made with the commands below, or by the students in Word.
+
+## Place a chapter
+
+Before anything: read the chapter's section in the template guide (`packs/<pack>/templates/<template>/guide.md` in the kit), and run the `doctor` skill if Word commands have not been used on this machine.
+
+1. **Dry run** (no Word): `WORD place drafts/chN_<name>.md --chapter N --dry-run`. It lists every block and any citation key missing from `sources/references.bib`. Fix the draft (or add a checked bib entry) until it ends without "NOT IN THE BIB".
+2. **Test copy of the current report:** `WORD test-copy chN_try --from report/thesis.docx`. It prints the copy's path, in `.cache/word-tests/`.
+3. **Place it on the copy:** `WORD place drafts/chN_<name>.md --chapter N .cache/word-tests/chN_try.docx`. It ends with a count of blocks, cross-references and references. Any error means nothing was saved: read it, fix the draft, run again from step 2.
+4. **Check the copy:** `WORD check .cache/word-tests/chN_try.docx`. It runs the audit and the link check and ends with `CHECK: PASS` or `CHECK: FAIL`; the full reports are in `.cache/checks/`. Fix every violation (most come from the draft) and repeat from step 2. Warnings are for checking by eye: read each one.
+5. **Look at the pages:** `WORD pdf .cache/word-tests/chN_try.pdf .cache/word-tests/chN_try.docx --chapter N --png .cache/word-tests/png`. Open every PNG and check: headings, every table (whole on its page, header row, widths), every figure (size, caption below), captions, citations shown as `[n]`, no highlighted text, nothing typed in capitals that the template does not capitalise.
+6. **Show the students** the PNGs (or the PDF), the check result, and anything you could not verify. Wait for their go.
+7. **On the report:** after their go, `WORD place drafts/chN_<name>.md --chapter N`, then `WORD check`, then `WORD pdf .cache/chN.pdf --chapter N --png .cache/png`. Check that earlier chapters' text did not change (only citation numbers may move).
+8. **Overlap check** on the placed text: `WORD text .cache/thesis.txt`, then the `write` skill's overlap check on `.cache/thesis.txt`.
+9. **Snapshot**, once the students are happy: `WORD snapshot --label chN --note "Chapter N placed"`. It saves a read-only copy in `report/versions/` and records its hash in `report/VERSIONS.md`.
+10. **Log it:** a dated line in the draft's `## Changes` ("placed in the report") and in `log/CHANGELOG.md`.
+
+## Other commands
+
+| Task | Command |
+|---|---|
+| Is the template unchanged? | `WORD check-template` |
+| Audit only, or link check only | `WORD audit [PATH] [--out FILE]`, `WORD xrefs [PATH] [--out FILE]` |
+| Find a paragraph's number | `WORD find "TEXT" [PATH] [--how exact\|startswith\|contains]` |
+| Replace one paragraph's text, keeping its style | `WORD replace --index N --expect "OLD TEXT" --text "NEW TEXT" [PATH]` |
+| Add a citation after some text | `WORD cite --para N --after "TEXT" KEY [KEY ...] [--path PATH]` (the key must be in the bib) |
+| Rebuild the reference list (order of first citation) | `WORD sync-refs [PATH]` |
+| Put citation groups in ascending order | `WORD sort-cites [PATH]` |
+| Update every field, the contents and the lists | `WORD update [PATH]` |
+| PDF of some pages | `WORD pdf OUT.pdf [PATH] --pages 12-15 [--png DIR]` (physical pages, counted from the title page) |
+
+`PATH` defaults to `report/thesis.docx`. Use the same test-copy routine for any of these on the report.
+
+## What the checks cannot judge
+
+The audit and link check prove the report follows the template and that every link resolves. They cannot judge how a page looks (always look at the PNGs), whether a figure or table is explained in the text, or whether a cross-reference points to the item the sentence means. Say so when reporting a PASS.
