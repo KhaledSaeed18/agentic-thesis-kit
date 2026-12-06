@@ -1,6 +1,11 @@
-# The Word engine
+# The engine
 
-Python helpers that drive the installed desktop Microsoft Word through COM (pywin32), so that a thesis report is built inside the university's own Word template. The `report` skill calls them; a student never needs to run them by hand.
+Python helpers behind the skills. A student never needs to run them by hand.
+
+- **The Word engine** drives the installed desktop Microsoft Word through COM (pywin32), so that a thesis report is built inside the university's own Word template. The `report` skill calls it.
+- **The literature engine** (`lit.py`) finds, checks, files and reads the sources, and checks the drafts' numbers against them. The `literature` and `audit` skills call it. It is described [below](#the-literature-engine).
+
+The rest of this section is about the Word engine.
 
 **They never touch a `.docx` file's internals.** Every change is made by Word itself, through its object model (styles, ranges, fields, Find, export), as through Word's menus. The only file-level operation is a plain byte copy (a test copy, or the workspace's copy of the template).
 
@@ -34,7 +39,7 @@ Python helpers that drive the installed desktop Microsoft Word through COM (pywi
 | `audit.py` | The read-only audit against the template (below) |
 | `xrefs.py` | The read-only link check (below) |
 | `selftest.py` | Checks on copies of a pack's template; run after any change here, and for every new template |
-| `tests/` | The self-test's bibliography (two real papers), figure and test drafts |
+| `tests/` | The self-test's bibliography (two real papers), figure and test drafts; the unit tests (`test_*.py`) and their recorded service answers (`fixtures/lit/`) |
 
 ## Commands
 
@@ -100,3 +105,47 @@ It also prints which chapter refers to which, for a review by eye. It changes no
 - A heading's `_Ref` bookmark starts at the heading's first character: insert before deleting, never the other way round.
 - Smart Cut and Paste deletes a space next to a deleted field: it is off in our instance while citation groups are re-inserted.
 - Bookmark names compare without case.
+
+## The literature engine
+
+`lit.py` works in a workspace (the folder with `thesis.yaml`) and needs no Word, so it runs on any system with Python. It uses the standard library for the network and PyMuPDF for PDF text.
+
+| File | What it is |
+|---|---|
+| `scholar.py` | The client for OpenAlex, Crossref, DataCite, doi.org, arXiv and Europe PMC: caching in `.cache/scholar/`, a polite pace per service, retries, the OpenAlex budget, PDF downloads that keep only PDFs (D23, D26) |
+| `records.py` | One record shape from every service; bib keys; BibTeX entries written from a record; the comparison of a bib entry with its record (D25, D27) |
+| `catalogue.py` | `sources/catalogue.csv`: every source considered, with its status and reason (D24) |
+| `papers.py` | The text of a PDF, with a form feed between pages; Europe PMC's full text; the DOIs and arXiv IDs on a paper's first pages |
+| `claims.py` | The numbers in a draft's cited sentences, looked up in the cited sources' text and notes; the notes' and the gap list's checks (D27, D28) |
+| `lit.py` | The command line (below) |
+
+```powershell
+py engine/lit.py search "WORDS" [--years 2018-2026] [--type T] [--oa] [-n 25] [--sort cited|recent] [--abstracts]
+py engine/lit.py add ID [ID ...] --subject S --why W [--candidate] [--preprint]
+py engine/lit.py exclude KEY|ID [...] --why W
+py engine/lit.py fetch [KEY ...]                    # legal open-access copies, and their text
+py engine/lit.py text [KEY ...] [--force]           # text of the PDFs in sources/papers/
+py engine/lit.py list [--status included|candidate|excluded]
+py engine/lit.py note KEY                           # start notes/KEY.md; never overwrites
+py engine/lit.py check-notes                        # the notes and notes/gaps.md
+py engine/lit.py verify [KEY ...]                   # the audit of the bib; never edits
+py engine/lit.py claims DRAFT [--verbose]           # the numbers of a draft against the sources
+py engine/lit.py coverage [-n 15]
+py engine/lit.py import-bib FILE --subject S
+py engine/lit.py import-pdfs FOLDER --subject S
+py engine/lit.py budget
+```
+
+`ID` is a DOI, an arXiv ID (`arXiv:1802.09089`), an OpenAlex work ID (`W2748868501`) or a PMCID. `--offline` (before the command) uses only cached answers. Exit code 0 means done, 1 something to check (listed), 2 the command could not run.
+
+No personal data is sent: the User-Agent names the kit, never a person or an email address. A student who needs a larger OpenAlex budget sets their own key in the environment variable `OPENALEX_API_KEY`.
+
+## Tests
+
+The unit tests need no network and no Word. They run on recorded answers from the real services (public metadata, trimmed: no abstracts and no reference lists).
+
+```powershell
+py -m unittest discover -s engine/tests
+```
+
+The Word engine has its own self-test on copies of a pack's template (`selftest.py`, above); run both after a change.
