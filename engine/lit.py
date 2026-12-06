@@ -422,7 +422,8 @@ class Lit:
             have = self._own_pdf(key, dest)
             if have:                       # the students' own copy: used where it is, never moved
                 row["pdf"] = self.rel(have)
-                if not self.text_file(key).exists():
+                txt = self.text_file(key)
+                if not txt.exists() or not self._pages_match(have, txt):
                     self._extract(have, row)
                 had.append(f"{key} ({self.rel(have)})")
                 continue
@@ -510,6 +511,18 @@ class Lit:
             self.out(f"  {label}: …{context}…")
         return 0
 
+    @staticmethod
+    def _pages_match(pdf: Path, txt: Path) -> bool:
+        """Whether a text file has one page per page of its PDF. Text made by an
+        older kit may have no page breaks, or too many (D26)."""
+        try:
+            import pymupdf
+            with pymupdf.open(pdf) as doc:
+                n = doc.page_count
+        except Exception:  # noqa: BLE001  (cannot tell: keep the text)
+            return True
+        return txt.read_text(encoding="utf-8").count(papers.PAGE_BREAK) + 1 == n
+
     def _own_pdf(self, key: str, dest: Path) -> Path | None:
         """A PDF named after the key that the students already have: in its
         subject folder, or anywhere else under the papers folder."""
@@ -531,7 +544,7 @@ class Lit:
     def text(self, keys: list[str] | None = None, force: bool = False) -> int:
         folder = self.paths["papers"]
         pdfs = sorted(folder.rglob("*.pdf")) if folder.exists() else []
-        done, kept, failed, unnamed, scans = 0, 0, [], [], []
+        done, kept, failed, unnamed, scans, refreshed = 0, 0, [], [], [], []
         known = {r["key"] for r in self.cat.rows} | set(self.bib_entries())
         for pdf in pdfs:
             key = pdf.stem
@@ -542,10 +555,12 @@ class Lit:
             if row is not None and not row["pdf"]:
                 row["pdf"] = self.rel(pdf)
             if out.exists() and out.stat().st_mtime >= pdf.stat().st_mtime and not force:
-                kept += 1
-                if row is not None and not row["text"]:
-                    row["text"] = self.rel(out)
-                continue
+                if self._pages_match(pdf, out):
+                    kept += 1
+                    if row is not None and not row["text"]:
+                        row["text"] = self.rel(out)
+                    continue
+                refreshed.append(key)     # made by an older kit: no page breaks, or too many
             try:
                 text = self._extract(pdf, row)
             except Exception as e:  # noqa: BLE001  (report and go on)
@@ -558,6 +573,8 @@ class Lit:
                 unnamed.append(self.rel(pdf))
         self.cat.save()
         self.out(f"text extracted: {done}, already there: {kept}, failed: {len(failed)}")
+        if refreshed:
+            self.out(f"  extracted again, because their pages did not match the PDF: {', '.join(sorted(set(refreshed)))}")
         for f in failed:
             self.out(f"  !! could not read {f}")
         for s in scans:

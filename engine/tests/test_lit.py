@@ -208,6 +208,23 @@ class FetchAndText(Workspace):
         self.assertIn("already in your papers folder, not downloaded again: mirsky2018kitsune "
                       "(sources/papers/mirsky2018kitsune.pdf)", self.out())
 
+    def test_text_refreshes_text_whose_pages_are_off(self):
+        # v0.1's pdftext joined pages with a newline: such a file has no page breaks
+        # and must be extracted again, even though it is newer than its PDF.
+        pdf = self.root / "sources" / "papers" / "detection" / "mirsky2018kitsune.pdf"
+        if not tiny_pdf(pdf, ["page one, a line of text\n" * 20, "page two 5,400, a line\n" * 20]):  # not a scan
+            self.skipTest("PyMuPDF is not installed")
+        old = self.root / ".cache" / "papers_text" / "mirsky2018kitsune.txt"
+        old.parent.mkdir(parents=True)
+        old.write_text("page one\npage two 5,400\n", encoding="utf-8")
+        self.assertEqual(self.lit.text(), 0)
+        self.assertIn("extracted again, because their pages did not match the PDF: mirsky2018kitsune", self.out())
+        self.assertEqual(old.read_text(encoding="utf-8").count("\f"), 1)
+        self.lines.clear()
+        self.lit.text()
+        self.assertIn("already there: 1", self.out())
+        self.assertNotIn("extracted again", self.out())
+
     def test_read_a_page_or_a_phrase(self):
         texts = self.root / ".cache" / "papers_text"
         texts.mkdir(parents=True)

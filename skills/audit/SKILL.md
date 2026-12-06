@@ -32,7 +32,13 @@ For each bib entry it fetches the registered record again (by DOI or arXiv ID, o
 
 ## 2. Every number in the drafts is in a cited source
 
-For each draft in `drafts/`:
+First bring the sources' text up to date:
+
+```
+py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" text
+```
+
+It extracts the text of every PDF in `sources/papers/` that has none, and extracts again any text whose pages do not match its PDF (text made by an older kit). Then, for each draft in `drafts/`:
 
 ```
 py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" claims drafts/chN_name.md
