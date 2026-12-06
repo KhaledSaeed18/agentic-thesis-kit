@@ -35,7 +35,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-HOME = "https://github.com/KhaledSaeed18/agentic-thesis-kit"
+HOME = "https://github.com/mcce-lab/agentic-thesis-kit"
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org"
 DATACITE = "https://api.datacite.org"
