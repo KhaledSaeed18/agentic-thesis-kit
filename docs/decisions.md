@@ -71,6 +71,10 @@ v0.1 is built and tested on the maintainer's desktop Microsoft 365 Word on Windo
 - The LIU pack's course facts (CENG695A and CENG695B: parts, deliverables, grading) come from the public thesis guide on the MCCE site, not from private course files.
 - Code is ported file by file from the maintainer's own earlier work and cleaned (D9).
 
+## D16. References: the template's numbered list and Word cross-references, IEEE only in v0.1 (2026-12-06)
+
+The reference list is the template's own `references` paragraphs, one per cited source, each holding a bookmark `ref_<bibkey>`; its text is generated from the workspace's `.bib`, never typed. A citation is a Word cross-reference to that bookmark's paragraph number (`REF ref_<key> \n \h`), so Word renumbers every citation when the list changes. The list is kept in order of first citation, and citation groups in ascending order. Word's Source Manager is not used: its list uses a style the template does not have and lists every source in the document, cited or not. v0.1 formats entries in IEEE only, the LIU pack's style; other styles (through CSL files) come later.
+
 ## D19. The engine runs with `py`, not `py -I` (2026-12-06)
 
 Python's isolated mode hides the user's site-packages, where `doctor` installs pywin32 and the other packages. Engine scripts run with plain `py` and add their own folder to Python's path. The repository's leak check still runs with `py -I`, because it needs only the standard library.
