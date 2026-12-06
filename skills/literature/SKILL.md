@@ -13,7 +13,7 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. The engine is `py "${CLAUDE_PLUGIN_
 2. **Legal copies only.** Download only what `LIT fetch` finds open. When a server refuses, the student downloads the paper in a browser or through the library. Never use a shadow library, and never work around a sign-in or robot check.
 3. **No personal data leaves the machine.** Never send a student's name or email anywhere, and never get an API key for them. If OpenAlex's free daily budget runs out, tell the student how to get their own key (the message says how). The key goes only in the environment variable `OPENALEX_API_KEY`.
 4. **A cited key never changes.** Drafts and the report cite it.
-5. **Every source considered gets a catalogue row** (`sources/catalogue.csv`): included or excluded, each with a one-line reason. Every search is logged in `sources/searches.md`. This is how the students show the committee how they found their sources.
+5. **Every source considered gets a catalogue row** (`sources/catalogue.csv`): included or excluded, each with a one-line reason. Every search is logged in `sources/searches.md`. This is how the students show the committee how they found their sources. Only the engine writes these two files: never edit them by hand.
 
 ## 0. Read first
 
@@ -67,7 +67,7 @@ It resolves the identifier to the registered record, writes the bib entry, and m
 
 **Bring in what the students have:**
 - A folder of PDFs: `LIT import-pdfs FOLDER --subject SUBJECT`. Each PDF is identified by the DOI or arXiv ID on its first pages, checked against its title, added, and copied (never moved) into `sources/papers/<subject>/<key>.pdf`. PDFs it cannot identify are listed: find their DOI with `LIT search` and add them.
-- A BibTeX file, or a Zotero library exported as BibTeX: `LIT import-bib FILE --subject SUBJECT`. Each entry is checked against its record and keeps its key. An entry that does not match its record is left out and listed.
+- A BibTeX file, or a Zotero library exported as BibTeX: `LIT import-bib FILE --subject SUBJECT`. Each entry is checked against its record and keeps its key. An entry that does not match its record is left out and listed. If the entries belong to different subjects, import the file once without `--subject`, then file each source with `LIT add KEY --subject SUBJECT` (it writes no second entry). Never split the file.
 
 ## 5. Fetch and extract
 
@@ -75,13 +75,13 @@ It resolves the identifier to the registered record, writes the bib entry, and m
 py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" fetch
 ```
 
-It downloads the open copies of the included sources into `sources/papers/<subject>/<key>.pdf` and extracts their text into `.cache/papers_text/<key>.txt`. Give the students its list of papers to download by hand, each with the path to save it to. Once they have, run `LIT text`. Datasets have no paper; their notes quote their record.
+It downloads the open copies of the included sources into `sources/papers/<subject>/<key>.pdf` and extracts their text into `.cache/papers_text/<key>.txt`. A PDF the students already have, named after its key anywhere under `sources/papers/`, is used where it is and not downloaded again. Give the students its list of papers to download by hand, each with the path to save it to. Once they have, run `LIT text`. Datasets have no paper; their notes quote their record.
 
 ## 6. Take notes
 
 One note per included source, `notes/<key>.md`. The format is in `notes/README.md`. Start each with `LIT note KEY`, which never overwrites a note.
 
-- Read the source's text, `.cache/papers_text/<key>.txt`. Pages are separated by form feeds: the text after the 4th form feed is page 5 of the PDF. Say in the note's second line which copy the page numbers belong to (the publisher's PDF, the arXiv copy). Text from Europe PMC has sections but no pages.
+- Read the source's text, `.cache/papers_text/<key>.txt`. To find where a fact is, run `LIT read KEY --find "EXACT WORDS"`: it gives the PDF page (or the section, for Europe PMC text, which has no pages) of every match. `LIT read KEY --page N` shows one page. Do not count page breaks yourself. Say in the note's second line which copy the page numbers belong to (the publisher's PDF, the arXiv copy); if the copy prints its own page numbers (proceedings, journals), give those, and check one against the page's footer.
 - One fact per row, with the source's exact numbers and units, and where it is: section, table or figure, and page. Quote exact words in quotation marks.
 - Note what the thesis needs: the method, the data and setting, the main results with their numbers, and the limits the authors state. End with "Use for:" (which chapter and claim) and "Limits:".
 - **Many papers:** in Claude Code, give each paper (or a batch of three) to a subagent with the paper's text path and the note format. Ask it to return the note's rows. Read every row it returns against the text before you write the note.

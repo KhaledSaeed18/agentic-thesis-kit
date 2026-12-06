@@ -39,7 +39,7 @@ py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" claims drafts/chN_name.md
 ```
 
 It checks every number in each cited sentence and table row against the cited sources' text (`.cache/papers_text/`, made by `LIT fetch` and `LIT text`) and their notes, and gives the page where each number was found (`--verbose` lists them all).
-- **Not found in any cited source:** read the sentence and the source. Either the number is wrong, the citation points to the wrong source, or the source writes it differently (a percentage as a fraction, say). Report which, with the page.
+- **Not found in any cited source:** read the sentence and the source (`LIT read KEY --find "WORDS"` shows each place a phrase occurs, with its page). Either the number is wrong, the citation points to the wrong source, or the source writes it differently (a percentage as a fraction, say). Report which, with the page.
 - **Not checked (no text and no note):** get the paper's text (`LIT fetch`, or a PDF the students download), or write its note, then run the check again.
 - **Numbers in sentences without a citation:** each is either the students' own result, or it needs a citation.
 - **Rounded:** fine, unless the rounding changes the meaning.
@@ -61,7 +61,7 @@ The `claims` report counts the cited sentences with no number. Read each cited s
 py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" check-notes
 ```
 
-It checks that each note's facts have IDs and a location, that their numbers are in the source's text, and that every `key:ID` in `notes/gaps.md` exists.
+It checks that each note's facts have IDs and a location, that their numbers are in the source's text, and that every `key:ID` in `notes/gaps.md` exists. It does not check the page a fact gives: to check one, run `LIT read KEY --find "WORDS"`, which gives the PDF page. Report a wrong page; do not change a note without the students' agreement.
 
 ## 5. Coverage of the field
 
