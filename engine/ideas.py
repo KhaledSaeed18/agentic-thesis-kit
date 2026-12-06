@@ -69,11 +69,18 @@ def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 
 
+SLUG_TAIL = {"a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"}
+
+
 def file_slug(title: str, limit: int = 60) -> str:
     """A file name from a title, cut at a word: 'lightweight-intrusion-detection'."""
     s = re.sub(r"[^a-z0-9]+", "-", rec.ascii_fold(title or "").lower()).strip("-") or "candidate"
     if len(s) > limit:
         s = s[:limit + 1].rsplit("-", 1)[0] if "-" in s[:limit + 1] else s[:limit]
+        words = s.split("-")        # a cut title should not end in "-from" or "-of-a"
+        while len(words) > 1 and words[-1] in SLUG_TAIL:
+            words.pop()
+        s = "-".join(words)
     return s
 
 

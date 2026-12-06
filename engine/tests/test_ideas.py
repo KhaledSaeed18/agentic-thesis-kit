@@ -247,6 +247,8 @@ class Summary(Base):
         self.assertEqual(ideas.file_slug("DÏoT: Federated Self-Learning for IoT"), "diot-federated-self-learning-for-iot")
         s = ideas.file_slug("A very long title about lightweight unsupervised intrusion detection on gateways")
         self.assertEqual(s, "a-very-long-title-about-lightweight-unsupervised-intrusion")
+        s = ideas.file_slug("Identifying the types of IoT devices in a home network from their traffic")
+        self.assertEqual(s, "identifying-the-types-of-iot-devices-in-a-home-network")
 
     def fill(self, keys=10, words=40, refs=True):
         self.ws.summary("C1")
