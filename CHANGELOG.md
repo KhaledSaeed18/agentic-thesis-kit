@@ -4,10 +4,15 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
+- Install test (2026-12-06), in two rounds. The plugin was installed from GitHub at 0.2.0 and run headless on a workspace made by 0.1.
+  - Round 1, `/thesis:literature`: it brought the bib's five sources into the catalogue under three subjects, fetched the open copies, checked the notes and wrote a gap list and a survey report (`verify`: 5 OK; `check-notes`: PASS). It also exposed the bugs fixed below. A wrong page split led the agent to "correct" a right page in a note to a wrong one. `fetch` downloaded duplicates. And there was no simple way to look up a page.
+  - Round 2, after the fixes, `/thesis:audit` on the same workspace: it refreshed the old text with `lit.py text`, found the wrong page from round 1 and reported it with the right one (p. 1098), and changed no file (`verify`: 5 OK; `claims` on Chapter 1: 27 of 27 numbers found; `check-notes`: PASS).
 - Literature engine (2026-12-06), `engine/lit.py`, with the modules `scholar.py` (the scholarly services), `records.py` (records, keys and BibTeX), `catalogue.py`, `papers.py` (text from PDFs and Europe PMC) and `claims.py` (the number and notes checks).
-  - Commands: `search`, `add`, `exclude`, `fetch`, `text`, `list`, `note`, `check-notes`, `verify`, `claims`, `coverage`, `import-bib`, `import-pdfs` and `budget`.
+  - Commands: `search`, `add`, `exclude`, `fetch`, `text`, `list`, `note`, `read`, `check-notes`, `verify`, `claims`, `coverage`, `import-bib`, `import-pdfs` and `budget`.
   - Records: every bib entry is written from the source's registered record (Crossref, DataCite, doi.org or arXiv). The bib is append-only, and a key never changes. A preprint whose published version is known is cited as the published version. A retracted work is recorded as excluded.
   - Downloads: only legal open-access copies. When a publisher refuses scripts, the text comes from Europe PMC, and the papers to download in a browser are listed with the path to save each one to.
   - The catalogue (`sources/catalogue.csv`) holds every source considered, with its status and reason. Every search is logged in `sources/searches.md`.
@@ -16,7 +21,7 @@ All notable changes to this project are listed here, newest first. The format fo
 - Skills (2026-12-06):
   - `literature`: scope, search, screen, include, fetch, notes, gap list, survey report, check and hand-over.
   - `audit`: the sources, the numbers, the claims, the notes and the coverage. It reports only.
-- Unit tests (2026-12-06): `engine/tests/`, 82 tests, run with `py -m unittest discover -s engine/tests`. A fake network (`litfake.py`) answers with trimmed real records (`fixtures/lit/`), so the tests need no Internet.
+- Unit tests (2026-12-06): `engine/tests/`, 87 tests, run with `py -m unittest discover -s engine/tests`. A fake network (`litfake.py`) answers with trimmed real records (`fixtures/lit/`), so the tests need no Internet.
 - Demo literature pass (2026-12-06), `examples/demo-thesis/`. The `literature` skill was run on the demo topic, live:
   - the catalogue: 7 included, 4 candidates, 3 excluded;
   - the search log;
@@ -37,6 +42,7 @@ All notable changes to this project are listed here, newest first. The format fo
   - Editions read as ordinals (2nd ed.).
   - Crossref's "Proceedings 2018 ..." is abbreviated to "Proc." like "Proceedings of the".
 - `pdftext.py` separates pages with a form feed, so a match can be traced to its page (2026-12-06).
+- The `literature` and `audit` skills look up pages with `lit.py read`, and file the sources of a mixed bib with `add KEY --subject S` after one import (2026-12-06). Only the engine writes the catalogue and the search log.
 - The `write`, `status` and `start` skills point to the `literature` and `audit` skills (2026-12-06). A new source is added with `lit.py add`, and a draft's numbers are checked with `lit.py claims`.
 
 ### Fixed
@@ -44,6 +50,9 @@ All notable changes to this project are listed here, newest first. The format fo
 - `coverage` no longer drops a shared reference that OpenAlex's list filter leaves out: it looks the work up by its ID (2026-12-06).
 - `list` no longer asks for the PDF or text of a dataset (2026-12-06).
 - A test fixture's name was in upper case while the tests asked for lower case, so it was found only on a case-insensitive disk (2026-12-06).
+- Text from a PDF whose figures contain control characters had extra page breaks. The Mirai paper's 19 pages became 41, so every later page number was wrong. Control characters inside a page now become spaces, in `papers.py` and in `pdftext.py` (2026-12-06).
+- `lit.py text` kept any text file newer than its PDF, so text made by an older kit (v0.1's `pdftext.py` wrote no page breaks) or by the split above never got page numbers. It now extracts again any text whose page count differs from its PDF's, and the `audit` skill runs it first (2026-12-06).
+- `fetch` downloaded a paper again when the students already had it under `sources/papers/` in another folder. It now uses their copy where it is, never moves it, and extracts its text (2026-12-06).
 
 ## [0.1.0] - 2026-12-06
 
@@ -79,5 +88,6 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
 
-[Unreleased]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/releases/tag/v0.1.0
