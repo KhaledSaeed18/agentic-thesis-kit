@@ -25,6 +25,9 @@ from papers import page_of
 END = re.compile(r"^## (Abbreviations used|Changes|Notes|Carried forward|Promises this chapter makes|References)\b")
 CITE = re.compile(r"\[@([^\]\s,;]+)\]")
 MARKER = re.compile(r"\[(XREF|AUTHORS):[^\]]*\]")
+# A result traced to a run (D49): the number and its marker, checked by experiments.py check.
+RUN_MARK = re.compile(r"-?\d+(?:\.\d+)?\s*%?\s*\[RUN:[^\]]*\]")
+RUNTABLE = re.compile(r"<!--\s*RUNTABLE:")
 FIGURE = re.compile(r"^\[FIGURE [^:]+: file=.+? \| caption=(.+?)(?: \| width=[\d.]+)?\]$")
 TABLE = re.compile(r"^\[TABLE [^:]+: caption=(.+?)(?: \| widths=[\d., ]+)?\]$")
 URL = re.compile(r"https?://\S+")
@@ -174,6 +177,7 @@ def draft_units(text: str) -> list[Unit]:
     lines = text.splitlines()
     units: list[Unit] = []
     in_comment = False
+    run_table = False
     par: list[tuple[int, str]] = []
 
     def flush():
@@ -193,8 +197,11 @@ def draft_units(text: str) -> list[Unit]:
             continue
         if line.startswith("<!--"):
             flush()
+            run_table = run_table or bool(RUNTABLE.match(line))
             in_comment = "-->" not in line
             continue
+        if line == "[/TABLE]":
+            run_table = False
         if END.match(line):
             break
         if not line or line.startswith("#") or line == "[/TABLE]" or re.fullmatch(r"\|?[-:| ]+\|?", line):
@@ -207,7 +214,9 @@ def draft_units(text: str) -> list[Unit]:
             continue
         if line.startswith("|"):
             flush()
-            units.append(Unit(i, line, CITE.findall(line), "row"))
+            kind = ("run" if any(ch.isdigit() for ch in line) and units and units[-1].kind in ("run", "runhead")
+                    else "runhead") if run_table else "row"
+            units.append(Unit(i, line, CITE.findall(line), kind))
             continue
         if line.startswith(("- ", "* ")) or re.match(r"\d+\.\s", line):
             flush()
@@ -301,6 +310,7 @@ class DraftResult:
     no_source: list[tuple[Unit, list[str]]]     # cited, but no key has text or a note
     uncited: list[tuple[Unit, list[Num]]]       # numbers in sentences with no citation
     no_numbers: int                             # cited units with no number: check by reading
+    runs: int = 0                               # results traced to runs: experiments.py check checks them
 
     @property
     def missing(self) -> list[tuple[Unit, Found]]:
@@ -310,7 +320,13 @@ class DraftResult:
 def check_draft(draft_text: str, src: Sources) -> DraftResult:
     res = DraftResult([], [], [], 0)
     for u in draft_units(draft_text):
-        plain = strip_markup(u.text)
+        if u.kind == "runhead":
+            continue
+        if u.kind == "run":                     # a row of a table made by experiments.py table
+            res.runs += 1
+            continue
+        res.runs += len(RUN_MARK.findall(u.text))
+        plain = strip_markup(RUN_MARK.sub(" ", u.text))
         nums = drop_references(plain, numbers(plain))
         if not u.keys:
             digit_nums = [n for n in nums if not n.spelled]
@@ -420,6 +436,9 @@ def draft_report(name: str, res: DraftResult, verbose: bool = False) -> list[str
     miss = res.missing
     out.append(f"{n_nums} numbers in {len(res.checked)} cited sentences and rows; "
                f"{n_nums - len(miss)} found in a cited source, {len(miss)} not found.")
+    if res.runs:
+        out.append(f"{res.runs} result(s) traced to recorded runs (RUN markers and result-table rows): "
+                   f"`experiments.py check` compares them with the runs.")
     if miss:
         out += ["", "## Not found in any cited source (check these first)", ""]
         for u, f in miss:

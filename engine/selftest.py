@@ -23,7 +23,8 @@ Checks:
  8. citation groups: an unsorted "[2], [1]" in a paragraph and in a table cell
     is flagged by the link check and sorted by sort_citations()
  9. placing two test drafts (engine/tests/selftest_ch1.md and _ch3.md): text,
-    headings, a figure, a table, citations, cross-references across chapters
+    headings, a figure (alternative text from its sidecar), a table, citations, a RUN
+    marker dropped with its number kept, cross-references across chapters
     and abbreviations; then the audit and the link check pass, and placing
     over a placed chapter is refused
 10. comments: a comment and a tracked insertion, made through Word on a copy,
@@ -309,12 +310,16 @@ def t9_place(proj, visible):
         check("chapter 1: one table of 3 rows and 2 columns", rng.Tables.Count == 1
               and rng.Tables(1).Rows.Count == 3 and rng.Tables(1).Columns.Count == 2, str(rng.Tables.Count))
         caps = [p for p in ch1 if wl.style_name(p) in st.captions]
+        check("chapter 1: the picture's alternative text comes from its sidecar",
+              rng.InlineShapes.Count == 1 and rng.InlineShapes(1).AlternativeText
+              == "Three boxes joined by arrows, drawn for the self-test.", rng.InlineShapes(1).AlternativeText
+              if rng.InlineShapes.Count else "")
         check("chapter 1: two captions, each with a SEQ field",
               len(caps) == 2 and all(any(f.Type == wl.wdFieldSequence for f in p.Range.Fields) for p in caps),
               str([wl.para_text(p) for p in caps]))
         text = rng.Text
         check("no marker is left as text", not any(m in text for m in ("[@", "XREF", place_draft.OPEN, "[FIGURE",
-                                                                         "[TABLE")), text[:200])
+                                                                         "[TABLE", "[RUN")), text[:200])
         grp = next((wl.para_text(p) for p in ch1 if "a group written in the wrong order" in wl.para_text(p)), "")
         check("the citation group was sorted to [1], [2]", grp.endswith("order [1], [2]."), repr(grp))
         _, rp = refs.references_block(proj, doc)
@@ -326,6 +331,8 @@ def t9_place(proj, visible):
         want = [f"{label} 1 introduced", "Section 1.2.1", f"{tab} 1.1", f"{fig} 1{sep}1"]
         miss = [w for w in want if w not in ch3]
         check("chapter 3: cross-references to chapter 1 show their numbers", not miss, f"missing {miss} in {ch3[:200]!r}")
+        check("chapter 3: a RUN marker is dropped and its number kept",
+              "reached 0.91 on the test split" in ch3 and "[RUN" not in ch3, ch3[-120:])
         title = prof.need("lists.abbreviations_title").strip().upper()
         i = next(i for i, p in enumerate(doc.Paragraphs, 1)
                  if wl.style_name(p) == st.unnumbered_title and wl.para_text(p).strip().upper() == title)

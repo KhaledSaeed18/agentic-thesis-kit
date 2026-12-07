@@ -1,0 +1,5 @@
+# The self-test figure's sidecar (D51): its description becomes the picture's alternative text.
+figure: selftest_figure.svg
+kind: diagram
+description: Three boxes joined by arrows, drawn for the self-test.
+drawn_by: the kit's self-test

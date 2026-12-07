@@ -263,6 +263,36 @@ class Results(Base):
         self.assertEqual(self.check()[0], 0)
 
 
+class Claims(unittest.TestCase):
+    def test_run_results_are_not_uncited_numbers(self):
+        import claims
+        text = ("# Chapter 7\n\nPCA reached 0.91 [RUN: E1/pca f1 mean] on 3 [RUN: E1/pca f1 n] seeds. "
+                "It took 12 minutes.\n\n<!-- RUNTABLE: E1 split=test metrics=f1 digits=3 -->\n"
+                "[TABLE 7-1: caption=Results]\n| Method | f1 | Runs |\n|---|---|---|\n| pca | 0.910 ± 0.010 | 3 |\n"
+                "[/TABLE]\n\n| Plain | 5 |\n")
+        res = claims.check_draft(text, claims.Sources(Path("."), Path(".")))
+        self.assertEqual(res.runs, 3)
+        uncited = [n.raw for _, ns in res.uncited for n in ns]
+        self.assertEqual(sorted(uncited), ["12", "5"])
+        self.assertIn("3 result(s) traced to recorded runs", "\n".join(claims.draft_report("ch7", res)))
+
+
+class PlaceDraft(unittest.TestCase):
+    def test_run_markers_dropped_and_open_places_refused(self):
+        import place_draft
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "ch7.md"
+            p.write_text("# Chapter 7\n\n-->\n\nPCA reached 0.91 [RUN: E1/pca f1 mean] on the test split.\n\n"
+                         "## Notes\n\n- [AUTHORS: a note after the text is fine]\n", encoding="utf-8")
+            blocks = place_draft.parse_draft(p)
+            text = "".join(s for kind, s in blocks[0]["segs"] if kind == "text")
+            self.assertEqual(text, "PCA reached 0.91 on the test split.")
+            p.write_text("# Chapter 7\n\n-->\n\nThe result: [AUTHORS: result of E2].\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as e:
+                place_draft.parse_draft(p)
+            self.assertIn("line 5", str(e.exception))
+
+
 class Helpers(unittest.TestCase):
     def test_matches_at_printed_precision(self):
         self.assertTrue(ex.matches("0.91", 0.9137))

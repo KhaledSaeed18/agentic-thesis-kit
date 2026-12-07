@@ -39,6 +39,9 @@ Run it on a test copy first (`word.py test-copy`). What it does, in Word:
       Chapter [XREF: 4]      -> cross-reference to Chapter 4's title, which Word
                                 shows as "Chapter 4" (the word is the profile's
                                 chapter label)
+      0.94 [RUN: E1/pca f1]  -> 0.94: the marker that traces a result to its run is dropped
+                                (experiments.py check compares the number with the run)
+      [AUTHORS: ...]         -> refused: a place only the students can fill is still open
       [XREF: Figure 1-1]     -> cross-reference "Only label and number"
       [XREF: Table 2-1]      -> cross-reference "Only label and number"
     Targets may be in any chapter; each must exist exactly once.
@@ -80,6 +83,10 @@ HEADING = re.compile(r"^(#{2,4})\s+([\d.]+)\s+(.+)$")
 FIGURE = re.compile(r"^\[FIGURE (\d+-\d+): file=(.+?) \| caption=(.+?)(?: \| width=([\d.]+))?\]$")
 TABLE = re.compile(r"^\[TABLE (\d+-\d+): caption=(.+?)(?: \| widths=([\d., ]+))?\]$")
 END = re.compile(r"^## (Abbreviations used|Changes|Notes|Carried forward|Promises this chapter makes|References)\b")
+
+
+RUN_MARK = re.compile(r"\s*\[RUN:[^\]]*\]")
+AUTHORS = re.compile(r"\[AUTHORS:")
 
 
 def token_re(chapter_label: str = "Chapter", fig: str = "Figure", tab: str = "Table") -> re.Pattern:
@@ -145,11 +152,15 @@ def parse_draft(path: Path, tok: re.Pattern | None = None) -> list[dict]:
     blocks = []
     table = None
     in_comment = False
-    for ln in lines[start:end]:
+    for n, ln in enumerate(lines[start:end], start + 1):
         s = ln.strip()
         if in_comment or s.startswith("<!--"):
             in_comment = "-->" not in s
             continue
+        if AUTHORS.search(s):
+            raise ValueError(f"line {n}: an [AUTHORS: ...] place is still open; the students fill it before "
+                             f"the draft is placed")
+        s = RUN_MARK.sub("", s)
         if table is not None:
             if s == "[/TABLE]":
                 if len(table["rows"]) < 2 or len({len(r) for r in table["rows"]}) != 1:
@@ -574,11 +585,13 @@ def place(proj: Project, doc_path: Path, draft: Path, chapter: int, visible: boo
             elif k == "figure":
                 cur = next_para(st.figure)
                 at = doc.Range(doc.Paragraphs(cur).Range.Start, doc.Paragraphs(cur).Range.Start)
-                pic = doc.InlineShapes.AddPicture(FileName=str(figure_path(proj, draft, b["file"])),
+                fpath = figure_path(proj, draft, b["file"])
+                pic = doc.InlineShapes.AddPicture(FileName=str(fpath),
                                                   LinkToFile=False, SaveWithDocument=True, Range=at)
                 pic.LockAspectRatio = -1
                 pic.Width = round(text_width(doc, at.Start) * (b["width"] or proj.report.get("figure_width", 0.95)), 1)
-                pic.AlternativeText = b["caption"]
+                from figures import alt_text   # the sidecar's description (D54), else the caption
+                pic.AlternativeText = alt_text(fpath) or b["caption"]
                 cur = new_paragraph_after(doc, cur, st.figure_caption)
                 parts.copy_caption(doc, cur, "figure")
                 doc.Paragraphs(cur).Style = st.figure_caption
