@@ -21,6 +21,7 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Fixed
 
 - A placed table's first row had the template's header style but was not marked as the table's header row in Word ("Repeat as header row"), so screen readers read its cells without the column names, and a table that ran onto a new page lost its header (2026-12-07, found while writing `ACCESSIBILITY.md`). Placing a draft now marks it, and `ACCESSIBILITY.md` no longer lists it as a limit.
+- Chapter 7 of the LIU template could not be placed: `place` stopped with "no page break at the end of the chapter", because the template puts an empty paragraph after the chapter's page break (2026-12-07, found by the install test of this release). `place` now finds the break before empty paragraphs, and clears a chapter that the template runs into the next one without a break. A new self-test group (11) places a draft with a table into every chapter of the template and audits the result, so every chapter of a pack is proven placeable.
 
 ## [0.5.0] - 2026-12-07
 
