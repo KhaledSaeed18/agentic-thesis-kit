@@ -25,8 +25,9 @@ All notable changes to this project are listed here, newest first. The format fo
 - `place_draft` (2026-12-07) drops the `[RUN: ...]` markers and keeps their numbers, refuses a draft with an open `[AUTHORS: ...]` place, and sets a picture's alternative text from its sidecar's description.
 - The guard hook (2026-12-07) keeps recorded runs read-only (`experiments/runs/<run>/`).
 - The skills `write`, `report`, `audit`, `supervisor`, `status`, `start`, `progress` and `doctor` (2026-12-07) follow results and figures: a result number needs its run, a figure its sidecar, and `report` runs `figures.py check` before it places a draft.
-- `start` and the README (2026-12-07) say that `kit.py update --brief` rewrites an older workspace's brief.
-- Self-test check 9 (2026-12-07) also covers a dropped `RUN` marker and the alternative text from a sidecar.
+- `start` (2026-12-07) says that `kit.py update --brief` rewrites an older workspace's brief.
+- Self-test check 9 (2026-12-07) also covers a dropped `RUN` marker and the alternative text from a sidecar. The self-test prints each result as it comes, even into a redirected log, with each group's time and the total, so a long run can be followed and a slow group found.
+- The README's install section (2026-12-07) says how to update the plugin and an older workspace.
 
 ### Fixed
 
