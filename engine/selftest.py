@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -52,7 +53,7 @@ results: list[tuple[str, bool, str]] = []
 def check(name: str, ok: bool, detail: str = "") -> None:
     results.append((name, ok, detail))
     print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else
-                                                     (f" ({detail})" if detail else "")))
+                                                     (f" ({detail})" if detail else "")), flush=True)
 
 
 def insert_after(doc, n: int, text: str, style):
@@ -409,17 +410,21 @@ def main() -> int:
     print(f"[selftest] pack {pack}, template {proj.profile.id}, work folder {proj.test_dir}")
     only = {int(x) for x in a.only.split(",")} if a.only else None
     wl.check_template(proj)
+    began = time.monotonic()
     for n, t in enumerate(TESTS_IN_ORDER, 1):
         if only and n not in only:
             continue
-        print(f"\n== {n}. {t.__name__[3:]} ==")
+        print(f"\n== {n}. {t.__name__[3:]} ==", flush=True)
+        start = time.monotonic()
         try:
             t(proj, not a.hidden)
         except Exception as e:  # one broken group must not hide the others
             check(f"{t.__name__} ran to the end", False, f"{type(e).__name__}: {e}")
+        print(f"   ({n}. took {time.monotonic() - start:.0f} s)", flush=True)
     wl.check_template(proj)
     failed = [r for r in results if not r[1]]
-    print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
+    print(f"\n{len(results) - len(failed)}/{len(results)} checks passed "
+          f"in {(time.monotonic() - began) / 60:.0f} min")
     for name, _, detail in failed:
         print(f"  FAILED: {name} -- {detail}")
     return 1 if failed else 0
