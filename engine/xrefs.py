@@ -9,7 +9,9 @@ Exit code 1 means at least one violation. For the whole document it checks:
     points to a bookmark that exists, and shows what its target is now: a
     chapter heading "Chapter N", a section its number ("1.4.2"), a caption its
     label and number ("Figure 1-1", "Table 2.1"), a reference entry "[n]", its
-    position in the list. No field anywhere shows "Error!".
+    position in the list. No field anywhere shows "Error!", except in the
+    template's own example text while it is unchanged (listed as expected, as
+    the audit lists it).
  2. Every figure and table caption is cited at least once. Captions that are
     still the template's own samples are listed as expected.
  3. Every reference entry is cited, and the list is in order of first citation
@@ -30,11 +32,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit  # noqa: E402
 import bib as bibmod  # noqa: E402
 import refs  # noqa: E402
 import wordlib as wl  # noqa: E402
 import workspace  # noqa: E402
-from workspace import Project  # noqa: E402
+from workspace import Project, base_name  # noqa: E402
 
 
 def norm(s: str) -> str:
@@ -71,6 +74,9 @@ def run_check(proj: Project, path: Path, visible: bool = False) -> tuple[str, in
         tpl = ws.open(wl.make_test_copy(proj, "_xrefs_reference_template"), read_only=True)
         tst = proj.styles(tpl)
         tpl_captions = {cap.body(wl.para_text(p)) for p in tpl.Paragraphs if wl.style_name(p) in tst.captions}
+        # the template's paragraphs, with field codes: an 'Error!' in one of them, still unchanged,
+        # is the template's own example text (as the audit treats it), not the students'
+        tpl_keys = {(base_name(p.Style.NameLocal), audit.key_text(p)) for p in tpl.Paragraphs}
         ws.close(tpl)
         doc = ws.open(path, read_only=True)
         st = proj.styles(doc)
@@ -133,6 +139,11 @@ def run_check(proj: Project, path: Path, visible: bool = False) -> tuple[str, in
             res = f.Result.Text or ""
             pos = f.Code.Start
             if "Error!" in res:
+                p_ = para_at(pos)
+                if (base_name(p_.Style.NameLocal), audit.key_text(p_)) in tpl_keys:
+                    expected.append(f"'Error!' in {chap(pos)}, in the template's own example text (unchanged "
+                                    f"until replaced): {{{code}}}")
+                    continue
                 bad.append(f"'Error!' in {chap(pos)}: {{{code}}} -> {res.strip()[:60]!r}")
             parts = code.split()
             if not parts or parts[0].upper() != "REF" or in_lists(pos):

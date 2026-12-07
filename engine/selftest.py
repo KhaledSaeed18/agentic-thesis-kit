@@ -145,6 +145,25 @@ def t5_audit_clean(proj, visible):
     n = text.count("template's own example text")
     check(f"audit passes the updated copy, {want} expected errors listed", code == 0 and n == want,
           f"code {code}, {n} expected errors; {violations(text)}")
+    text, code = xrefs.run_check(proj, c)
+    (proj.test_dir / "st_update_xrefs.txt").write_text(text, encoding="utf-8")
+    n = text.count("in the template's own example text")
+    check(f"the link check passes the updated copy, its {want} sample errors listed as expected",
+          code == 0 and n >= want, f"code {code}, {n} expected; {text.split('## Violations')[-1].strip()[:300]}")
+    # ... but an 'Error!' in the students' own text is still a violation
+    b = wl.make_test_copy(proj, "st_xref_broken", c)
+    with wl.edit(proj, b, visible=visible) as (ws, doc):
+        st = proj.styles(doc)
+        sec = wl.find_paragraphs(doc, proj.profile.need("selftest.body_anchor"), "exact")[0]
+        p = insert_after(doc, sec, "Our sentence points to ", st.body)
+        r = wl.content_range(p)
+        r.Collapse(0)                                   # wdCollapseEnd
+        doc.Fields.Add(r, -1, "REF _Ref999999999 \\h", False)
+        wl.update_all(doc)
+    text, code = xrefs.run_check(proj, b)
+    found = text.split("## Violations")[-1]
+    check("the link check flags an 'Error!' in new text", code == 1 and "_Ref999999999" in found
+          and "'Error!' in" in found, found.strip()[:300])
 
 
 def t6_audit_broken(proj, visible):
