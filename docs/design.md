@@ -1,6 +1,6 @@
 # Design
 
-Status: draft, 2026-12-06. Settled points are logged in [`decisions.md`](decisions.md); everything else here is a proposal open to change.
+Status: describes the kit as released in v0.5.0 (2026-12-07); first written 2026-12-06. Settled points are logged in [`decisions.md`](decisions.md); section 14 lists what comes after v0.5, and section 15 the open questions.
 
 ## 1. Goal
 
@@ -84,25 +84,25 @@ The module order follows the thesis stages already described on the MCCE site. L
 
 ## 8. Distribution and repository layout
 
-Planned layout, to be checked against the current Claude Code plugin docs when it is built:
+The repository root is both the plugin and its marketplace (`claude plugin validate .` checks it):
 
 ```
 .claude-plugin/
   plugin.json          the plugin, named "thesis" (D12), so commands read /thesis:ideate
   marketplace.json     this repository as a one-plugin marketplace
-skills/<module>/       SKILL.md, plus scripts/ and references/ where needed
-agents/                subagents (paper reader, claim checker)
-hooks/                 guards (template read-only, snapshots read-only)
+skills/<module>/       SKILL.md, one folder per skill
+hooks/                 the guard (template, snapshots, returned files and recorded runs read-only)
 engine/                the Python code the skills call
 packs/liu-mcce/        the first pack
 examples/demo-thesis/  a fictional workspace for tests and documentation
-docs/
+docs/                  the design, the decisions and each version's plan
+assets/brand/          the kit's icon, from the MCCE icon family
 scripts/               maintenance of this repository (the leak check)
 ```
 
 ### How a student uses the kit (D11)
 
-Students install the kit once and keep their thesis in a separate folder; they do not clone this repository. The commands below follow the Claude Code plugin docs as read on 2026-12-06; check them again when the plugin is built.
+Students install the kit once and keep their thesis in a separate folder; they do not clone this repository. The commands below follow the Claude Code plugin docs as read on 2026-12-06, and every release was tested by installing the plugin with them from GitHub.
 
 1. **Requirements, once:** Windows, desktop Microsoft Word, Claude Code (the desktop app's Code tab, the terminal or VS Code) on a paid Claude plan, Python, and Git (recommended).
 2. **Install, once:**

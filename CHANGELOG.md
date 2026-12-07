@@ -4,6 +4,11 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Changed
+
+- The README (2026-12-07) describes the released kit: what it is, every skill with what it starts from and gives, installing and updating, other agents, the demo thesis, how it is built, the principles, contributing and the licence, in the format of the other MCCE Lab repositories. It no longer lists work in progress.
+- The design's status and its repository layout (section 8), `CLAUDE.md` and `AGENTS.md` (2026-12-07) describe the repository as it is. `presentation` and `defense` wait until the maintainer has been through them in their own thesis.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added
