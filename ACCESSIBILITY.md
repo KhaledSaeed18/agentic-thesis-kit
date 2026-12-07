@@ -9,6 +9,7 @@ agentic-thesis-kit aims to be usable by every student, and to help them produce 
 - **Readable figures.** Plots use the template's font, and the check reports text smaller than the program's minimum (8 pt for the LIU MCCE pack) at the width the figure is placed, and photos or screenshots below the minimum resolution.
 - **Colour is never the only cue.** The default plotting style uses Okabe and Ito's colour-blind-safe palette, and its lines also differ by dash and marker, so plots read in grayscale.
 - **Tagged PDF.** PDFs exported through the kit keep Word's document structure tags and a bookmark for each heading.
+- **Tables with a header row.** A placed table's first row uses the template's header style and is marked as the table's header row in Word, so screen readers announce the column names with each cell, and Word repeats the row if the table runs onto a new page. The audit reports a chapter table without one, and `word.py tables` sets it in a report placed with an earlier version.
 - **Captions and cross-references are Word's.** Every figure and table has a numbered caption, and the text refers to it through a Word cross-reference, so a reader can follow it in Word and in the PDF.
 
 ## Using the kit
@@ -25,7 +26,7 @@ agentic-thesis-kit aims to be usable by every student, and to help them produce 
 ## Known limits
 
 - The kit does not run Word's own Accessibility Checker. Run it before handing the report in (Review, Check Accessibility), and fix what it reports in Word.
-- A table's first row uses the template's header style, but the kit does not mark it as a header row in Word (Table Properties, Row, "Repeat as header row at the top of each page"), which screen readers use; set it in Word. Tables have no alternative text of their own; their caption describes them.
+- Tables have no alternative text of their own; their caption describes them.
 - The language of the report is the template's. The kit writes in English and does not mark passages in other languages.
 - The report module needs desktop Word on Windows. macOS, Linux and Word for the web are not supported.
 - A university's template may itself have accessibility problems (contrast, fixed layouts). The kit never changes the template; raise such problems with the program.
