@@ -1,6 +1,6 @@
 # The icon family
 
-The kit's icon belongs to a family that starts with the icon of the MCCE site (<https://mcce.khaledsaeed.tech>). Every member keeps the same frame and changes only its hub and, if it needs one, a corner mark. Seen side by side, they read as one family; at a glance, each one is its own.
+The kit's icon belongs to the MCCE icon family. The family starts from the organization's icon, the plain one, and the MCCE site (<https://mcce.khaledsaeed.tech>) and each project take their own variant. Every member keeps the same frame and changes only its hub and, if it needs one, a corner mark. Seen side by side, they read as one family; at a glance, each one is its own.
 
 ## What every member keeps (the frame)
 
@@ -10,10 +10,10 @@ The kit's icon belongs to a family that starts with the icon of the MCCE site (<
 
 ## What each member changes
 
-| Part | Says | MCCE site | This kit |
-|---|---|---|---|
-| Hub | what the project is about | a plain orange square (`#ff9f1c`) | an orange page with a folded corner: the thesis |
-| Corner mark (top right, optional) | what kind of project it is | none | a yellow spark: the agents |
+| Part | Says | Organization | MCCE site | deck-kit | This kit |
+|---|---|---|---|---|---|
+| Hub | what the project is about | a plain orange square (`#ff9f1c`) | an orange browser window: the website | an orange 16:9 slide: the deck | an orange page with a folded corner: the thesis |
+| Corner mark (top right, optional) | what kind of project it is | none | a purple globe: the web | a mint play triangle: presenting | a yellow spark: the agents |
 
 The hub may take another palette colour, or ink, when two members would otherwise look too alike at small sizes.
 
@@ -21,6 +21,7 @@ The hub may take another palette colour, or ink, when two members would otherwis
 
 - `thesis-icon.svg`: the source.
 - `.claude-plugin/icon.png`: the plugin's icon, 1024 px, made from the source. Claude Code's plugin directory takes a square PNG, not an SVG.
+- `social-preview.png`: 1280 × 640, for the repository's social preview (Settings, General, Social preview).
 
 To remake the PNG after changing the source (needs PyMuPDF, which `doctor` installs):
 
