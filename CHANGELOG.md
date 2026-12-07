@@ -4,6 +4,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- The plan for v0.5 (2026-12-07), `docs/plan-v0.5.md`: what `experiments` and `figures` make, what already exists, twelve decisions to settle (each with a recommendation), the steps, the demo on synthetic data, the checks, the install test, and two v0.4 follow-ups. Design section 14 gets the 0.5 row; the README and `AGENTS.md` link the plan.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added

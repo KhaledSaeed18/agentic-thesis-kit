@@ -255,7 +255,8 @@ A pack without these blocks gets the kit's defaults (`engine/ideas.py`, `engine/
 | **0.2 Literature** | `literature`, bibliography handling, `audit` | a topic goes in; filed papers, a catalogue, notes, a bib and a gap list come out |
 | **0.3 Ideas and proposal** | `ideate`, `proposal` (plan: [`plan-v0.3.md`](plan-v0.3.md)) | a course or interest goes in; checked candidates and a proposal draft come out |
 | **0.4 Supervisor and progress** | `supervisor`, `progress` (plan: [`plan-v0.4.md`](plan-v0.4.md)) | meeting notes become rules the other modules follow |
-| Later | figures, experiments, presentation, defense, macOS, other packs, the MCCE site link | |
+| **0.5 Experiments and figures** | `experiments`, `figures` (plan: [`plan-v0.5.md`](plan-v0.5.md)) | an experiment plan and the students' code go in; recorded runs, result tables and figures come out, and every number in the results chapter traces to a recorded run or a cited source |
+| Later | presentation, defense, macOS, other packs, the MCCE site link | |
 
 ## 15. Open questions
 

@@ -22,7 +22,7 @@
 
 <p align="center"><sub>Part of <a href="https://github.com/mcce-lab">MCCE Lab</a></sub></p>
 
-> **Status: version 0.4.0.** The `start`, `doctor`, `status`, `ideate`, `proposal`, `literature`, `audit`, `write`, `report`, `supervisor` and `progress` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). What comes later (figures, experiments, the presentation and defense, macOS, other packs) is listed in [`docs/design.md`](docs/design.md) section 14 and not planned yet. The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
+> **Status: version 0.4.0.** The `start`, `doctor`, `status`, `ideate`, `proposal`, `literature`, `audit`, `write`, `report`, `supervisor` and `progress` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). Version 0.5 (experiments and figures) is next; its plan is [`docs/plan-v0.5.md`](docs/plan-v0.5.md). The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
 
 ## What it will do
 
