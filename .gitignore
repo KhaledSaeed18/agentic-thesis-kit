@@ -23,3 +23,9 @@ desktop.ini
 examples/demo-thesis/sources/papers/
 examples/demo-thesis/.cache/
 examples/demo-thesis/report/
+
+# The demo's data is made by code/make_synthetic.py and stays out of git, like a workspace's (D46);
+# only its register is versioned. The demo is not a workspace: a thesis.yaml made to run it stays local.
+examples/demo-thesis/data/*
+!examples/demo-thesis/data/datasets.yaml
+examples/demo-thesis/thesis.yaml

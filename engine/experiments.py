@@ -465,7 +465,7 @@ class Experiments:
             "data": hashes or UNKNOWN, "environment": environment(),
             "started": start.isoformat(timespec="seconds"), "ended": end.isoformat(timespec="seconds"),
             "duration_s": round((end - start).total_seconds(), 1),
-            "where": f"this computer ({platform.node()})", "recorded_by": "experiments.py run",
+            "where": "this computer", "recorded_by": "experiments.py run",
         }
         return self.finish(folder, info, notes)
 

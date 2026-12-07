@@ -1,0 +1,15 @@
+# Datasets (D46): where each comes from, its licence, its files' SHA-256, and
+# whether it holds personal data. The data itself stays in data/, out of git.
+# Add one with `py <kit>/engine/experiments.py dataset add`.
+datasets:
+- name: synthetic-flows
+  source: 'made by code/make_synthetic.py (seed 7): six fictional devices over two
+    weeks, with scans, floods and exfiltration injected after the first eight days'
+  licence: 'none needed: synthetic, made for this demo'
+  version: '1'
+  personal_data: false
+  get: py code/make_synthetic.py
+  files:
+  - path: data/synthetic-flows.csv
+    sha256: 267b6fc51132d55ae0cff9e934572c31965f5c81e839dd19652bc315831d432f
+  registered: '2026-12-07'
