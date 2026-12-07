@@ -9,7 +9,7 @@
     {
       "name": "thesis",
       "source": "./",
-      "description": "Guides students through a thesis: the topic and the proposal, sources, writing, and the report in the university's Word template, with checks at every step.",
+      "description": "Guides students through a thesis: the topic and the proposal, sources, writing, the report in the university's Word template, and the supervisor's feedback and weekly progress, with checks at every step.",
       "category": "productivity"
     }
   ]
