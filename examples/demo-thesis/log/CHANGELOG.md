@@ -22,3 +22,23 @@
 - Question Q2 answered in 2026-12-07-comments-on-the-proposal, rule S5.
 - Question Q3 added (`log/questions.md`): Does Part A's report need a draft of the abstract?
 - thesis.yaml set for rule S5: report.table_design.style = Grid Table 4 - Accent 1.
+- Dataset `synthetic-flows` registered (1 file(s), licence: none needed: synthetic, made for this demo).
+- Experiment E1 planned: A small unsupervised detector against a byte-count threshold (`experiments/plan.md`).
+- Experiment E2 planned: Throughput on the gateway board (`experiments/plan.md`).
+- Run `2026-12-07-e1-threshold-s0-validation` recorded (E1, threshold, split validation, ok).
+- Run `2026-12-07-e1-pca-k4-s0-validation` recorded (E1, pca, split validation, ok).
+- Run `2026-12-07-e1-pca-k8-s0-validation` recorded (E1, pca, split validation, failed).
+- Run `2026-12-07-e1-pca-k2-s0-validation` recorded (E1, pca, split validation, ok).
+- Run `2026-12-07-e1-threshold-s0` recorded (E1, threshold, split test, ok).
+- Run `2026-12-07-e1-pca-s0` recorded (E1, pca, split test, ok).
+- Run `2026-12-07-e1-threshold-s1` recorded (E1, threshold, split test, ok).
+- Run `2026-12-07-e1-pca-s1` recorded (E1, pca, split test, ok).
+- Run `2026-12-07-e1-threshold-s2` recorded (E1, threshold, split test, ok).
+- Run `2026-12-07-e1-pca-s2` recorded (E1, pca, split test, ok).
+- Figure style written (`code/figures/thesis.mplstyle`, 5.48 in wide, text from 8 pt).
+- Figure `drafts/figures/e1_results.svg` made by `code/figures/e1_results.py` (29 input file(s)).
+- Figure `drafts/figures/detector_design.svg` made by `code/figures/detector_design.py` (0 input file(s)).
+- Figure `drafts/figures/home_network_ids.svg` imported (diagram, drawn by the demo's fictional students).
+- Figure `drafts/figures/e1_results.svg` made by `code/figures/e1_results.py` (29 input file(s)).
+- Figure `drafts/figures/detector_design.svg` made by `code/figures/detector_design.py` (0 input file(s)).
+- Figure `drafts/figures/home_network_ids.svg` imported (diagram, drawn by the demo's fictional students).

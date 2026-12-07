@@ -1,0 +1,28 @@
+experiment: E1
+method: threshold
+seed: 0
+split: validation
+settings: {}
+command: py code/detect.py
+exit_code: 0
+status: ok
+code:
+  folder: code
+  commit: 07bee004addda2c5241ac2ca8183d7d0d59de4ad
+  uncommitted_changes: false
+data:
+  data/synthetic-flows.csv: 267b6fc51132d55ae0cff9e934572c31965f5c81e839dd19652bc315831d432f
+environment:
+  python: 3.14.10
+  packages:
+    numpy: 2.5.5
+    matplotlib: 3.11.2
+  os: Windows-11-10.0.26300-SP0
+  processor: Intel64 Family 6 Model 142 Stepping 10, GenuineIntel
+  cpus: 8
+  gpu: none found
+started: '2026-12-07T12:47:27'
+ended: '2026-12-07T12:47:28'
+duration_s: 0.5
+where: this computer
+recorded_by: experiments.py run

@@ -1,0 +1,45 @@
+# Made by figures.py (D51); `figures.py check` compares it with the files.
+figure: drafts/figures/e1_results.svg
+sha256: 0f89f32c902ebe09f46754fc39304db542fb3bee7b4d404f851d9ed588c79641
+kind: plot
+description: Bar charts of the F1 score and the false positive rate of the byte threshold
+  and of PCA with two components on the synthetic test split, each the mean of three
+  seeds with its standard deviation; a dotted line marks the 1% false positive target.
+script:
+  path: code/figures/e1_results.py
+  sha256: 0fb91589711c307f4aea1a3d4d985f016df7c06dc5f1f93589b635fcaed2efd7
+inputs:
+  patterns:
+  - experiments/runs/*-e1-*
+  files:
+    experiments/runs/2026-12-07-e1-pca-k2-s0-validation/log.txt: 663b12c9a973452d9ba3a4b090fb8d0d956345fb2021dc8b77bd9143c86bd455
+    experiments/runs/2026-12-07-e1-pca-k2-s0-validation/metrics.json: e9530e453ef931f7832584f4334e26bdf830f9ef18f944313ca8bc1136744746
+    experiments/runs/2026-12-07-e1-pca-k2-s0-validation/run.yaml: dc20f37450b445e7d6a989ecafeb0c028057e8f30e76583352bc71d34460dde4
+    experiments/runs/2026-12-07-e1-pca-k4-s0-validation/log.txt: fd1852d9cdc557c7038b75d2a286f0e3f04b0933d6492a639d3a3665f9e2a7e7
+    experiments/runs/2026-12-07-e1-pca-k4-s0-validation/metrics.json: 454ef466a217dffa72587036d088569d0e0518ed4690e9d442a379958c522875
+    experiments/runs/2026-12-07-e1-pca-k4-s0-validation/run.yaml: c95ef67c1a4ede03c13b7de77e7938c5954710225e302ad81004c3a1fa5f0803
+    experiments/runs/2026-12-07-e1-pca-k8-s0-validation/log.txt: 4c1995838bcd2dd222e24902da7082d2824a7fb0b882fdcd59bb7aaff01a5a05
+    experiments/runs/2026-12-07-e1-pca-k8-s0-validation/run.yaml: 4aebe727ded1bf3fc9dbb59c78fd6f8b9d72062f6a224c993a73b6ce3e2e018e
+    experiments/runs/2026-12-07-e1-pca-s0/log.txt: e71ad1942e3eec2b5776797c0986132ab1b0409795a9206df0cd6e541c24d3c9
+    experiments/runs/2026-12-07-e1-pca-s0/metrics.json: e96aa6fa38b5e41e9bdddd5c38257d7e39f0959499c27e441dc0b9fbf1ade603
+    experiments/runs/2026-12-07-e1-pca-s0/run.yaml: c2bd8106c99cc4446812c4041cb0bea89795de0a0a65c2c801aec3b9ba2a7104
+    experiments/runs/2026-12-07-e1-pca-s1/log.txt: 0e38bf14410d0c2a090d194a3089d13ca87015f80673b9de4710ffe7275ee204
+    experiments/runs/2026-12-07-e1-pca-s1/metrics.json: 28202af46d35fdf944ad95a12037c1c1da1520edda0a9c8f0bc84ff67b671493
+    experiments/runs/2026-12-07-e1-pca-s1/run.yaml: 371d917e46347918a60b6d4abc154ccacc93a3141c5bb4cdec2252e6f9f51150
+    experiments/runs/2026-12-07-e1-pca-s2/log.txt: 6070b36606dd70a553b14bc11b33ea45aeb5daf75cd56189a85b7266db2212d3
+    experiments/runs/2026-12-07-e1-pca-s2/metrics.json: f88805bbcabfa86c1eda2ebce8f7a6dc34e91f7bcb07664c7504187d7151138d
+    experiments/runs/2026-12-07-e1-pca-s2/run.yaml: 87dfa8a12f8e5f595fd5f1e0e803557356594956aa99833b1e569702f652af92
+    experiments/runs/2026-12-07-e1-threshold-s0/log.txt: 762eba00f7e9c7eb0ed1334c10a25af9333447a3d73981195dfcf7db856c09a5
+    experiments/runs/2026-12-07-e1-threshold-s0/metrics.json: 314ec0ceac32a89e407e3d852b451dee77e700c5a79b952758459be2129ae88c
+    experiments/runs/2026-12-07-e1-threshold-s0/run.yaml: a11d4130418affcde522c23521839511b294f564bef50fd23866aed193caccb3
+    experiments/runs/2026-12-07-e1-threshold-s0-validation/log.txt: f13cc31031442d41009deae643df1a5420b78ae26ad8664f914f06d1c7dd02ab
+    experiments/runs/2026-12-07-e1-threshold-s0-validation/metrics.json: c3a56449f81d14f2bc292045951433fe7d7a59b68051eec15f627fdf20d4a712
+    experiments/runs/2026-12-07-e1-threshold-s0-validation/run.yaml: ceed9839c87d5e817a7b4b001727c0b3f7c8017aeaaae21b3d42d704c5b5cb37
+    experiments/runs/2026-12-07-e1-threshold-s1/log.txt: 762eba00f7e9c7eb0ed1334c10a25af9333447a3d73981195dfcf7db856c09a5
+    experiments/runs/2026-12-07-e1-threshold-s1/metrics.json: 314ec0ceac32a89e407e3d852b451dee77e700c5a79b952758459be2129ae88c
+    experiments/runs/2026-12-07-e1-threshold-s1/run.yaml: f01660f0a289eb3a38998c92365753eb669aa95b4d84c8780805dea66004e1ab
+    experiments/runs/2026-12-07-e1-threshold-s2/log.txt: 762eba00f7e9c7eb0ed1334c10a25af9333447a3d73981195dfcf7db856c09a5
+    experiments/runs/2026-12-07-e1-threshold-s2/metrics.json: 314ec0ceac32a89e407e3d852b451dee77e700c5a79b952758459be2129ae88c
+    experiments/runs/2026-12-07-e1-threshold-s2/run.yaml: 53515851bb3fe70c97d2c5d0aea8f7932a62a99464b3cc6996fed0d95a26fc10
+made: '2026-12-07T12:53:50'
+made_by: figures.py make

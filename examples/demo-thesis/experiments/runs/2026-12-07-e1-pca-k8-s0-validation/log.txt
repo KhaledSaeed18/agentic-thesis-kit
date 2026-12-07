@@ -1,0 +1,2 @@
+usage: detect.py [-h] [--components COMPONENTS] [--percentile PERCENTILE]
+detect.py: error: --components must be between 1 and 7, not 8

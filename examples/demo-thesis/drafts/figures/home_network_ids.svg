@@ -33,10 +33,10 @@
   <!-- The gateway with its IDS -->
   <rect x="270" y="92" width="160" height="134" rx="10" fill="#ffffff" stroke="#2f4a7a" stroke-width="2"/>
   <text x="350" y="118" font-size="16" text-anchor="middle" fill="#222222">Home gateway</text>
-  <rect x="290" y="132" width="120" height="78" rx="6" fill="#e3e9f4" stroke="#2f4a7a" stroke-width="1.5"/>
+  <rect x="276" y="132" width="148" height="78" rx="6" fill="#e3e9f4" stroke="#2f4a7a" stroke-width="1.5"/>
   <text x="350" y="158" font-size="15" text-anchor="middle" fill="#222222">Lightweight IDS</text>
-  <text x="350" y="179" font-size="13" text-anchor="middle" fill="#333333">learns normal traffic,</text>
-  <text x="350" y="196" font-size="13" text-anchor="middle" fill="#333333">flags anomalies</text>
+  <text x="350" y="179" font-size="15" text-anchor="middle" fill="#333333">learns normal traffic,</text>
+  <text x="350" y="196" font-size="15" text-anchor="middle" fill="#333333">flags anomalies</text>
 
   <!-- To the Internet -->
   <line x1="430" y1="159" x2="548" y2="159" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
@@ -45,5 +45,5 @@
 
   <!-- Alerts to the user -->
   <line x1="350" y1="226" x2="350" y2="262" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="340" y="258" font-size="13" text-anchor="end" fill="#333333">alerts to the user</text>
+  <text x="340" y="258" font-size="15" text-anchor="end" fill="#333333">alerts to the user</text>
 </svg>

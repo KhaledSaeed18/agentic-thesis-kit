@@ -1,0 +1,9 @@
+# Made by figures.py (D51); `figures.py check` compares it with the files.
+figure: drafts/figures/home_network_ids.svg
+sha256: ac4ba20e846a6ddc37ceec9733d63ec485489e363ae4d322b9c7acd80ba0b932
+kind: diagram
+description: 'A home network: IoT devices connect through the home gateway, where
+  a detector watches their traffic, to the internet.'
+drawn_by: the demo's fictional students
+imported: '2026-12-07'
+made_by: figures.py import

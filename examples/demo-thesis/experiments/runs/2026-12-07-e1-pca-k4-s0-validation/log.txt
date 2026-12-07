@@ -1,0 +1,1 @@
+pca on validation: f1 0.8299, precision 0.7922, recall 0.8714, fpr 0.01416, flows 1200, attacks 70

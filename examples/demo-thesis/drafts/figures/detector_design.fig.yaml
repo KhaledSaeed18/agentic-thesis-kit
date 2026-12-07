@@ -1,0 +1,16 @@
+# Made by figures.py (D51); `figures.py check` compares it with the files.
+figure: drafts/figures/detector_design.svg
+sha256: 3e09c50a33badc3acc80ac3a2fa24921806e315a6bdea65fa27e617eaa665e5f
+kind: diagram
+description: 'The detector''s steps on the gateway: packets, eight flow features,
+  log-scaling and standardising, the PCA reconstruction error, and an alarm above
+  a threshold; the scaling, the components and the threshold are fitted on benign
+  flows only.'
+script:
+  path: code/figures/detector_design.py
+  sha256: f1b30b8b5506b03e15f6833be17f5477687d33c53813260ae0ccb3e11722456f
+inputs:
+  patterns: []
+  files: {}
+made: '2026-12-07T12:53:51'
+made_by: figures.py make

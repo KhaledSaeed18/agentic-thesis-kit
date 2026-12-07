@@ -23,6 +23,8 @@ Made and checked with `py <kit>/engine/experiments.py plan` and `... check`.
 
 ### Changes
 
+- 2026-12-07: K fixed at 2, chosen on validation with seed 0: F1 0.920 with K = 2 against 0.830 with K = 4 (runs `2026-12-07-e1-pca-k2-s0-validation` and `2026-12-07-e1-pca-k4-s0-validation`). A first try with K = 8 failed: the features allow at most 7 (`2026-12-07-e1-pca-k8-s0-validation`). The test split was run after this choice.
+
 ## E2. Throughput on the gateway board
 
 - **Question:** RQ2

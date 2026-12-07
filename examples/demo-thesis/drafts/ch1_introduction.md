@@ -16,7 +16,7 @@ Mirai did not need advanced techniques. Devices were first compromised through a
 
 The home gateway sees all of this traffic, because every device reaches the Internet through it. [XREF: Figure 1-1] shows the setting this thesis studies: the devices of a home network, the gateway that connects them to the Internet, and a lightweight intrusion detection system (IDS) running on that gateway.
 
-[FIGURE 1-1: file=drafts/figures/home_network_ids.svg | caption=A home network whose gateway runs a lightweight intrusion detection system. | width=0.85]
+[FIGURE 1-1: file=drafts/figures/home_network_ids.svg | caption=A home network whose gateway runs a lightweight intrusion detection system.]
 
 ## 1.2 Existing Approaches and Their Limits
 

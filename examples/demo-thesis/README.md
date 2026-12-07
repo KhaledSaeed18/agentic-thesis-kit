@@ -8,6 +8,8 @@ The kit's `ideate` and `proposal` skills were then run on the same thesis, as if
 
 The kit's `supervisor` and `progress` skills then kept the fictional supervisor's side: a first meeting on the one-page summaries (three rules, one question), the proposal sent by email (two questions asked), and the supervisor's emailed comments (two questions answered, three rules added, one of them replacing an earlier one, a new question, and a table design that sets `thesis.yaml`). The week's progress summary was written from what the workspace logged.
 
+The kit's `experiments` and `figures` skills then ran a pilot experiment, **on synthetic data made for this demo** (`code/make_synthetic.py`: six fictional devices, with scans, floods and exfiltration injected; no capture, no download, no personal data). Its results show how the kit records and checks results, not how the detector would do on real traffic. The plan was written first: E1 compares a principal-component detector with a byte-count threshold (RQ1, RQ3), and E2, the throughput on the gateway board (RQ2), waits for the board. The number of components was chosen on the validation split; a first try with too many components failed and stays recorded; the test split was then run on three seeds. The results table and every result in the Chapter 7 excerpt come from the recorded runs, and the plot is made from them. The `figures` check also found that the text in Chapter 1's drawing was too small at its placed width (6.4 pt), so the drawing was enlarged and brought in again.
+
 ## What is here
 
 | Path | What it holds |
@@ -28,7 +30,14 @@ The kit's `supervisor` and `progress` skills then kept the fictional supervisor'
 | `rules/supervisor.md` | six fictional supervisor rules, each with the skills it applies to, how it is checked and the record it came from; S3 was replaced by S6 |
 | `log/questions.md` | three questions for the supervisor: two answered (each with the rule it became), one open |
 | `log/progress/2026-W49.md` | the week's progress summary, every Done item with its evidence (made with `kit.py progress`) |
-| `log/CHANGELOG.md` | the log the supervisor engine wrote while the records were kept |
+| `log/CHANGELOG.md` | the log the engines wrote while the records were kept and the experiments run |
+| `code/make_synthetic.py` | makes the synthetic dataset, `data/synthetic-flows.csv` (not in the repository: run it to get the file) |
+| `code/detect.py` | the pilot's two detectors: a threshold on bytes out (the baseline) and the reconstruction error of a principal-component model |
+| `data/datasets.yaml` | the register of datasets: the synthetic one, its source, licence, SHA-256 and no personal data |
+| `experiments/plan.md` | the experiment plan, written before the runs: E1 (with the choice made on validation under its Changes) and E2 (no runs yet) |
+| `experiments/runs/` | ten recorded runs of E1: four on the validation split (one failed), six on the test split; each with its command, the code's commit, the data's hash, the environment and its numbers |
+| `drafts/ch6_design.md`, `drafts/ch7_results.md` | excerpts of Chapters 6 and 7: the detector's design, and the pilot's results with a results table made from the runs and `[RUN: ...]` markers; the interpretation is left `[AUTHORS: ...]` |
+| `code/figures/`, `drafts/figures/*.fig.yaml` | the figure scripts and the plotting style made from the pack; each figure's record of what it was made from |
 
 The PDFs are not in the repository (they stay out of git). The kit's `lit.py fetch` downloads the open copies into `sources/papers/<subject>/`; `sources/SOURCES.md` lists them, and the two a script cannot fetch.
 
@@ -45,5 +54,7 @@ On Windows with desktop Word and the kit installed (or loaded with `claude --plu
 The placed chapter passes the audit and the link check (`word.py check`).
 
 To try the topic step instead: make a workspace with `/thesis:start` and the entry point "I have nothing yet", then run `/thesis:ideate` with the interest "IoT security", and `/thesis:proposal` once a candidate is chosen. Compare what it makes with `ideas/` and `drafts/proposal.md` here. Searches change as papers are published and cited, so the candidates will differ.
+
+To try the experiments: in a workspace with `thesis.yaml` (Part B), copy `code/`, `data/datasets.yaml` and `experiments/plan.md` from here, run `py code/make_synthetic.py` (its file's SHA-256 matches the register), then ask for `/thesis:experiments` to run E1 and make its table, and `/thesis:figures` to plot it. `experiments.py check` here passes against the recorded runs; `figures.py check` passes too.
 
 To try the supervisor step: in a workspace, run `/thesis:supervisor` and paste notes from a meeting, or an email. Compare the record, the rules and the questions it makes with `log/` and `rules/` here. Then `/thesis:progress` writes the week's summary.

@@ -1,0 +1,1 @@
+pca on test: f1 0.9012, precision 0.8295, recall 0.9865, fpr 0.01332, flows 1200, attacks 74

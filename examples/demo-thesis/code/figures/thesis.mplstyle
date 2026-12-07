@@ -1,0 +1,26 @@
+# Made by figures.py style (D52) from the pack's `figures:` block, thesis.yaml
+# and the template's text width. Run `figures.py style` again after changing them.
+# In a figure script:  plt.style.use(os.environ.get("THESIS_FIGURE_STYLE", "code/figures/thesis.mplstyle"))
+
+# The placed width: 0.95 x the text width 5.77 in = 5.48 in, so a figure made at this size is placed unscaled.
+figure.figsize: 5.48, 3.4
+figure.dpi: 100
+savefig.dpi: 300
+savefig.format: svg
+svg.fonttype: none
+figure.constrained_layout.use: True
+font.family: serif
+font.serif: Times New Roman, DejaVu Serif
+font.size: 9
+axes.titlesize: 9
+axes.labelsize: 9
+xtick.labelsize: 8
+ytick.labelsize: 8
+legend.fontsize: 8
+lines.linewidth: 1.2
+lines.markersize: 4
+axes.grid: True
+grid.alpha: 0.3
+axes.spines.top: False
+axes.spines.right: False
+axes.prop_cycle: cycler('color', ['0072B2', 'E69F00', '009E73', 'CC79A7', '56B4E9', 'D55E00', 'F0E442', '000000']) + cycler('linestyle', ['-', '--', '-.', ':', '-', '--', '-.', ':']) + cycler('marker', ['o', 's', '^', 'D', 'v', 'P', 'X', '*'])

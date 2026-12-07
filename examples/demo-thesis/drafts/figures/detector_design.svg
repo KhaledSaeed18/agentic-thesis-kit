@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="394.56pt" height="126.2592pt" viewBox="0 0 394.56 126.2592" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-07T12:53:51.799814</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 126.2592 
+L 394.56 126.2592 
+L 394.56 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 6.885835 65.008643 
+L 72.940954 65.008643 
+Q 74.883751 65.008643 74.883751 63.1296 
+L 74.883751 18.03258 
+Q 74.883751 16.153537 72.940954 16.153537 
+L 6.885835 16.153537 
+Q 4.943038 16.153537 4.943038 18.03258 
+L 4.943038 63.1296 
+Q 4.943038 65.008643 6.885835 65.008643 
+z
+" clip-path="url(#pdf7c795507)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 84.597739 65.008643 
+L 150.652858 65.008643 
+Q 152.595655 65.008643 152.595655 63.1296 
+L 152.595655 18.03258 
+Q 152.595655 16.153537 150.652858 16.153537 
+L 84.597739 16.153537 
+Q 82.654942 16.153537 82.654942 18.03258 
+L 82.654942 63.1296 
+Q 82.654942 65.008643 84.597739 65.008643 
+z
+" clip-path="url(#pdf7c795507)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 162.309643 65.008643 
+L 228.364762 65.008643 
+Q 230.307559 65.008643 230.307559 63.1296 
+L 230.307559 18.03258 
+Q 230.307559 16.153537 228.364762 16.153537 
+L 162.309643 16.153537 
+Q 160.366846 16.153537 160.366846 18.03258 
+L 160.366846 63.1296 
+Q 160.366846 65.008643 162.309643 65.008643 
+z
+" clip-path="url(#pdf7c795507)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 240.021547 65.008643 
+L 306.076666 65.008643 
+Q 308.019463 65.008643 308.019463 63.1296 
+L 308.019463 18.03258 
+Q 308.019463 16.153537 306.076666 16.153537 
+L 240.021547 16.153537 
+Q 238.07875 16.153537 238.07875 18.03258 
+L 238.07875 63.1296 
+Q 238.07875 65.008643 240.021547 65.008643 
+z
+" clip-path="url(#pdf7c795507)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 317.733451 65.008643 
+L 383.78857 65.008643 
+Q 385.731367 65.008643 385.731367 63.1296 
+L 385.731367 18.03258 
+Q 385.731367 16.153537 383.78857 16.153537 
+L 317.733451 16.153537 
+Q 315.790654 16.153537 315.790654 18.03258 
+L 315.790654 63.1296 
+Q 315.790654 65.008643 317.733451 65.008643 
+z
+" clip-path="url(#pdf7c795507)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="39.913394" y="42.734586" transform="rotate(-0 39.913394 42.734586)">Packets</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(108.372877 37.968365)">Flow</text>
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(103.384205 47.500807)">features</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(176.470952 37.964147)">Log-scale,</text>
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(175.092827 47.505026)">standardise</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(264.2952 37.964147)">PCA</text>
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(264.30645 47.495885)">error</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(327.39476 37.964147)">Alarm above</text>
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(334.013276 47.505026)">threshold</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 78.049525 40.58109 
+Q 78.770056 40.58109 78.59616 40.58109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 74.99616 38.78109 
+L 78.59616 40.58109 
+L 74.99616 42.38109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 155.761429 40.58109 
+Q 156.48196 40.58109 156.308064 40.58109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 152.708064 38.78109 
+L 156.308064 40.58109 
+L 152.708064 42.38109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 233.473333 40.58109 
+Q 234.193864 40.58109 234.019968 40.58109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 230.419968 38.78109 
+L 234.019968 40.58109 
+L 230.419968 42.38109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 311.185237 40.58109 
+Q 311.905768 40.58109 311.731872 40.58109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 308.131872 38.78109 
+L 311.731872 40.58109 
+L 308.131872 42.38109 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 195.337202 85.556312 
+Q 195.337202 77.222429 195.337202 69.559367 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 193.537202 73.159367 
+L 195.337202 69.559367 
+L 197.137202 73.159367 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 273.049106 85.556312 
+Q 273.049106 77.222429 273.049106 69.559367 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 271.249106 73.159367 
+L 273.049106 69.559367 
+L 274.849106 73.159367 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 350.76101 85.556312 
+Q 350.76101 77.222429 350.76101 69.559367 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 348.96101 73.159367 
+L 350.76101 69.559367 
+L 352.56101 73.159367 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-style: italic; font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(200.433169 103.730634)">Fitted on benign flows only: the scaling,</text>
+    <text style="font-style: italic; font-size: 9px; font-family: 'Times New Roman', 'DejaVu Serif', serif" transform="translate(212.472778 113.271513)">the components and the threshold</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pdf7c795507">
+   <rect x="3.00024" y="3.00024" width="388.55952" height="120.25872"/>
+  </clipPath>
+ </defs>
+</svg>
