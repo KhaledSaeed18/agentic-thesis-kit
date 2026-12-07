@@ -108,6 +108,13 @@ class Plan(Base):
         self.assertEqual(e.seeds, [0, 1, 2])
         self.assertEqual(e.datasets, ["flows"])
 
+    def test_a_metric_or_dataset_named_in_the_method_is_no_method(self):
+        plan = self.root / "experiments" / "plan.md"
+        self.ready()
+        plan.write_text(plan.read_text(encoding="utf-8").replace(
+            "`pca`: four components", "`pca`: four components, chosen by its `f1` on `flows`"), encoding="utf-8")
+        self.assertEqual(self.ex.entry("e1").methods, ["threshold", "pca"])
+
     def test_choices_on_test_and_unknown_dataset(self):
         self.ready(data="`other`", decides="test")
         rc, out = self.check()

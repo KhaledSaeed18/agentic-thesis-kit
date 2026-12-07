@@ -214,7 +214,14 @@ class Entry:
 
     @property
     def methods(self) -> list[str]:
-        return names(self.get("Baselines")) + names(self.get("Method"))
+        """The backticked names in Baselines and Method, less any that name a metric or a dataset
+        (a sentence such as "chosen by its `accuracy`" names no method)."""
+        other = set(self.metrics) | set(self.datasets)
+        found = []
+        for n in names(self.get("Baselines")) + names(self.get("Method")):
+            if n not in other and n not in found:
+                found.append(n)
+        return found
 
     @property
     def metrics(self) -> list[str]:
