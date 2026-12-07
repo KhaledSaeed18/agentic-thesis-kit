@@ -267,19 +267,27 @@ def check_still_template(proj: Project, ws, doc, chapter: int) -> None:
 
 def clear_chapter(doc, h: int, nxt: int, normal_style) -> None:
     """Delete everything between the titles h and nxt, keeping the page break
-    that starts the next chapter. The break is either a paragraph of its own at
-    the end of the chapter (kept, as a Normal paragraph holding only the break)
-    or the first character of the next title (nothing to keep)."""
+    that starts the next chapter, wherever the template puts it:
+    - the first character of the next title: nothing to keep;
+    - the end of the chapter's last paragraph, or a paragraph of its own, possibly
+      followed by empty paragraphs: the break is kept, as a Normal paragraph holding
+      only the break, and the empty paragraphs after it stay as the template has them;
+    - nowhere (the template runs the chapter into the next one): everything goes,
+      and the next chapter follows on the same page, as in the template."""
     start = doc.Paragraphs(h + 1).Range.Start
-    if doc.Paragraphs(nxt).Range.Text.startswith("\x0c"):
+    next_title = wl.para_text(doc.Paragraphs(nxt))
+    j = nxt - 1
+    while j > h and doc.Paragraphs(j).Range.Text == "\r":    # empty paragraphs before the next title
+        j -= 1
+    last = doc.Paragraphs(j)
+    if doc.Paragraphs(nxt).Range.Text.startswith("\x0c") or j == h or not last.Range.Text.rstrip("\r").endswith("\x0c"):
+        if not doc.Paragraphs(nxt).Range.Text.startswith("\x0c"):
+            print("[place] the template has no page break before the next chapter; it keeps following on "
+                  "the same page, as in the template")
         doc.Range(start, doc.Paragraphs(nxt).Range.Start).Delete()
-        if not doc.Paragraphs(h + 1).Range.Text.startswith("\x0c"):
+        if wl.para_text(doc.Paragraphs(h + 1)) != next_title:
             raise RuntimeError("the chapter was not cleared as expected")
         return
-    last = doc.Paragraphs(nxt - 1)
-    if not last.Range.Text.rstrip("\r").endswith("\x0c"):
-        raise RuntimeError("no page break at the end of the chapter or at the start of the next one; "
-                           "stop and check by hand")
     doc.Range(start, last.Range.End - 2).Delete()  # up to just before the page-break character
     brk = doc.Paragraphs(h + 1)
     if brk.Range.Text != "\x0c\r":

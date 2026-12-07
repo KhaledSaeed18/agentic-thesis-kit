@@ -405,8 +405,51 @@ def t10_comments(proj, visible):
     check("comments: reading the file changed nothing", wl.sha256(c) == h0)
 
 
+def t11_every_chapter(proj, visible):
+    """Every chapter of the template can be placed, wherever the template puts the page
+    break between chapters (in the next title, at the end of the chapter, before empty
+    paragraphs, or nowhere), and the result passes the audit."""
+    chapters = proj.profile.get("chapters") or []
+    check("every chapter: the profile lists the template's chapters", len(chapters) > 0, str(len(chapters)))
+    c = wl.make_test_copy(proj, "st_every_chapter")
+    tab = proj.profile.get("captions.table.label", "Table")
+    placed = []
+
+    def tag(n: int) -> str:          # a word per chapter, with no typed number for the audit to flag
+        return "marker " + "".join(chr(97 + int(d)) for d in str(n))
+
+    for ch in chapters:
+        n = ch["number"]
+        draft = proj.test_dir / f"st_every_ch{n}.md"
+        draft.write_text(f"# Chapter {n}: {ch['title']}\n\n## {n}.1 A Section\n\n"
+                         f"The self-test placed this paragraph, {tag(n)}.\n\n"
+                         f"[TABLE {n}-1: caption=A table placed by the self-test]\n| Item | Value |\n|---|---|\n"
+                         f"| One | 1 |\n| Two | 2 |\n[/TABLE]\n\n[XREF: {tab} {n}-1] lists two rows.\n",
+                         encoding="utf-8")
+        try:
+            place_draft.place(proj, c, draft, n, visible)
+            placed.append(n)
+        except Exception as e:  # report every chapter, not only the first that fails
+            check(f"every chapter: chapter {n} is placed", False, f"{type(e).__name__}: {e}")
+    check("every chapter: each of the template's chapters is placed",
+          placed == [ch["number"] for ch in chapters], f"placed {placed}")
+    with wl.WordSession(proj, visible=visible) as ws:
+        doc = ws.open(c, read_only=True)
+        wrong = []
+        for n in placed:
+            h, nxt = place_draft.chapter_bounds(proj, doc, n)
+            rng = doc.Range(doc.Paragraphs(h).Range.End, doc.Paragraphs(nxt).Range.Start)
+            if (f"placed this paragraph, {tag(n)}." not in rng.Text or rng.Tables.Count != 1
+                    or not rng.Tables(1).Rows(1).HeadingFormat):
+                wrong.append(n)
+        check("every chapter: each holds its paragraph and one table with a header row", not wrong, f"wrong: {wrong}")
+    text, code = audit.run_audit(proj, c)
+    (proj.test_dir / "st_every_chapter_audit.txt").write_text(text, encoding="utf-8")
+    check("every chapter: the audit passes the copy", code == 0, violations(text))
+
+
 TESTS_IN_ORDER = [t1_guards, t2_replace, t3_update, t4_pdf, t5_audit_clean, t6_audit_broken, t7_cite, t8_sort,
-                  t9_place, t10_comments]
+                  t9_place, t10_comments, t11_every_chapter]
 
 
 def main() -> int:
