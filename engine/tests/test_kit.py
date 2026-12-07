@@ -41,6 +41,13 @@ class Init(unittest.TestCase):
             brief = (ws / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("`/thesis:ideate`", brief)
             self.assertIn("`/thesis:proposal`", brief)
+            self.assertIn("`/thesis:supervisor`", brief)
+            self.assertIn("`/thesis:progress`", brief)
+            self.assertIn("supervisor.py rules --for SKILL", brief)
+            for rel in ("log/questions.md", "log/meetings/README.md", "log/progress"):
+                self.assertTrue((ws / rel).exists(), rel)
+            self.assertIn("| ID | Rule | Applies to | Check | Source | Status |",
+                          (ws / "rules" / "supervisor.md").read_text(encoding="utf-8"))
             self.assertIn("stage: ideate ", (ws / "thesis.yaml").read_text(encoding="utf-8"))
             self.assertIn("`## References`", (ws / "drafts" / "README.md").read_text(encoding="utf-8"))
             (ws / "ideas" / "candidates.md").write_text(

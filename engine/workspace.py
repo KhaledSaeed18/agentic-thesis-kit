@@ -51,6 +51,9 @@ DEFAULT_PATHS = {
     "figures": "drafts/figures",
     "rules": "rules",
     "log": "log",
+    "meetings": "log/meetings",
+    "questions": "log/questions.md",
+    "progress": "log/progress",
     "cache": ".cache",
 }
 # Report settings a workspace may set (the project and supervisor layers, design.md section 6).

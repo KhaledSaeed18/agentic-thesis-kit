@@ -5,10 +5,14 @@
     py engine/kit.py init DIR --pack PACK [--template ID] [--part A|B] [--entry ENTRY]
                               [--member NAME ...] [--supervisor NAME] [--title TEXT]
     py engine/kit.py status [--workspace DIR]
+    py engine/kit.py progress [--week YYYY-Www] [--write] [--workspace DIR]
+    py engine/kit.py update [--dry-run] [--brief] [--set-version] [--workspace DIR]
 
 `doctor` and `packs` need only the Python standard library, so they run before
 anything is installed. `init` never overwrites a file: it creates what is
-missing and lists what it kept. No command here opens Word except
+missing and lists what it kept. `progress` prints one week's facts, each with
+its evidence (D42). `update` adds what a newer kit makes to an older workspace,
+never overwriting (D44). No command here opens Word except
 `doctor --word`, which starts its own Word instance and quits it.
 """
 from __future__ import annotations
@@ -268,8 +272,8 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 | Path | What it holds |
 |---|---|
 | `thesis.yaml` | pack, template, team, part, stage, report settings |
-| `rules/supervisor.md` | the supervisor's rules, each with an ID and the meeting it came from |
-| `rules/project.md` | the students' own rules |
+| `rules/supervisor.md` | the supervisor's rules: ID, rule, the skills it applies to, how it is checked, the record it came from, its status |
+| `rules/project.md` | the students' own rules, in the same columns |
 | `ideas/` | topic candidates (`candidates.md`: each scored against the pack's topic checks, and the students' choice) and one-page summaries of the shortlist (`ideas/README.md`) |
 | `sources/references.bib` | every source the thesis cites, each checked against its registered record |
 | `sources/catalogue.csv` | every source considered: included, candidate or excluded, with the reason |
@@ -281,6 +285,9 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 | `report/template/` | a read-only copy of the template; never change it |
 | `report/versions/` | read-only snapshots of the report, listed in `report/VERSIONS.md` |
 | `log/CHANGELOG.md` | what changed, and when |
+| `log/meetings/` | one record per exchange with the supervisor (meeting, email, message, comments, what was sent), and the files the supervisor sent back, read-only (`log/meetings/README.md`) |
+| `log/questions.md` | questions for the supervisor: open, asked, answered or dropped |
+| `log/progress/` | one progress summary per week, every item with its evidence |
 | `.cache/` | text from PDFs, test copies, check reports (not versioned) |
 
 ## Rules
@@ -288,14 +295,15 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 1. **The template never changes.** Never open `report/template/` or a snapshot for editing. The kit checks the template's SHA-256 before and after every run.
 2. **The report changes only through the kit's Word engine**, which works through Word itself. Never edit a `.docx` file's internals, and never use a library that rewrites `.docx` files.
 3. **No invented sources or numbers.** Every citation is a key in `sources/references.bib` whose source was found and checked against its registered record (the kit's `lit.py add` writes the entry). Every number in the text comes from a source note or the students' own results. Flag anything not verified. Only legal open-access copies are downloaded.
-4. **Rules come in layers:** the template (the pack's profile and guide), the program (the pack's `rules.md`), the supervisor (`rules/supervisor.md`), the project (`rules/project.md`). A later layer narrows an earlier one. If a supervisor or project rule would change the template, stop and ask the students.
+4. **Rules come in layers:** the template (the pack's profile and guide), the program (the pack's `rules.md`), the supervisor (`rules/supervisor.md`), the project (`rules/project.md`). A later layer narrows an earlier one. Before working, a skill reads the active rules meant for it: `supervisor.py rules --for SKILL`. If a supervisor or project rule would change the template, stop and ask the students.
 5. **Placed chapters belong to Word.** Once a chapter is placed in the report, change it in Word (or with the kit's engine), not by placing the draft again.
-6. **Write plainly:** clear English, short sentences, defined terms, exact numbers. No tricks against AI detectors.
-7. **Log every change** in `log/CHANGELOG.md` with its date.
+6. **The students send every message.** The kit drafts messages to the supervisor; it never sends one.
+7. **Write plainly:** clear English, short sentences, defined terms, exact numbers. No tricks against AI detectors.
+8. **Log every change** in `log/CHANGELOG.md` with its date.
 
 ## The kit
 
-- In Claude Code: `/thesis:status` (where things stand), `/thesis:ideate` (topic candidates, checked, for the first supervisor meeting), `/thesis:proposal` (the proposal and its first sources), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:doctor` (Word, Python, packages).
+- In Claude Code: `/thesis:status` (where things stand), `/thesis:ideate` (topic candidates, checked, for the first supervisor meeting), `/thesis:proposal` (the proposal and its first sources), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:supervisor` (what the supervisor said or sent: records, rules, questions; what to send next), `/thesis:progress` (the week's summary, with evidence), `/thesis:doctor` (Word, Python, packages).
 - The pack used here, when this workspace was made: `{pack_dir}` (its `rules.md`, and its template's `guide.md` and `profile.yaml`).
 """
 
@@ -306,27 +314,6 @@ CLAUDE_MD = """@AGENTS.md
 
 - The thesis skills (`/thesis:...`) know the engine's commands; use them for report work.
 - Use subagents for wide reading (many papers, many files) so the main context stays small.
-"""
-
-SUPERVISOR_MD = """# Supervisor rules
-
-Rules the supervisor set, one per line, each with an ID and where it came from.
-They narrow the template and the program rules; they never change the template.
-If one would, ask the supervisor and the students before applying it.
-
-| ID | Rule | Source (meeting date, email) |
-|---|---|---|
-| S1 | (none yet) | |
-"""
-
-PROJECT_MD = """# Project rules
-
-The students' own choices, for example where sources are kept or a figure colour palette.
-A table design for every table goes in `thesis.yaml` under `report: table_design`.
-
-| ID | Rule | Since |
-|---|---|---|
-| J1 | (none yet) | |
 """
 
 BIB = """% The thesis bibliography. One entry per source, each checked against the
@@ -474,6 +461,16 @@ desktop.ini
 """
 
 
+def supervisor_files() -> list[tuple[str, str]]:
+    """The supervisor layer's files a workspace starts with (D38-D40)."""
+    sys.path.insert(0, str(ENGINE))
+    import supervisor
+    return [("rules/supervisor.md", supervisor.rules_file_text("S")),
+            ("rules/project.md", supervisor.rules_file_text("J")),
+            ("log/questions.md", supervisor.QUESTIONS_MD),
+            ("log/meetings/README.md", supervisor.MEETINGS_README)]
+
+
 def cmd_init(a) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.path.insert(0, str(ENGINE))
@@ -493,15 +490,15 @@ def cmd_init(a) -> int:
     today = dt.date.today().isoformat()
     w = Writer(root)
     for f in ("ideas", "sources/papers", "notes", "drafts/figures", "report/template", "report/versions",
-              "rules", "log/meetings", ".cache"):
+              "rules", "log/meetings", "log/progress", ".cache"):
         w.folder(f)
     w.copy("report/template/template.docx", prof.template_file, prof.sha256, read_only=True)
     w.copy("report/thesis.docx", prof.template_file, prof.sha256, read_only=False)
     w.text("report/VERSIONS.md", VERSIONS_MD)
     w.text("AGENTS.md", agents_md(pack, template, pdir))
     w.text("CLAUDE.md", CLAUDE_MD)
-    w.text("rules/supervisor.md", SUPERVISOR_MD)
-    w.text("rules/project.md", PROJECT_MD)
+    for rel, content in supervisor_files():
+        w.text(rel, content)
     w.text("sources/references.bib", BIB)
     w.text("drafts/README.md", DRAFTS_README)
     w.text("notes/README.md", NOTES_README)
@@ -533,7 +530,7 @@ def cmd_status(a) -> int:
           f"stage {cfg.get('stage', '?')}")
     if str(cfg.get("kit_version")) != kit_version():
         print(f"  note: made with kit {cfg.get('kit_version')}, this kit is {kit_version()}; "
-              "check the pack's changes before going on")
+              "`kit.py update --dry-run` lists what the newer kit would add (D44)")
     # the template
     for label, p in (("pack template", proj.profile.template_file), ("workspace template copy", paths["template"])):
         if not p.exists():
@@ -560,6 +557,11 @@ def cmd_status(a) -> int:
     import ideas
     ws = ideas.Workspace(proj.root, paths, proj.pack)
     for line in ws.status_lines():
+        print(line)
+    # the supervisor layer and progress
+    import supervisor
+    sw = supervisor.Workspace(proj.root, paths, cfg, proj.pack, out=lambda *_: None)
+    for line in supervisor_status(sw):
         print(line)
     # drafts
     drafts = sorted(p for p in paths["drafts"].glob("*.md") if p.name.lower() != "readme.md") \
@@ -592,6 +594,111 @@ def cmd_status(a) -> int:
     return 0
 
 
+def supervisor_status(sw) -> list[str]:
+    out = []
+    recs = sw.records()
+    if recs:
+        last = max(recs, key=lambda r: (r.date or dt.date.min, r.name))
+        out.append(f"supervisor: {len(recs)} record{'s' if len(recs) != 1 else ''}, last {last.date} "
+                   f"({last.get('Channel') or '?'}): {last.title}")
+    else:
+        out.append("supervisor: no records yet (log/meetings/)")
+    rules = sw.all_rules()
+    active = [r for r in rules if r.active]
+    people = sum(1 for r in active if "people" in r.checks)
+    out.append(f"rules: {len(active)} active ({people} checked by people), {len(rules) - len(active)} replaced "
+               "or withdrawn")
+    for f in (sw.supervisor, sw.project):
+        if f.path.exists() and not f.is_current():
+            out.append(f"  note: {sw.rel(f.path)} has the old columns; `kit.py update` adds the new ones")
+    notes = sw.settings_notes(active)
+    for n in notes:
+        out.append(f"  !! {n}")
+    qs, acts = sw.open_items()
+    out.append(f"questions: {len(qs)} open or asked; actions not done: {len(acts)}")
+    if not sw.questions.path.exists():
+        out.append("  note: no log/questions.md; `kit.py update` adds it")
+    prog = sw.progress_files()
+    out.append(f"progress: {len(prog)} weekly summar{'y' if len(prog) == 1 else 'ies'}"
+               + (f", last {prog[-1].stem}" if prog else ""))
+    return out
+
+
+def open_supervisor(a):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.path.insert(0, str(ENGINE))
+    import supervisor
+    return supervisor.open_workspace(Path(a.workspace) if a.workspace else None)
+
+
+def cmd_progress(a) -> int:
+    try:
+        sw = open_supervisor(a)
+        return sw.progress(a.week, a.write)
+    except (ValueError, FileNotFoundError) as e:
+        print(f"!! {e}")
+        return 2
+
+
+def cmd_update(a) -> int:
+    """Bring a workspace made by an older kit up to date (D44): add what is missing,
+    add the rules' new columns keeping every row, and nothing else."""
+    sw = open_supervisor(a)
+    import supervisor
+    import workspace
+    root, cfg = sw.root, sw.config
+    plan: list[tuple[str, object]] = []          # (what it does, how)
+    for rel in ("ideas", "log/meetings", "log/progress", "rules"):
+        if not (root / rel).exists():
+            plan.append((f"make {rel}/", lambda rel=rel: (root / rel).mkdir(parents=True, exist_ok=True)))
+    texts = supervisor_files() + [("ideas/README.md", IDEAS_README), ("notes/README.md", NOTES_README),
+                                  ("drafts/README.md", DRAFTS_README)]
+    for rel, content in texts:
+        if not (root / rel).exists():
+            def make(rel=rel, content=content):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(content, encoding="utf-8", newline="\n")
+            plan.append((f"add {rel}", make))
+    for f in (sw.supervisor, sw.project):
+        if f.path.exists() and not f.is_current():
+            n = len(f.read())
+            plan.append((f"add the columns Applies to, Check and Status to {sw.rel(f.path)}, keeping its {n} "
+                         f"row{'s' if n != 1 else ''} (Applies to: all; Check: people; Status: active)",
+                         lambda f=f: f.write(f.read())))
+    if a.brief:
+        pack, pdir = workspace.load_pack(cfg["pack"], root)
+
+        def brief():
+            old = root / "AGENTS.md"
+            if old.exists():
+                bak = root / ".cache" / f"AGENTS.md.{dt.date.today().isoformat()}.bak"
+                bak.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(old, bak)
+            old.write_text(agents_md(pack, cfg["template"], pdir), encoding="utf-8", newline="\n")
+        plan.append(("rewrite AGENTS.md from this kit (the old one is saved in .cache/)", brief))
+    if a.set_version and str(cfg.get("kit_version")) != kit_version():
+        def setv():
+            y = root / "thesis.yaml"
+            text = y.read_text(encoding="utf-8")
+            import re
+            text = re.sub(r"(?m)^kit_version:\s*\S+", f"kit_version: {kit_version()}", text, count=1)
+            y.write_text(text, encoding="utf-8", newline="\n")
+        plan.append((f"set kit_version to {kit_version()} in thesis.yaml (was {cfg.get('kit_version')})", setv))
+    print(f"workspace: {root} (made with kit {cfg.get('kit_version')}, this kit is {kit_version()})")
+    if not plan:
+        print("nothing to add: the workspace has everything this kit makes")
+        return 0
+    for what, fn in plan:
+        if a.dry_run:
+            print(f"  would {what}")
+        else:
+            fn()
+            print(f"  {what}")
+    if not a.dry_run:
+        sw.log(f"Workspace updated with kit {kit_version()} (kit.py update): " + "; ".join(w for w, _ in plan) + ".")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -613,6 +720,17 @@ def main() -> int:
     s = sub.add_parser("status", help="where the workspace stands")
     s.add_argument("--workspace")
     s.set_defaults(fn=cmd_status)
+    s = sub.add_parser("progress", help="one week's facts, each with its evidence (D42)")
+    s.add_argument("--week", help="like 2026-W49 (default: this week)")
+    s.add_argument("--write", action="store_true", help="make log/progress/WEEK.md's skeleton (never overwrites)")
+    s.add_argument("--workspace")
+    s.set_defaults(fn=cmd_progress)
+    s = sub.add_parser("update", help="add what this kit makes to an older workspace (never overwrites)")
+    s.add_argument("--dry-run", action="store_true", help="only list what it would do")
+    s.add_argument("--brief", action="store_true", help="also rewrite AGENTS.md (the old one goes to .cache/)")
+    s.add_argument("--set-version", action="store_true", help="also set kit_version in thesis.yaml")
+    s.add_argument("--workspace")
+    s.set_defaults(fn=cmd_update)
     a = ap.parse_args()
     return a.fn(a)
 
