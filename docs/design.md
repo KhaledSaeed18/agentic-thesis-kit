@@ -1,6 +1,6 @@
 # Design
 
-Status: describes the kit as released in v0.5.0 (2026-12-07); first written 2026-12-06. Settled points are logged in [`decisions.md`](decisions.md); section 14 lists what comes after v0.5, and section 15 the open questions.
+Status: describes the kit as released in v0.5.1 (2026-12-07); first written 2026-12-06. Settled points are logged in [`decisions.md`](decisions.md); section 14 lists what comes after v0.5, and section 15 the open questions.
 
 ## 1. Goal
 

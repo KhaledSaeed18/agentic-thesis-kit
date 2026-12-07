@@ -4,14 +4,23 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-07
+
 ### Added
 
+- `word.py tables` (2026-12-07): sets every chapter table to the workspace's table settings (the header row, the table design, kept whole), leaving the template's own sample tables alone. It brings a report placed with an earlier version up to date, or applies a table design that changed after the tables were placed. The `report` skill lists it. Self-test check 9 covers it.
 - Community files (2026-12-07): `CONTRIBUTING.md` (setup, the project rules, keeping real theses out, adding a pack, the checks for each kind of change, and pull requests), `ACCESSIBILITY.md` (what the kit does for an accessible report, the supported environments, the known limits and how to report a barrier), a pull request template with the checks and a privacy checklist, and issue forms for bugs (with the kit version, pack and environment), feature requests and new packs.
 
 ### Changed
 
+- The audit (2026-12-07) reports a chapter table whose first row is not marked as its header row, and says that `word.py tables` sets it.
+- The plugin's version is 0.5.1 (2026-12-07).
 - The README (2026-12-07) describes the released kit: what it is, every skill with what it starts from and gives, installing and updating, other agents, the demo thesis, how it is built, the principles, contributing and the licence, in the format of the other MCCE Lab repositories. It no longer lists work in progress.
 - The design's status and its repository layout (section 8), `CLAUDE.md` and `AGENTS.md` (2026-12-07) describe the repository as it is. `presentation` and `defense` wait until the maintainer has been through them in their own thesis.
+
+### Fixed
+
+- A placed table's first row had the template's header style but was not marked as the table's header row in Word ("Repeat as header row"), so screen readers read its cells without the column names, and a table that ran onto a new page lost its header (2026-12-07, found while writing `ACCESSIBILITY.md`). Placing a draft now marks it, and `ACCESSIBILITY.md` no longer lists it as a limit.
 
 ## [0.5.0] - 2026-12-07
 
@@ -206,7 +215,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
 
-[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.2.0...v0.3.0
