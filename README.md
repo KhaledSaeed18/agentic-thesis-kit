@@ -22,26 +22,31 @@
 
 <p align="center"><sub>Part of <a href="https://github.com/mcce-lab">MCCE Lab</a></sub></p>
 
-> **Status: version 0.5.0.** The `start`, `doctor`, `status`, `ideate`, `proposal`, `literature`, `audit`, `write`, `report`, `supervisor`, `progress`, `experiments` and `figures` skills work on Windows with desktop Word and the LIU MCCE pack; see the [demo thesis](examples/demo-thesis/). The next version is not planned yet; design section 14 lists what is left. The plan is in [`docs/design.md`](docs/design.md) and the decisions so far are in [`docs/decisions.md`](docs/decisions.md).
+An open-source kit of agent skills, packaged as a Claude Code plugin, for students writing a thesis. It finds and checks topic ideas, writes the proposal, searches and verifies the literature, drafts chapters from checked sources, records experiments and makes figures from them, keeps the supervisor's feedback as rules, and builds the report in the university's own Word template, with Word itself doing every style, caption, cross-reference and reference.
 
-## What it will do
+Every step ends with a check. A citation points to a source the kit found and verified, a number in a draft matches its source or the experiment run that produced it, and the report is audited against the template before it is handed in. The choices and the judgement stay with the students.
 
-The kit is a set of modules. A student can start at any of them: from nothing, from an idea, from a reading list, or with only the report left to write.
+The current release is **0.5.0**. It runs on Windows with desktop Microsoft Word and ships with a pack for the M.S. in Computer and Communication Engineering (MCCE) at Lebanese International University. A complete [demo thesis](examples/demo-thesis/) shows every skill's output.
 
-| Module | Starts from | Gives you |
+## What it does
+
+A student can start at any point: with nothing yet, with an idea, with a reading list, or with only the report left to write.
+
+| Skill | Starts from | Gives you |
 |---|---|---|
-| **ideate** | a course or an interest | candidate topics, checked for feasibility and novelty, as one-page summaries for the first supervisor meeting |
-| **proposal** | a chosen topic | a topic proposal with its first sources |
-| **literature** | a topic | a searched, downloaded and catalogued set of papers and articles, notes with exact numbers, and the gaps |
-| **audit** | a set of sources | a check that each source is real, its venue is right and each claim matches the source |
-| **write** | an outline and sources | chapter drafts that are sourced, verified, edited and checked for overlap |
-| **report** | finished drafts | the report in the university's Word template: styles, captions, cross-references and references done by Word itself, then audited |
-| **supervisor** | meetings, emails, messages and a report returned with comments | one record per exchange, the open questions and actions, and feedback turned into rules the other modules follow, each with how it is checked; before a meeting, what to send and a draft message (the students send it) |
-| **progress** | what the workspace logged | the week's progress summary, every item with its evidence, which doubles as the next meeting's agenda |
-| **experiments** | the research questions, the data and the students' code | a plan written before the runs, a register of datasets with their licences and hashes, every run recorded (failed ones too) with its code commit and environment, result tables from the runs, and a check that every result in the text matches its run |
-| **figures** | the recorded runs, a design to draw, the students' own drawings | plots made by scripts in the template's font and size, diagrams drawn or scripted, each with a record of what it was made from, and a check for stale, blurry, uncredited or unused figures |
-
-Planned later: experiments, figures, presentation slides, defense preparation.
+| `start` | an empty folder | a private thesis workspace: settings, folders, a read-only copy of the university's template and a working report |
+| `ideate` | a course or an interest | three to five topic candidates, each checked against recent papers and the program's topic checks, with one-page summaries for the first supervisor meeting |
+| `proposal` | a chosen topic | the proposal in the program's sections, with research questions and its first checked sources |
+| `literature` | a topic | searched, screened and catalogued papers, legal open-access copies, notes with exact numbers and pages, the gaps in the field and a survey report |
+| `audit` | a set of sources and drafts | a check that every source is real and correctly cited, that it was not retracted, and that every number in the text matches its source |
+| `write` | an outline and the notes | chapter drafts that are sourced, verified, edited for reading and checked for copied wording |
+| `experiments` | the research questions, the data and the students' code | a plan written before the runs, a register of datasets with their licences and hashes, every run recorded (failed ones too), results tables made from the runs, and a check that every result in the text matches its run |
+| `figures` | the recorded runs, a design, the students' own drawings | plots made by scripts in the template's font and size, diagrams scripted or drawn, each with a record of what it was made from, and a check for stale, blurry, uncredited or unused figures |
+| `report` | finished drafts | the report in the university's Word template: styles, captions, cross-references and the reference list done by Word, then audited, with PDF pages to look at and dated snapshots |
+| `supervisor` | meetings, emails, messages, a report returned with comments | one record per exchange, the open questions and actions, and feedback turned into rules the other skills follow; before a meeting, what to send and a draft message for the students to send |
+| `progress` | what the workspace logged | the week's progress summary, every item with its evidence, which doubles as the next meeting's agenda |
+| `status` | the workspace | where the thesis stands, what is left for the current part, and what to do next |
+| `doctor` | the computer | a check of Windows, Python, the Python packages, Word and Git, with the fixes |
 
 ## Install
 
@@ -58,28 +63,50 @@ claude plugin marketplace add mcce-lab/agentic-thesis-kit
 claude plugin install thesis@agentic-thesis-kit
 ```
 
-Then make an empty folder for your thesis, open it in Claude Code and type `/thesis:start`. The kit checks your machine (`/thesis:doctor` installs the Python packages it needs, after asking) and sets up your workspace. After that, `/thesis:status` says where you are, `/thesis:ideate` finds and checks topic candidates for your first supervisor meeting, `/thesis:proposal` writes the proposal for the topic you chose, `/thesis:literature` finds, checks and notes your sources, `/thesis:write` writes a chapter from them, `/thesis:audit` checks every source and every number before you hand it in, `/thesis:report` places the chapter in your university's Word template and checks it, `/thesis:supervisor` keeps what your supervisor says and turns it into rules the other skills follow, `/thesis:progress` writes the week's summary, `/thesis:experiments` plans and records your experiments and makes the results tables, and `/thesis:figures` makes the plots and diagrams.
+Then make an empty folder for the thesis, open it in Claude Code and type `/thesis:start`. The kit checks the computer (`/thesis:doctor` installs the Python packages it needs, after asking) and sets up the workspace. From there, each skill is one command, `/thesis:<skill>`, or a plain request such as "find papers on my topic" or "place Chapter 1 in the report". `/thesis:status` says where the thesis stands at any time.
 
-To update the kit, run `claude plugin marketplace update agentic-thesis-kit`, then `claude plugin update thesis@agentic-thesis-kit`. A workspace made by an older version gets the newer folders and files with `kit.py update` (`/thesis:status` suggests it): `update --dry-run` shows what it would add, and `update --set-version --brief` also rewrites the workspace's brief, `AGENTS.md`, keeping the old one in `.cache/`.
+### Update
 
-Other agents can use the same skills with `npx skills add mcce-lab/agentic-thesis-kit`, without the Claude Code safety hook. That route installs the skills only: the `ideate`, `proposal`, `literature`, `audit`, `report`, `supervisor`, `progress`, `experiments` and `figures` skills also need the kit's `engine/` folder, which it does not install, so use the plugin install above for them.
+```powershell
+claude plugin marketplace update agentic-thesis-kit
+claude plugin update thesis@agentic-thesis-kit
+```
+
+A workspace made by an earlier version keeps working. `/thesis:status` suggests `kit.py update` when the workspace is older than the kit: `update --dry-run` shows what it would add, and `update --set-version --brief` adds it and rewrites the workspace's `AGENTS.md`, keeping the old one in `.cache/`.
+
+### Other agents
+
+The skills follow the open [Agent Skills](https://agentskills.io) format, so other agents can use them with `npx skills add mcce-lab/agentic-thesis-kit`. That route installs the skills without the kit's `engine/` folder and without the Claude Code safety hook, so the skills that call the engine (`ideate`, `proposal`, `literature`, `audit`, `report`, `supervisor`, `progress`, `experiments` and `figures`) need the plugin install.
+
+## Demo thesis
+
+[`examples/demo-thesis/`](examples/demo-thesis/) is a fictional thesis on intrusion detection for home IoT networks, run through every skill: topic candidates and the proposal, seven real sources checked against their records with notes and a gap list, Chapter 1 in the draft format, the supervisor's records and rules, a weekly progress summary, and a pilot experiment on synthetic data with its recorded runs, results table and figures. Every check the kit offers passes on it.
 
 ## How it is built
 
-- **The kit and your thesis stay apart.** You install the kit once and update it. Your thesis lives in your own private folder (a "workspace"), which the kit creates and never overwrites when it updates.
-- **University rules live in packs.** Everything that belongs to one university or program (its Word template, its chapters, its course rules) sits in one folder under `packs/`. A new template or another university means a new or updated pack, not a change to the kit. The first pack is for the M.S. in Computer and Communication Engineering (MCCE) at Lebanese International University.
-- **Claude Code first, other agents welcome.** The skills follow the open [Agent Skills](https://agentskills.io) format, so other agents can use them. Hooks and subagents add extra safety in Claude Code.
-- **Windows first.** The report module drives desktop Microsoft Word on Windows, so Word itself does every style, caption and reference. macOS support comes later.
+- **The kit and the thesis stay apart.** The kit is installed once and updated. The thesis lives in the students' own private workspace, which the kit creates and never overwrites when it updates.
+- **University rules live in packs.** Everything that belongs to one university or program (its Word template, chapters, deliverables, grading and course rules) sits in one folder under [`packs/`](packs/). A new template or another university means a new pack, not a change to the kit.
+- **Word does the formatting.** The report engine drives desktop Word through its own object model, so every style, caption, field and reference is Word's. It never edits a `.docx` file's internals and never changes the template. A self-test runs every operation on a copy of each pack's template.
+- **Claude Code first, other agents welcome.** The skills are plain Agent Skills; a hook adds safety in Claude Code by keeping the template, the snapshots, the files the supervisor returned and the recorded runs read-only.
+
+The design is in [`docs/design.md`](docs/design.md), every settled decision with its reason is in [`docs/decisions.md`](docs/decisions.md), and every change is in the [changelog](CHANGELOG.md).
 
 ## Principles
 
-- **The thesis is the student's work.** The kit finds sources, checks claims and keeps the format right. Choices and judgement stay with the students, and the drafts mark the places only they can fill.
-- **No invented citations.** Every citation points to a source the kit has found and checked.
+- **The thesis is the students' work.** The kit finds sources, checks claims and keeps the format right. Choices and judgement stay with the students, and the drafts mark the places only they can fill.
+- **No invented citations or results.** Every citation points to a source the kit found and checked, and every result to a recorded run.
 - **The template is read-only.** The kit works in copies and never changes the template's styles or layout.
-- **Honest about AI.** Follow your university's policy on AI use. The kit does not try to fool AI detectors.
+- **The kit never sends anything.** It drafts messages to the supervisor; the students send them.
+- **Honest about AI.** Follow the university's policy on AI use. The kit does not try to fool AI detectors.
+
+## Contributing
+
+Contributions are welcome: a pack for another program or university, a fix, or support for another agent. Open an issue before a large change and keep pull requests to one topic. A new pack follows the layout of [`packs/liu-mcce/`](packs/liu-mcce/), and its template must pass the engine's self-test. Everyone taking part follows the [Code of Conduct](https://github.com/mcce-lab/.github/blob/main/CODE_OF_CONDUCT.md), and security issues are reported privately as the [security policy](https://github.com/mcce-lab/.github/blob/main/SECURITY.md) describes.
 
 ## Licence
 
 [Apache License 2.0](LICENSE). University templates shipped in packs belong to their universities and are not covered by it; see [`NOTICE`](NOTICE).
 
-This is an independent project, not an official tool of Lebanese International University or any other university.
+## Note
+
+This is a student project. It is not affiliated with or endorsed by Lebanese International University or any other university.
