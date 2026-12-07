@@ -3,7 +3,7 @@
 #
 # Course facts come only from the public MCCE thesis guide:
 #   https://mcce.khaledsaeed.tech/thesis
-#   (source: github.com/KhaledSaeed18/mcce, src/config/thesis.ts, read 2026-12-06)
+#   (source: github.com/mcce-lab/mcce, src/config/thesis.ts, read 2026-12-06)
 # The guide says: "Summarised from the CENG695A syllabus and the department's
 # thesis notices. Rules can change between cohorts, so confirm anything binding
 # with your supervisor or the thesis coordinator."

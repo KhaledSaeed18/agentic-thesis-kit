@@ -45,19 +45,19 @@ Planned later: experiments, figures, presentation slides, defense preparation.
 You need Windows, desktop Microsoft Word, Python 3.11 or later (with the `py` launcher) and Claude Code. In Claude Code:
 
 ```
-/plugin install thesis --marketplace KhaledSaeed18/agentic-thesis-kit
+/plugin install thesis --marketplace mcce-lab/agentic-thesis-kit
 ```
 
 Or from a terminal, in two steps:
 
 ```powershell
-claude plugin marketplace add KhaledSaeed18/agentic-thesis-kit
+claude plugin marketplace add mcce-lab/agentic-thesis-kit
 claude plugin install thesis@agentic-thesis-kit
 ```
 
 Then make an empty folder for your thesis, open it in Claude Code and type `/thesis:start`. The kit checks your machine (`/thesis:doctor` installs the Python packages it needs, after asking) and sets up your workspace. After that, `/thesis:status` says where you are, `/thesis:ideate` finds and checks topic candidates for your first supervisor meeting, `/thesis:proposal` writes the proposal for the topic you chose, `/thesis:literature` finds, checks and notes your sources, `/thesis:write` writes a chapter from them, `/thesis:audit` checks every source and every number before you hand it in, and `/thesis:report` places the chapter in your university's Word template and checks it.
 
-Other agents can use the same skills with `npx skills add KhaledSaeed18/agentic-thesis-kit`, without the Claude Code safety hook. The `ideate`, `proposal`, `literature`, `audit` and `report` skills also need the kit's `engine/` folder, which that route does not install yet.
+Other agents can use the same skills with `npx skills add mcce-lab/agentic-thesis-kit`, without the Claude Code safety hook. The `ideate`, `proposal`, `literature`, `audit` and `report` skills also need the kit's `engine/` folder, which that route does not install yet.
 
 ## How it is built
 

@@ -4,6 +4,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Changed
+
+- The repository moved from `KhaledSaeed18/agentic-thesis-kit` to the `mcce-lab` organization (2026-12-07), with the other MCCE projects. GitHub redirects the old path, so an installed plugin keeps updating, but the install commands are now `claude plugin marketplace add mcce-lab/agentic-thesis-kit` and `npx skills add mcce-lab/agentic-thesis-kit`. The plugin's homepage and repository, the engines' User-Agent and the changelog's links follow.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
@@ -125,7 +129,7 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
 
-[Unreleased]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/KhaledSaeed18/agentic-thesis-kit/releases/tag/v0.1.0
+[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/mcce-lab/agentic-thesis-kit/releases/tag/v0.1.0

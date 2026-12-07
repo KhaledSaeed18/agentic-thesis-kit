@@ -51,7 +51,7 @@ The report module works through Word's object model (COM), never by editing a `.
 
 ## D11. Students install the kit; they do not clone it (2026-12-06)
 
-A student installs the kit once as a Claude Code plugin from this repository's marketplace, then works in a separate folder of their own (the workspace, D7). Cloning mixes the kit with the thesis: every update becomes a merge conflict, and a thesis can end up in a public fork. Cloning is for contributors only. Other agents get the same skills with `npx skills add KhaledSaeed18/agentic-thesis-kit`. The student flow is in `design.md`, section 8.
+A student installs the kit once as a Claude Code plugin from this repository's marketplace, then works in a separate folder of their own (the workspace, D7). Cloning mixes the kit with the thesis: every update becomes a merge conflict, and a thesis can end up in a public fork. Cloning is for contributors only. Other agents get the same skills with `npx skills add mcce-lab/agentic-thesis-kit`. The student flow is in `design.md`, section 8.
 
 ## D12. The plugin is named `thesis` (2026-12-06)
 

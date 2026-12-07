@@ -105,7 +105,7 @@ Students install the kit once and keep their thesis in a separate folder; they d
 1. **Requirements, once:** Windows, desktop Microsoft Word, Claude Code (the desktop app's Code tab, the terminal or VS Code) on a paid Claude plan, Python, and Git (recommended).
 2. **Install, once:**
    ```powershell
-   claude plugin marketplace add KhaledSaeed18/agentic-thesis-kit
+   claude plugin marketplace add mcce-lab/agentic-thesis-kit
    claude plugin install thesis@agentic-thesis-kit
    ```
    The same can be done from the `/plugin` panel inside Claude Code. A plugin installed for the user works in the terminal, the desktop app's local sessions and VS Code on that computer. Cloud sessions do not load it.
@@ -114,7 +114,7 @@ Students install the kit once and keep their thesis in a separate folder; they d
 5. **Updates** come through the plugin system and never touch the workspace.
 
 - **The second student of a pair:** a project setting in the workspace's `.claude/settings.json` may make Claude Code offer the kit to a teammate who opens the shared repository. To be confirmed in the docs.
-- **Other agents:** `npx skills add KhaledSaeed18/agentic-thesis-kit` installs the same skills, without the Claude Code hooks and subagents.
+- **Other agents:** `npx skills add mcce-lab/agentic-thesis-kit` installs the same skills, without the Claude Code hooks and subagents.
 - **Python:** the engine ships inside the plugin (D13); `doctor` installs what it needs (pywin32, PyMuPDF, a BibTeX parser) after asking.
 - **Contributors** clone the repository and load the plugin from its folder with `claude --plugin-dir .`.
 
