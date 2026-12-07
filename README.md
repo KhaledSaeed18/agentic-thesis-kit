@@ -101,7 +101,7 @@ The design is in [`docs/design.md`](docs/design.md), every settled decision with
 
 ## Contributing
 
-Contributions are welcome: a pack for another program or university, a fix, or support for another agent. Open an issue before a large change and keep pull requests to one topic. A new pack follows the layout of [`packs/liu-mcce/`](packs/liu-mcce/), and its template must pass the engine's self-test. Everyone taking part follows the [Code of Conduct](https://github.com/mcce-lab/.github/blob/main/CODE_OF_CONDUCT.md), and security issues are reported privately as the [security policy](https://github.com/mcce-lab/.github/blob/main/SECURITY.md) describes.
+Contributions are welcome: a pack for another program or university, a fix, or support for another agent. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the project rules, adding a pack and the checks to run before a pull request. Use the [issue forms](https://github.com/mcce-lab/agentic-thesis-kit/issues/new/choose) for bugs, feature requests and new packs, and open an issue before a large change. [ACCESSIBILITY.md](ACCESSIBILITY.md) describes what the kit does for accessible reports, its known limits and how to report a barrier. Everyone taking part follows the [Code of Conduct](https://github.com/mcce-lab/.github/blob/main/CODE_OF_CONDUCT.md), and security issues are reported privately as the [security policy](https://github.com/mcce-lab/.github/blob/main/SECURITY.md) describes.
 
 ## Licence
 

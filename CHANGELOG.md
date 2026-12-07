@@ -4,6 +4,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Community files (2026-12-07): `CONTRIBUTING.md` (setup, the project rules, keeping real theses out, adding a pack, the checks for each kind of change, and pull requests), `ACCESSIBILITY.md` (what the kit does for an accessible report, the supported environments, the known limits and how to report a barrier), a pull request template with the checks and a privacy checklist, and issue forms for bugs (with the kit version, pack and environment), feature requests and new packs.
+
 ### Changed
 
 - The README (2026-12-07) describes the released kit: what it is, every skill with what it starts from and gives, installing and updating, other agents, the demo thesis, how it is built, the principles, contributing and the licence, in the format of the other MCCE Lab repositories. It no longer lists work in progress.
