@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a skill, command or check that is broken or not working as expected
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the existing issues first. For a security problem, follow the [security policy](https://github.com/mcce-lab/.github/blob/main/SECURITY.md) instead of opening an issue.
+
+        **Do not paste anything from a real thesis:** no names, topics, sources, drafts, reports or supervisor details. Reproduce the problem on the [demo thesis](https://github.com/mcce-lab/agentic-thesis-kit/tree/main/examples/demo-thesis) or on a new workspace with made-up content.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The skill or command you ran (for example `/thesis:report` or `py engine/lit.py verify`), and on what.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: The plugin's version (`claude plugin list`), or the commit you used.
+      placeholder: e.g. 0.5.0
+    validations:
+      required: true
+
+  - type: input
+    id: pack
+    attributes:
+      label: Pack and template
+      description: From the workspace's `thesis.yaml`.
+      placeholder: e.g. liu-mcce, cce-2025-2026
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Windows, Word, Python and agent versions.
+      placeholder: e.g. Windows 11 24H2, Word for Microsoft 365, Python 3.13, Claude Code 2.1
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Output, logs or screenshots
+      description: The error message or the check's report. Remove personal paths and names.
+      render: text
+    validations:
+      required: false

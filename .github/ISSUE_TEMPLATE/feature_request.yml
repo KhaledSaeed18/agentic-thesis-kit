@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an improvement to a skill, the engine or the documentation
+title: "[Feature]: "
+labels: [ "enhancement" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the existing issues first. Describe the problem before the solution, and keep one idea per issue. For support of another program or university, use the **New pack** form.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Which stage of the thesis it concerns, who runs into it, and in what situation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you use today, or other ways to solve it.
+    validations:
+      required: false

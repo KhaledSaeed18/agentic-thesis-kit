@@ -1,0 +1,53 @@
+name: New pack
+description: Ask for, or offer to build, support for another program or university
+title: "[Pack]: "
+labels: [ "enhancement" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A pack holds everything that belongs to one program: its Word template, chapters, deliverables, grading and course rules. See [CONTRIBUTING.md](https://github.com/mcce-lab/agentic-thesis-kit/blob/main/CONTRIBUTING.md#add-a-pack) and the [LIU MCCE pack](https://github.com/mcce-lab/agentic-thesis-kit/tree/main/packs/liu-mcce) for what one contains. Link only public material, and do not attach anything from a real thesis.
+
+  - type: input
+    id: program
+    attributes:
+      label: University and program
+      placeholder: e.g. M.S. in Computer Engineering, Example University
+    validations:
+      required: true
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public sources
+      description: Links to the program's public thesis guide, its rules and its Word template.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: template
+    attributes:
+      label: May the template be shared?
+      description: A pack ships the template only if the university publishes it or allows it to be shared.
+      options:
+        - It is published on a public page
+        - The program allows it to be shared
+        - Not sure
+        - No; students get it from the program
+    validations:
+      required: true
+
+  - type: textarea
+    id: differences
+    attributes:
+      label: How the program differs
+      description: Parts or semesters, chapters, deliverables, grading, citation style, anything the kit should know.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Building it
+      options:
+        - label: I can help build and test the pack on Windows with desktop Word.
