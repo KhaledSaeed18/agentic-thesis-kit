@@ -251,3 +251,96 @@ Reason: the students are the authors of every message to their supervisor.
 - `status` suggests it when `kit_version` is older than the kit.
 
 Reason: a plugin update changes the kit, never the workspace (design section 8); the workspace follows only when the students say so.
+
+## D45. v0.5 is "Experiments and figures": two skills, `experiments` and `figures` (2026-12-07)
+
+`/thesis:experiments` and `/thesis:figures`, as design section 7 named them, built together in one version. `presentation` and `defense` stay later.
+
+Reason: the figures that matter most in a thesis plot its results, and its result tables come from the same runs; one check can then follow a number from the run to the sentence.
+
+## D46. Code and data live in the workspace; data stays out of git (2026-12-07)
+
+- The students' code is in `code/` (`paths.code`), or in another repository that `paths.code` names, whose commit is recorded the same way. Figure scripts are in `code/figures/`.
+- Data is in `data/` (`paths.data`), ignored by git. `data/datasets.yaml` lists each dataset: its name, where it comes from, its licence, its version, its files with their SHA-256, how to get it again, and whether it holds personal data.
+- The kit never commits data and never downloads a dataset that needs a sign-in or a licence to be accepted: the students do that, and the kit records the hashes. A dataset with personal data is flagged for Chapter 5 (ethics). Nothing is copied out of `data/` into a draft.
+
+Reason: datasets are large, often licensed, and sometimes personal; a hash proves which data a run used without putting the data in a repository.
+
+## D47. The experiment plan comes before the runs (2026-12-07)
+
+`experiments/plan.md` has one entry per experiment `E<n>`, with the fields: research question, hypothesis, data (a dataset from `datasets.yaml`) and split, baselines, method and settings, metrics, seeds, the split that decides choices (validation, never test), and what result would answer the question. A change after a run of that experiment is recorded under the entry's `Changes` with its date and reason; the fields are not edited silently. `experiments.py check` reports a field left empty and a run of an experiment the plan does not have.
+
+Reason: a plan written before the results is what makes a result a test of the hypothesis rather than a description of whatever happened.
+
+## D48. One read-only folder per run (2026-12-07)
+
+- `experiments/runs/<YYYY-MM-DD>-<E>-<slug>/` holds `run.yaml` (the experiment, the method, the command, the code commit and whether the code had uncommitted changes, the datasets and their hashes, the seed, the settings, the split, the environment: Python, the packages, the processor; the start, end and duration; the status `ok`, `failed` or `stopped`; who ran it and where), `metrics.json`, and `log.txt` (the command's output).
+- `experiments.py run E1 --method M --seed N -- <command>` runs a command on this computer and records it; the command writes `metrics.json` (its path is passed in the environment variable `THESIS_RUN_DIR`). `experiments.py import` records a run made elsewhere from its metrics file, with every fact not given marked `unknown`, never guessed.
+- Failed and stopped runs are recorded. A run is never deleted: `exclude RUN --reason` marks one that should not count, in a separate `excluded.yaml` beside it, with the date and reason.
+- After recording, the guard hook keeps the run's folder read-only, as it keeps snapshots.
+
+Reason: a result is only as good as the record of how it was made; keeping failed and excluded runs shows the whole story.
+
+## D49. Every result number traces to a run (2026-12-07)
+
+- `experiments.py table E1 --metrics f1,precision` makes a result table from the experiment's counted runs: one row per method, each cell the mean ± standard deviation over the seeds, with the number of runs. It writes a `[TABLE]` block for a draft, with a comment naming the runs behind each cell.
+- A result in a sentence carries a marker: `0.94 [RUN: E1/pca f1 mean]` (or `std`, `min`, `max`, `n`, or a single run's ID instead of `E1/pca`). `place_draft` drops the marker and keeps the number. It also refuses a draft that still holds an `[AUTHORS: …]` place.
+- `experiments.py check` finds every `RUN` marker and every generated table cell in the drafts and compares the printed number, at its printed precision, with the runs. It reports a missing run, an excluded run counted, a value that does not match, and a run whose code had uncommitted changes. `claims` counts a `RUN`-marked number as checked by `experiments.py check`.
+
+Reason: the claims check already ties every number to a source; results need the same tie, to the run.
+
+## D50. Honesty rules for results (2026-12-07)
+
+- No number for a run that did not happen: a missing result is `[AUTHORS: result of E2]`.
+- Every experiment in the plan is reported, including negative and failed ones.
+- The model or setting to report is chosen on the split the plan names. `check` warns when a run used the test split before the experiment's last validation run.
+- Results over several seeds show their spread and their number.
+- The interpretation is the students' (`[AUTHORS: …]`).
+- The agent may help write and debug the students' code. The students read it before it runs, and a commit the agent helped with says so.
+
+Reason: an agent can produce plausible numbers faster than anyone can check them; these rules keep every result the students' own.
+
+## D51. Figures are made by code, with a record of their inputs (2026-12-07)
+
+- Each made figure has a script `code/figures/<name>.py` that writes `drafts/figures/<name>.svg` (or `.png`).
+- `figures.py make NAME` runs the script and writes the sidecar `drafts/figures/<name>.fig.yaml`: the script, its inputs (runs, data files) with their hashes, when it was made, the kind (`plot`, `diagram`, `photo`, `screenshot`, `adapted`), a one-sentence description, and who drew it for a drawn one.
+- `figures.py check` reports and never edits: a figure whose inputs or script changed since it was made (stale); a figure in a draft with no sidecar; a raster figure below the pack's minimum resolution at its placed width; a figure file no draft uses; an `adapted` figure whose caption cites nothing.
+
+Reason: a figure made by code can be made again when the results change, and the sidecar says when it must be.
+
+## D52. Figure formats and style come from the pack (2026-12-07)
+
+- SVG for plots and diagrams; PNG at the pack's minimum resolution or more at the placed width for photos and screenshots.
+- The pack's `figures:` block gives the font, the smallest text size at the placed size, the minimum resolution and the formats. The LIU pack: Times New Roman (the template's body font), 8 pt, 300 dpi, SVG and PNG.
+- `figures.py style` writes `code/figures/thesis.mplstyle` from the block, `figure_width` (D17) and the template's text width, so a plot made at its placed size needs no scaling.
+- The palette is a project rule; the default is colour-blind safe, and lines also differ by marker and dash, so a figure reads in grayscale.
+
+Reason: a figure that matches the text's font and size looks like part of the report; one scaled down by Word does not.
+
+## D53. Diagrams: by script, or drawn by the students (2026-12-07)
+
+A diagram is made by any script the students can run (matplotlib, a Graphviz file; `doctor` offers Graphviz only when asked), or drawn in draw.io, PowerPoint or Visio and brought in with `figures.py import FILE --source EDITABLE --drawn-by NAME`, which copies the exported picture and its editable source into the workspace and writes the sidecar.
+
+Reason: students already draw diagrams with many tools; the kit records where each came from instead of choosing one tool for everyone.
+
+## D54. Figures from other works, and alternative text (2026-12-07)
+
+- A figure is never cut from a paper's PDF. It is redrawn, its sidecar has kind `adapted`, the source's bib key and any permission, and its caption ends "Adapted from [@key]."
+- `place_draft` sets each placed picture's alternative text from its sidecar's description (or the caption when there is no sidecar).
+
+Reason: copying a figure needs permission and credit; redrawing it with a citation is the usual practice. Alternative text makes the report readable with a screen reader.
+
+## D55. Two engine modules with light dependencies (2026-12-07)
+
+- `engine/experiments.py` (`plan`, `dataset add`, `run`, `import`, `exclude`, `runs`, `table`, `check`) and `engine/figures.py` (`style`, `make`, `import`, `check`), with the standard library and PyYAML only.
+- matplotlib and numpy are needed only by the students' scripts. They are optional: `engine/requirements-figures.txt` lists them, and `doctor` checks them and installs them only after the students agree.
+- `experiments check` and `figures check` join the checks a rule can name (D39).
+- The unit tests need no network, no Word and no matplotlib.
+
+Reason: the engine must run on any student's machine; plotting is the students' choice of tool.
+
+## D56. The demo's experiment runs on synthetic data (2026-12-07)
+
+A seeded script in the demo makes a small synthetic home-network flow dataset: no download, no licence, no personal data. E1 compares a threshold baseline with an unsupervised detector, in numpy only, over three seeds. The results feed a Chapter 7 excerpt with a result table, a plot made from the runs, an architecture diagram for Chapter 6, and `RUN` markers. The demo says that its data is synthetic wherever its results appear. matplotlib is installed on the development machine to make the demo's figures.
+
+Reason: the demo must run anywhere, show the whole chain from data to sentence, and never pass off made-up data as real.

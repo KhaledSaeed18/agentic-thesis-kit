@@ -54,7 +54,7 @@ Each layer adds to or narrows the one before it. A rule that would change the te
 | Template | pack: template profile | the university's template | the paragraph style, caption formats, page setup, fixed chapter titles |
 | Program | pack: `pack.yaml`, `rules.md` | the department and the course | parts A and B, which chapters are due in each, grading |
 | Supervisor | workspace: `rules/supervisor.md` | the supervisor, through meetings | one table design for every table, chapter lengths |
-| Project | workspace: `rules/project.md` | the students | where sources are kept, a figure colour palette |
+| Project | workspace: `rules/project.md` | the students | where sources are kept, a figure colour palette (D52) |
 
 Every rule has an ID and a source (the template, a syllabus, a meeting date), so checks and reviews can point to it. The supervisor module turns meeting notes into rules for this layer (D38, D39). A supervisor or project rule also names the skills it applies to, how it is checked (by a person, against a `thesis.yaml` setting, or by a kit check) and its status; a replaced rule is kept and points to the rule that replaced it. Each skill reads the active rules meant for it with `supervisor.py rules --for SKILL`.
 
@@ -73,8 +73,10 @@ Every rule has an ID and a source (the template, a syllabus, a meeting date), so
 | `report` | drafts and a template profile | the report in Word, the audit and link-check results, snapshots, a PDF | a report already half written (audited against the template first) |
 | `supervisor` | meetings, emails, messages, transcripts of voice messages, a report returned with comments | one record per exchange in `log/meetings/` (D38); rules in `rules/supervisor.md` with their scope, check and history (D39); questions in `log/questions.md` (D40); settings in `thesis.yaml` only with the students' agreement; before an exchange, what to send and a draft message the students send themselves (D43) | old notes or emails, one exchange at a time |
 | `progress` | the logs, the records, git commits | a weekly summary in `log/progress/`, every item with its evidence (D42); the next meeting's agenda | — |
+| `experiments` | the research questions, the chosen topic's data, baseline and method, the students' code | a plan in `experiments/plan.md` written before the runs (D47); the datasets' register `data/datasets.yaml` (D46); one read-only folder per run with its command, commit, data hashes, environment and metrics (D48); result tables from the runs, and a check that every result number in the drafts matches its run (D49) | runs made elsewhere, with what is not known marked `unknown` |
+| `figures` | runs or data, a design to draw, figures the students made | one script per figure in `code/figures/`, the picture in `drafts/figures/` with a sidecar naming its inputs and their hashes (D51); a plotting style from the pack (D52); a check for stale, blurry, unrecorded, unused or uncredited figures | diagrams drawn by hand, kept with their editable source (D53) |
 
-Later: `figures`, `experiments`, `presentation`, `defense`.
+Later: `presentation`, `defense`.
 
 Entry points a student can name: "I have nothing yet", "I have an idea", "I have my sources", "I only need to write the report", "I have a report to fix". `start` asks which one and sets up only what that path needs.
 
@@ -110,7 +112,7 @@ Students install the kit once and keep their thesis in a separate folder; they d
    ```
    The same can be done from the `/plugin` panel inside Claude Code. A plugin installed for the user works in the terminal, the desktop app's local sessions and VS Code on that computer. Cloud sessions do not load it.
 3. **Start:** make an empty folder, open it in Claude Code, and type `/thesis:start` (or say "I want to start my thesis"). The kit asks where the students are (nothing yet, an idea, sources, only the report, a report to fix), which pack, Part A or B, the team and the supervisor. It runs `doctor` (Word, Python, packages, installed after asking), then creates the workspace (section 10): `thesis.yaml`, a generated `CLAUDE.md` and `AGENTS.md`, the folders, a working copy of the template, and optionally a private git repository.
-4. **Every day:** open the thesis folder and talk ("find papers on …", "write section 3.2", "the supervisor said …"). Skills start from what the student says; commands are shortcuts: `/thesis:status` (where am I, what is next), `/thesis:ideate`, `/thesis:proposal`, `/thesis:literature`, `/thesis:write`, `/thesis:report`, `/thesis:supervisor`, `/thesis:progress`. A new session picks up where the last one stopped, because the workspace records its stage.
+4. **Every day:** open the thesis folder and talk ("find papers on …", "write section 3.2", "the supervisor said …"). Skills start from what the student says; commands are shortcuts: `/thesis:status` (where am I, what is next), `/thesis:ideate`, `/thesis:proposal`, `/thesis:literature`, `/thesis:write`, `/thesis:report`, `/thesis:supervisor`, `/thesis:progress`, `/thesis:experiments`, `/thesis:figures`. A new session picks up where the last one stopped, because the workspace records its stage.
 5. **Updates** come through the plugin system and never touch the workspace. When a newer kit makes files an older workspace lacks, `status` says so, and `kit.py update` adds them after the students agree, never overwriting (D44).
 
 - **The second student of a pair:** a project setting in the workspace's `.claude/settings.json` may make Claude Code offer the kit to a teammate who opens the shared repository. To be confirmed in the docs.
@@ -153,7 +155,7 @@ report:                  # the supervisor and project layers (D17)
   table_design: null     # or {style: <a Word table style>, options: {...}}
 ```
 
-Folders: `ideas/` (`candidates.md`, every topic candidate with its checks and the students' choice; one `<slug>.md` summary per shortlisted candidate (D29)), `sources/` (`references.bib`; `catalogue.csv`, every source considered (D24); `searches.md`, the search log; `papers/<subject>/<key>.pdf` (D26)), `notes/` (one note per source, `gaps.md`, `survey.md` (D28)), `drafts/` (Markdown chapter drafts, the proposal `proposal.md` (D32), `figures/`), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`: rules with their scope, check, source and status (D39)), `log/` (`CHANGELOG.md`; `meetings/`, one record per exchange with the supervisor and the files the supervisor sent back (D38); `questions.md` (D40); `progress/`, one summary per week (D42)) and `.cache/` (not versioned: the text of papers, cached service answers, check reports). `paths:` in `thesis.yaml` may move any of them.
+Folders: `ideas/` (`candidates.md`, every topic candidate with its checks and the students' choice; one `<slug>.md` summary per shortlisted candidate (D29)), `sources/` (`references.bib`; `catalogue.csv`, every source considered (D24); `searches.md`, the search log; `papers/<subject>/<key>.pdf` (D26)), `notes/` (one note per source, `gaps.md`, `survey.md` (D28)), `drafts/` (Markdown chapter drafts, the proposal `proposal.md` (D32), `figures/` with each figure's sidecar `<name>.fig.yaml` (D51)), `code/` (the students' code; `code/figures/`, one script per figure and `thesis.mplstyle` (D46, D52)), `data/` (ignored by git; `datasets.yaml`, each dataset's source, licence, hashes and whether it holds personal data (D46)), `experiments/` (`plan.md` (D47); `runs/`, one read-only folder per run (D48)), `report/` (`thesis.docx`, a read-only `template/` copy (D18), read-only snapshots in `versions/`, `VERSIONS.md`), `rules/` (`supervisor.md`, `project.md`: rules with their scope, check, source and status (D39)), `log/` (`CHANGELOG.md`; `meetings/`, one record per exchange with the supervisor and the files the supervisor sent back (D38); `questions.md` (D40); `progress/`, one summary per week (D42)) and `.cache/` (not versioned: the text of papers, cached service answers, check reports). `paths:` in `thesis.yaml` may move any of them.
 
 ## 11. Packs and template profiles
 
@@ -220,7 +222,18 @@ progress:
   sections: [Done, Meetings and rules, Open questions and actions, Next, Blocked]
 ```
 
-A pack without these blocks gets the kit's defaults (`engine/ideas.py`, `engine/supervisor.py`).
+What `figures` reads (D52):
+
+```yaml
+figures:
+  font: Times New Roman                  # the template's body font
+  min_text_pt: 8                         # the smallest text at the placed size
+  min_dpi: 300                           # raster figures, at the placed width
+  formats: {plot: svg, diagram: svg, photo: png, screenshot: png}
+  official: false                        # the template gives the font; the rest is the kit's default
+```
+
+A pack without these blocks gets the kit's defaults (`engine/ideas.py`, `engine/supervisor.py`, `engine/figures.py`).
 
 **Switching templates:** add a new folder under `templates/`, check it with the self-test, and set `template:` in `thesis.yaml`. Moving a report that is already placed into a new template is an open question (section 15).
 

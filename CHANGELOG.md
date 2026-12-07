@@ -7,6 +7,7 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Added
 
 - The plan for v0.5 (2026-12-07), `docs/plan-v0.5.md`: what `experiments` and `figures` make, what already exists, twelve decisions to settle (each with a recommendation), the steps, the demo on synthetic data, the checks, the install test, and two v0.4 follow-ups. Design section 14 gets the 0.5 row; the README and `AGENTS.md` link the plan.
+- Decisions D45–D56 (2026-12-07), settled with the plan's recommendations: two skills, `experiments` and `figures`; code in `code/` and data in `data/`, out of git, with a register of hashes and licences; the experiment plan before the runs; one read-only folder per run; every result number traced to a run with a `RUN` marker or a generated table; honesty rules for results; figures made by scripts with a sidecar of their inputs; formats and style from the pack; diagrams by script or drawn; adapted figures credited, and alternative text; `experiments.py` and `figures.py` with light dependencies; the demo's experiment on synthetic data. `design.md` sections 6, 7, 8, 10 and 11 follow them.
 
 ## [0.4.0] - 2026-12-07
 

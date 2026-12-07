@@ -1,6 +1,6 @@
 # Plan for v0.5: Experiments and figures
 
-Status: written 2026-12-07, after v0.4.0 was released, as the working brief for v0.5. The decisions of section 3 are not settled yet: each has a recommendation, to be recorded as D45 onwards in [`decisions.md`](decisions.md) once agreed.
+Status: written 2026-12-07, after v0.4.0 was released, as the working brief for v0.5. The twelve decisions of section 3 were settled on 2026-12-07 with their recommendations, as D45–D56 in [`decisions.md`](decisions.md), which also fix the formats of the plan, the runs and the figure sidecars.
 
 **Done when** (design section 14): an experiment plan and the students' code go in; recorded runs, result tables and figures come out, and every number in the results chapter traces to a recorded run or a cited source. Shown on the demo thesis, and by an install test from GitHub.
 
@@ -30,7 +30,7 @@ Both are Agent Skills (`skills/experiments/SKILL.md`, `skills/figures/SKILL.md`)
 
 ## 3. Decisions to settle
 
-Each has a recommendation.
+Each had a recommendation. All twelve were settled on 2026-12-07 with their recommendations, as D45–D56.
 
 1. **Two skills, one version.** Recommended: `experiments` and `figures` (`/thesis:experiments`, `/thesis:figures`), as named in design section 7, built together as v0.5 "Experiments and figures". `presentation` and `defense` stay later.
 2. **Code and data live in the workspace, data stays out of git.** Recommended:
