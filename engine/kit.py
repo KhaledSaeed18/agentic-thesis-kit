@@ -685,6 +685,10 @@ def cmd_update(a) -> int:
             y.write_text(text, encoding="utf-8", newline="\n")
         plan.append((f"set kit_version to {kit_version()} in thesis.yaml (was {cfg.get('kit_version')})", setv))
     print(f"workspace: {root} (made with kit {cfg.get('kit_version')}, this kit is {kit_version()})")
+    brief_file = root / "AGENTS.md"
+    if not a.brief and brief_file.exists() and "/thesis:supervisor" not in brief_file.read_text(encoding="utf-8"):
+        print("  note: AGENTS.md (the brief for agents) predates this kit's skills; `--brief` rewrites it "
+              "(the old one is saved in .cache/)")
     if not plan:
         print("nothing to add: the workspace has everything this kit makes")
         return 0

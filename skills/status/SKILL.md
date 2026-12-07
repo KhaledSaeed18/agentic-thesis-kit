@@ -29,7 +29,7 @@ In a short message, plain language:
   - At the stage `proposal`: with no `drafts/proposal.md`, `proposal`; with sections not written yet or a check that does not pass (`ideas.py check`), finish it with `proposal`; with a finished proposal, `literature`, which takes its research questions. For what each included source still lacks (a PDF, its text, a note), run `py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" list`.
 - **What needs them:** open questions for the supervisor and actions past their date (the `supervisor` skill), a setting that does not match a rule, unverified sources or numbers flagged in the drafts, a lock file showing the report may be open in Word. Before a report is sent to the supervisor, list the active rules marked `people` (`supervisor.py rules --for report`) for the students to check on the pages.
 - **The week:** if the week has no summary in `log/progress/` yet and the program grades weekly progress (the pack's `progress:`), suggest the `progress` skill.
-- **An older workspace:** if `kit.py status` notes that the workspace was made with an older kit, run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" update --dry-run` and show what it would add. Run `update` (with `--set-version`) only after the students agree; it never overwrites.
+- **An older workspace:** if `kit.py status` notes that the workspace was made with an older kit, run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" update --dry-run` and show what it would add. Run `update` (with `--set-version`, and `--brief` if it notes that `AGENTS.md` predates the kit's skills) only after the students agree; it never overwrites, and `--brief` keeps the old brief in `.cache/`.
 
 Do not invent progress. If something cannot be told from the files, say so.
 

@@ -379,8 +379,13 @@ class Update(Base):
         self.assertIn("- **Applies to:**", text)
         self.assertIn(f"kit_version: {kit.kit_version()}", (self.root / "thesis.yaml").read_text(encoding="utf-8"))
         self.assertIn("Workspace updated with kit", (self.root / "log" / "CHANGELOG.md").read_text(encoding="utf-8"))
+        (self.root / "AGENTS.md").write_text("# An old brief\n\n`/thesis:write`\n", encoding="utf-8")
         rc, out = self.run_kit(kit.cmd_update, dry_run=False, brief=False, set_version=False)
         self.assertIn("nothing to add", out)
+        self.assertIn("AGENTS.md (the brief for agents) predates this kit's skills", out)
+        rc, out = self.run_kit(kit.cmd_update, dry_run=False, brief=True, set_version=False)
+        self.assertIn("`/thesis:supervisor`", (self.root / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(list((self.root / ".cache").glob("AGENTS.md.*.bak"))), 1)
         rc, out = self.check()
         self.assertEqual(rc, 0, out)
         self.assertIn("is not a record in log/meetings/", out)            # a note, not a failure
