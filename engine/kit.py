@@ -34,6 +34,7 @@ ENGINE = Path(__file__).resolve().parent
 KIT = ENGINE.parent
 PACKS = KIT / "packs"
 REQUIREMENTS = ENGINE / "requirements.txt"
+REQUIREMENTS_FIGURES = ENGINE / "requirements-figures.txt"
 
 # (import name, pip name, what it is for)
 PACKAGES = [
@@ -43,6 +44,11 @@ PACKAGES = [
     ("bibtexparser", "bibtexparser", "reads references.bib; version 2"),
     ("pylatexenc", "pylatexenc", "LaTeX accents in .bib fields"),
     ("pymupdf", "PyMuPDF", "PDF pages to images, text from papers"),
+]
+# Optional (D55): only the students' figure scripts need them.
+FIGURE_PACKAGES = [
+    ("matplotlib", "matplotlib", "plots, in the figure scripts"),
+    ("numpy", "numpy", "numbers for the plots"),
 ]
 ENTRIES = {
     "nothing": "I have nothing yet",
@@ -121,6 +127,14 @@ def cmd_doctor(a) -> int:
         except ImportError:
             rows.append((pip_name, False, f"not installed ({why})"))
             missing.append(pip_name)
+    optional = []
+    for mod, pip_name, why in FIGURE_PACKAGES:
+        try:
+            m = importlib.import_module(mod)
+            rows.append((f"{pip_name} (optional)", True, f"{getattr(m, '__version__', '')} ({why})"))
+        except ImportError:
+            rows.append((f"{pip_name} (optional)", False, f"not installed ({why}); only for figures"))
+            optional.append(pip_name)
     wv = word_version()
     rows.append(("Microsoft Word (desktop)", wv is not None, wv or "not found in the registry"))
     if a.word and wv and "pywin32" not in missing:
@@ -134,8 +148,19 @@ def cmd_doctor(a) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     width = max(len(r[0]) for r in rows)
     for name, ok, detail in rows:
-        print(f"  [{'ok' if ok else '!!'}] {name:<{width}}  {detail}")
-    problems = [r for r in rows if not r[1] and not r[0].startswith("Git")]
+        mark = "ok" if ok else "--" if "(optional)" in name else "!!"
+        print(f"  [{mark}] {name:<{width}}  {detail}")
+    problems = [r for r in rows if not r[1] and not r[0].startswith("Git") and "(optional)" not in r[0]]
+    if optional and a.figures and a.install:
+        cmd = [sys.executable, "-m", "pip", "install", "--user", "-r", str(REQUIREMENTS_FIGURES)]
+        print(f"\ninstalling the figure packages for this user: {' '.join(optional)}\n  " + " ".join(cmd))
+        code = subprocess.call(cmd)
+        if code:
+            print(f"pip failed (exit {code})")
+            return 1
+    elif optional:
+        print(f"\noptional, for figures only: {' '.join(optional)}; to install them for this user after the "
+              f"students agree: `doctor --install --figures`")
 
     if missing and a.install:
         print(f"\ninstalling for this user: {' '.join(missing)}")
@@ -771,6 +796,8 @@ def main() -> int:
     s = sub.add_parser("doctor", help="check Windows, Python, packages, Word and Git")
     s.add_argument("--install", action="store_true", help="install missing packages for this user (ask first)")
     s.add_argument("--word", action="store_true", help="also start and quit a Word instance of our own")
+    s.add_argument("--figures", action="store_true",
+                   help="with --install, also install the optional figure packages (matplotlib, numpy)")
     s.set_defaults(fn=cmd_doctor)
     sub.add_parser("packs", help="list the kit's packs and templates").set_defaults(fn=cmd_packs)
     s = sub.add_parser("init", help="create a thesis workspace (never overwrites)")
