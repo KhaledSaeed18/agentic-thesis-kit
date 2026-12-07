@@ -1,6 +1,6 @@
 # Plan for v0.4: Supervisor and progress
 
-Status: written 2026-12-07, after v0.3.0 was released and the repository moved to the `mcce-lab` organization, as the working brief for v0.4. The eight decisions of section 3 were settled on 2026-12-07 with their recommendations, as D37–D44 in [`decisions.md`](decisions.md), which also fix the formats of the records, rules and questions.
+Status: carried out in v0.4.0, released on 2026-12-07. Written 2026-12-07, after v0.3.0 was released and the repository moved to the `mcce-lab` organization, as the working brief for v0.4. The eight decisions of section 3 were settled on 2026-12-07 with their recommendations, as D37–D44 in [`decisions.md`](decisions.md), which also fix the formats of the records, rules and questions.
 
 **Done when** (design section 14): meeting notes become rules the other modules follow. Shown on the demo thesis, and by an install test from GitHub.
 

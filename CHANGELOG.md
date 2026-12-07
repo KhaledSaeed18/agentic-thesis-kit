@@ -4,6 +4,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
 ### Added
 
 - The plan for v0.4 (2026-12-07), `docs/plan-v0.4.md`: what `supervisor` and `progress` make, what already exists, eight decisions to settle (each with a recommendation), the steps, the demo, the checks, the install test, and the v0.3 follow-ups folded in. The README, `AGENTS.md` and design section 14 link to it.
@@ -15,7 +17,9 @@ All notable changes to this project are listed here, newest first. The format fo
   - `supervisor`: after an exchange (typed notes, a photo transcribed for the students to confirm, a transcript, an email, a returned file), one record, and each decision proposed as a rule (with the skills it applies to and how it is checked), an answered or new question, or nothing, each added only after the students agree; a rule that would change the template stops and becomes a question. Before an exchange: what changed, the open questions and actions, the snapshot to send and a draft message the students send themselves.
   - `progress`: the week's summary from the logged facts, every Done item with its evidence, no hours and no judgement of who did more; it doubles as the next meeting's agenda.
 - The LIU pack's `progress:` block and rule P10 (2026-12-07): weekly meetings and weekly progress at 30% of CENG695A, from the public guide; the summary's sections are the kit's default.
-- Unit tests (2026-12-07): `test_supervisor.py` (records, rules, settings, questions, kept files, progress, `update`, the guard); `test_kit.py` checks the new workspace files.
+- Unit tests (2026-12-07): `test_supervisor.py` (records, rules, settings, questions, kept files, progress, `update`, the guard); `test_kit.py` checks the new workspace files. 144 tests in all, with no network needed.
+- Demo thesis (2026-12-07): the supervisor layer, run on the fictional exchanges. Three records (the first meeting, the proposal sent, and the proposal returned with comments), rules S1–S6 (S3 replaced by S6, and S5 a table-design setting that `apply` writes to `thesis.yaml`), questions Q1–Q3, and the weekly summary `log/progress/2026-W49.md` with evidence on every item. `supervisor.py check` passes on it.
+- Install test (2026-12-07): the plugin was updated from 0.3.0 to 0.4.0 from GitHub, then run headless on new workspaces. `/thesis:supervisor` turned meeting notes and an email into two records, three rules with their scope and check, and the table design applied; a margins request (a template change) became a question and was not applied. `/thesis:progress` wrote the week's summary with evidence on every item. `kit.py update` brought a workspace made by 0.3.0 up to date and kept its rows. The third run exposed one gap, fixed below.
 
 ### Changed
 
@@ -25,6 +29,12 @@ All notable changes to this project are listed here, newest first. The format fo
 - `start` (2026-12-07) looks at files with the agent's file tools rather than the shell, so its first steps work under restricted permissions, and names the supervisor and progress skills.
 - The README (2026-12-07) says plainly that `npx skills add` installs the skills without `engine/`, so the engine-backed skills need the plugin install.
 - The repository moved from `KhaledSaeed18/agentic-thesis-kit` to the `mcce-lab` organization (2026-12-07), with the other MCCE projects. GitHub redirects the old path, so an installed plugin keeps updating, but the install commands are now `claude plugin marketplace add mcce-lab/agentic-thesis-kit` and `npx skills add mcce-lab/agentic-thesis-kit`. The plugin's homepage and repository, the engines' User-Agent and the changelog's links follow.
+- The plugin's version is 0.4.0, and its description names the supervisor's feedback and weekly progress (2026-12-07).
+
+### Fixed
+
+- Author names kept a leading title ("Dr. Jane Roe"), which then showed in reference lists. `records.py` drops Dr. and Prof. from a person's name, but not from an organisation's (2026-12-07); the ideas engine also drops it from older catalogue rows.
+- `kit.py update` left an older brief (`AGENTS.md`) in place without saying so, so an agent in an updated workspace did not learn the new skills. It now says when the brief predates the kit's skills and that `--brief` rewrites it, keeping the old one in `.cache/`; `status` suggests the same (2026-12-07).
 
 ## [0.3.0] - 2026-12-06
 
@@ -147,7 +157,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
 
-[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mcce-lab/agentic-thesis-kit/releases/tag/v0.1.0
