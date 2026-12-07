@@ -33,6 +33,7 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Fixed
 
 - The text in the demo's Chapter 1 drawing was 6.4 pt where it is placed, below the pack's 8 pt; the new `figures.py check` found it (2026-12-07). The drawing was enlarged and brought in again.
+- A metric or a dataset named in backticks in a plan's Method or Baselines field was taken for a method with no runs (2026-12-07, found by the install test). `experiments.py` now reads as methods only the names that are not the entry's metrics or datasets.
 - On Windows, a run's log and metrics and a figure's SVG were written with CRLF line endings, which Git turns into LF on checkout, so a figure's recorded hashes would no longer match in a clone (2026-12-07). Runs are now stored with LF, and the figures engine hashes text files without regard to line endings.
 
 ## [0.4.0] - 2026-12-07
