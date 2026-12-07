@@ -281,6 +281,10 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 | `sources/papers/` | legal open-access PDFs of the sources, one folder per subject |
 | `notes/` | notes per source: exact numbers and where they are in the PDF (`notes/README.md`); the gap list `gaps.md`; the survey `survey.md` |
 | `drafts/` | chapter drafts in Markdown, in the kit's marker format (`drafts/README.md`), and the proposal `proposal.md` (never placed in the report) |
+| `drafts/figures/` | the figures, each with its sidecar `NAME.fig.yaml`: its kind, description, and what it was made from |
+| `code/` | the students' code; `code/figures/`, one script per figure and the plotting style `thesis.mplstyle` |
+| `data/` | the data, kept out of git; `data/datasets.yaml` lists each dataset's source, licence, files' SHA-256 and whether it holds personal data |
+| `experiments/` | the experiment plan `plan.md`, written before the runs, and `runs/`, one read-only folder per run (`experiments/README.md`) |
 | `report/thesis.docx` | the report, in the university's Word template |
 | `report/template/` | a read-only copy of the template; never change it |
 | `report/versions/` | read-only snapshots of the report, listed in `report/VERSIONS.md` |
@@ -294,7 +298,7 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 
 1. **The template never changes.** Never open `report/template/` or a snapshot for editing. The kit checks the template's SHA-256 before and after every run.
 2. **The report changes only through the kit's Word engine**, which works through Word itself. Never edit a `.docx` file's internals, and never use a library that rewrites `.docx` files.
-3. **No invented sources or numbers.** Every citation is a key in `sources/references.bib` whose source was found and checked against its registered record (the kit's `lit.py add` writes the entry). Every number in the text comes from a source note or the students' own results. Flag anything not verified. Only legal open-access copies are downloaded.
+3. **No invented sources or numbers.** Every citation is a key in `sources/references.bib` whose source was found and checked against its registered record (the kit's `lit.py add` writes the entry). Every number in the text comes from a source note or a recorded run: a result carries its run, `0.94 [RUN: E1/pca f1 mean]`, and result tables come from `experiments.py table`. A result that does not exist yet is `[AUTHORS: ...]`, never a guess. Flag anything not verified. Only legal open-access copies are downloaded.
 4. **Rules come in layers:** the template (the pack's profile and guide), the program (the pack's `rules.md`), the supervisor (`rules/supervisor.md`), the project (`rules/project.md`). A later layer narrows an earlier one. Before working, a skill reads the active rules meant for it: `supervisor.py rules --for SKILL`. If a supervisor or project rule would change the template, stop and ask the students.
 5. **Placed chapters belong to Word.** Once a chapter is placed in the report, change it in Word (or with the kit's engine), not by placing the draft again.
 6. **The students send every message.** The kit drafts messages to the supervisor; it never sends one.
@@ -303,7 +307,7 @@ Report template: `{template}` from the kit's `{pack['id']}` pack.
 
 ## The kit
 
-- In Claude Code: `/thesis:status` (where things stand), `/thesis:ideate` (topic candidates, checked, for the first supervisor meeting), `/thesis:proposal` (the proposal and its first sources), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:supervisor` (what the supervisor said or sent: records, rules, questions; what to send next), `/thesis:progress` (the week's summary, with evidence), `/thesis:doctor` (Word, Python, packages).
+- In Claude Code: `/thesis:status` (where things stand), `/thesis:ideate` (topic candidates, checked, for the first supervisor meeting), `/thesis:proposal` (the proposal and its first sources), `/thesis:literature` (find, check, file and note sources), `/thesis:audit` (check sources and claims), `/thesis:write` (a chapter from sources), `/thesis:report` (place, check, snapshot, PDF), `/thesis:supervisor` (what the supervisor said or sent: records, rules, questions; what to send next), `/thesis:progress` (the week's summary, with evidence), `/thesis:experiments` (the plan, datasets, recorded runs and result tables), `/thesis:figures` (figures made by scripts or drawn, each with its record), `/thesis:doctor` (Word, Python, packages).
 - The pack used here, when this workspace was made: `{pack_dir}` (its `rules.md`, and its template's `guide.md` and `profile.yaml`).
 """
 
@@ -440,6 +444,15 @@ Use for: which chapter and claim. Limits: the data, setting, size and year it ho
 `key:ID`, for example `mirsky2018kitsune:K4`.
 """
 
+CODE_README = """# Code
+
+The students' code for the experiments (D46). Every run is recorded with this folder's
+git commit, so commit before a run that counts: `experiments.py run` notes uncommitted
+changes. `figures/` holds one script per figure and `thesis.mplstyle`, the plotting
+style made from the pack by `figures.py style` (D51, D52); `figures/drawn/` holds the
+editable sources of diagrams drawn by hand.
+"""
+
 VERSIONS_MD = """# Report versions
 
 Read-only snapshots of `report/thesis.docx`, made by the kit.
@@ -450,6 +463,10 @@ Read-only snapshots of `report/thesis.docx`, made by the kit.
 
 GITIGNORE = """# The kit's caches: text from PDFs, test copies, check reports
 .cache/
+
+# Data stays out of git (D46): only its register, with each file's SHA-256, is versioned
+data/*
+!data/datasets.yaml
 
 # Word lock files left while a document is open
 ~$*
@@ -471,6 +488,14 @@ def supervisor_files() -> list[tuple[str, str]]:
             ("log/meetings/README.md", supervisor.MEETINGS_README)]
 
 
+def experiment_files() -> list[tuple[str, str]]:
+    """The experiments' and figures' files a workspace starts with (D46-D48)."""
+    sys.path.insert(0, str(ENGINE))
+    import experiments
+    root = Path(".")
+    return [(p.as_posix(), text) for p, text in experiments.make_files(root, {})] + [("code/README.md", CODE_README)]
+
+
 def cmd_init(a) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.path.insert(0, str(ENGINE))
@@ -490,14 +515,14 @@ def cmd_init(a) -> int:
     today = dt.date.today().isoformat()
     w = Writer(root)
     for f in ("ideas", "sources/papers", "notes", "drafts/figures", "report/template", "report/versions",
-              "rules", "log/meetings", "log/progress", ".cache"):
+              "rules", "log/meetings", "log/progress", "code/figures", "data", "experiments/runs", ".cache"):
         w.folder(f)
     w.copy("report/template/template.docx", prof.template_file, prof.sha256, read_only=True)
     w.copy("report/thesis.docx", prof.template_file, prof.sha256, read_only=False)
     w.text("report/VERSIONS.md", VERSIONS_MD)
     w.text("AGENTS.md", agents_md(pack, template, pdir))
     w.text("CLAUDE.md", CLAUDE_MD)
-    for rel, content in supervisor_files():
+    for rel, content in supervisor_files() + experiment_files():
         w.text(rel, content)
     w.text("sources/references.bib", BIB)
     w.text("drafts/README.md", DRAFTS_README)
@@ -563,6 +588,8 @@ def cmd_status(a) -> int:
     sw = supervisor.Workspace(proj.root, paths, cfg, proj.pack, out=lambda *_: None)
     for line in supervisor_status(sw):
         print(line)
+    for line in results_status(sw):
+        print(line)
     # drafts
     drafts = sorted(p for p in paths["drafts"].glob("*.md") if p.name.lower() != "readme.md") \
         if paths["drafts"].exists() else []
@@ -624,6 +651,33 @@ def supervisor_status(sw) -> list[str]:
     return out
 
 
+def results_status(sw) -> list[str]:
+    """The experiments and figures, for status (D47-D51)."""
+    import experiments
+    import figures
+    out = []
+    ex = experiments.Experiments(sw)
+    plan, runs = ex.plan(), ex.runs()
+    if not ex.plan_path.exists():
+        out.append("experiments: no plan file; `kit.py update` adds experiments/plan.md")
+    else:
+        counted = sum(r.counted for r in runs)
+        failed = sum(r.status != "ok" for r in runs)
+        excluded = sum(bool(r.excluded) for r in runs)
+        out.append(f"experiments: {len(plan)} planned, {len(runs)} run(s): {counted} counted, {failed} failed or "
+                   f"stopped, {excluded} excluded; {len(ex.datasets())} dataset(s) registered")
+        waiting = [e.eid for e in plan if not [r for r in runs if r.experiment == e.eid and r.counted]]
+        if waiting:
+            out.append(f"  planned with no counted run yet: {', '.join(waiting)}")
+    fg = figures.Figures(sw)
+    pics = fg.pictures()
+    stale = [p.name for p in pics if (s := fg.read_sidecar(p)) is not None and fg.stale(p, s)]
+    bare = [p.name for p in pics if fg.read_sidecar(p) is None]
+    out.append(f"figures: {len(pics)} in {sw.rel(fg.dir)}" + (f"; stale: {', '.join(stale)}" if stale else "")
+               + (f"; no sidecar: {', '.join(bare)}" if bare else ""))
+    return out
+
+
 def open_supervisor(a):
     sys.stdout.reconfigure(encoding="utf-8")
     sys.path.insert(0, str(ENGINE))
@@ -648,10 +702,10 @@ def cmd_update(a) -> int:
     import workspace
     root, cfg = sw.root, sw.config
     plan: list[tuple[str, object]] = []          # (what it does, how)
-    for rel in ("ideas", "log/meetings", "log/progress", "rules"):
+    for rel in ("ideas", "log/meetings", "log/progress", "rules", "code/figures", "data", "experiments/runs"):
         if not (root / rel).exists():
             plan.append((f"make {rel}/", lambda rel=rel: (root / rel).mkdir(parents=True, exist_ok=True)))
-    texts = supervisor_files() + [("ideas/README.md", IDEAS_README), ("notes/README.md", NOTES_README),
+    texts = supervisor_files() + experiment_files() + [("ideas/README.md", IDEAS_README), ("notes/README.md", NOTES_README),
                                   ("drafts/README.md", DRAFTS_README)]
     for rel, content in texts:
         if not (root / rel).exists():
@@ -659,6 +713,14 @@ def cmd_update(a) -> int:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(content, encoding="utf-8", newline="\n")
             plan.append((f"add {rel}", make))
+    gi = root / ".gitignore"
+    if not gi.exists() or "data/*" not in gi.read_text(encoding="utf-8"):
+        def ignore_data():
+            old = gi.read_text(encoding="utf-8") if gi.exists() else ""
+            gi.write_text(old.rstrip("\n") + ("\n\n" if old.strip() else "")
+                          + "# Data stays out of git (D46): only its register is versioned\ndata/*\n"
+                            "!data/datasets.yaml\n", encoding="utf-8", newline="\n")
+        plan.append(("keep data/ out of git in .gitignore (all but data/datasets.yaml)", ignore_data))
     for f in (sw.supervisor, sw.project):
         if f.path.exists() and not f.is_current():
             n = len(f.read())
@@ -686,7 +748,7 @@ def cmd_update(a) -> int:
         plan.append((f"set kit_version to {kit_version()} in thesis.yaml (was {cfg.get('kit_version')})", setv))
     print(f"workspace: {root} (made with kit {cfg.get('kit_version')}, this kit is {kit_version()})")
     brief_file = root / "AGENTS.md"
-    if not a.brief and brief_file.exists() and "/thesis:supervisor" not in brief_file.read_text(encoding="utf-8"):
+    if not a.brief and brief_file.exists() and "/thesis:figures" not in brief_file.read_text(encoding="utf-8"):
         print("  note: AGENTS.md (the brief for agents) predates this kit's skills; `--brief` rewrites it "
               "(the old one is saved in .cache/)")
     if not plan:

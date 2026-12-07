@@ -43,8 +43,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 FILL = "(fill in)"
 SKILLS = ("start", "doctor", "status", "ideate", "proposal", "literature", "audit", "write", "report",
-          "supervisor", "progress")
-CHECKS = ("people", "audit", "xrefs", "claims", "verify", "check-notes", "ideas check", "supervisor check")
+          "supervisor", "progress", "experiments", "figures")
+CHECKS = ("people", "audit", "xrefs", "claims", "verify", "check-notes", "ideas check", "supervisor check",
+          "experiments check", "figures check")
 CHANNELS = ("meeting", "email", "message", "voice", "comments", "sent")
 Q_STATUS = ("open", "asked", "answered", "dropped")
 RULE_COLS = ["ID", "Rule", "Applies to", "Check", "Source", "Status"]
@@ -1155,6 +1156,14 @@ class Workspace:
                     late = " LATE" if due and due < end else ""
                     facts["open"].append(f"action from {r.name}: {c[0]} (who: {c[1] or '?'}; by: {c[2] or '?'})"
                                          + late)
+        # experiments planned with no counted run (runs, datasets and figures are in the log above)
+        import experiments
+        ex = experiments.Experiments(self)
+        runs = ex.runs()
+        for e in ex.plan():
+            if not [r for r in runs if r.experiment == e.eid and r.counted]:
+                facts["open"].append(f"experiment {e.eid} planned, no counted run yet: {e.title} "
+                                     f"(`{self.rel(ex.plan_path)}`)")
         return wk, start, end, facts
 
     def progress(self, week: str | None = None, write: bool = False) -> int:

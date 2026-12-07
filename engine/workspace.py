@@ -68,6 +68,7 @@ DEFAULT_REPORT = {
     "keep_tables_whole": True,   # caption keeps with its table, rows never break, rows keep together
     "table_design": None,        # None: the template's sample table look; or {style: NAME, options: {...}}
     "figure_width": 0.95,        # share of the text width for a figure without its own width
+    "figure_palette": None,      # None: the kit's colour-blind-safe palette; or a list of colours (D52)
 }
 
 

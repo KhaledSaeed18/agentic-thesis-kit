@@ -365,8 +365,10 @@ class Update(Base):
         self.assertFalse((self.root / "log" / "questions.md").exists())
         rc, out = self.run_kit(kit.cmd_update, dry_run=False, brief=False, set_version=True)
         self.assertEqual(rc, 0, out)
-        for rel in ("log/questions.md", "log/meetings/README.md", "log/progress", "ideas/README.md"):
+        for rel in ("log/questions.md", "log/meetings/README.md", "log/progress", "ideas/README.md",
+                    "experiments/plan.md", "experiments/runs", "data/datasets.yaml", "code/figures"):
             self.assertTrue((self.root / rel).exists(), rel)
+        self.assertIn("data/*", (self.root / ".gitignore").read_text(encoding="utf-8"))
         ws = self.open()
         rules = ws.supervisor.read()
         self.assertEqual([(r.id, r.applies, r.check, r.source, r.status) for r in rules],

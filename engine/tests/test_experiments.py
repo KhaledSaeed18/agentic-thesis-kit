@@ -293,6 +293,27 @@ class PlaceDraft(unittest.TestCase):
             self.assertIn("line 5", str(e.exception))
 
 
+class Guard(unittest.TestCase):
+    def deny(self, tool, cwd, **ti):
+        import subprocess
+        hook = Path(__file__).resolve().parents[2] / "hooks" / "guard.py"
+        res = subprocess.run([sys.executable, str(hook)], capture_output=True, text=True,
+                             input=json.dumps({"tool_name": tool, "tool_input": ti, "cwd": str(cwd)}))
+        return "deny" in res.stdout
+
+    def test_recorded_runs_are_read_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "thesis.yaml").write_text("pack: x\n", encoding="utf-8")
+            metrics = root / "experiments" / "runs" / "2026-12-10-e1-pca-s0" / "metrics.json"
+            self.assertTrue(self.deny("Write", root, file_path=str(metrics)))
+            self.assertFalse(self.deny("Edit", root, file_path=str(root / "experiments" / "plan.md")))
+            self.assertTrue(self.deny("Bash", root, command="rm -r experiments/runs/2026-12-10-e1-pca-s0/"))
+            self.assertTrue(self.deny("Bash", root,
+                                      command="echo {} > experiments/runs/2026-12-10-e1-pca-s0/metrics.json"))
+            self.assertFalse(self.deny("Bash", root, command="cat experiments/runs/2026-12-10-e1-pca-s0/log.txt"))
+
+
 class Helpers(unittest.TestCase):
     def test_matches_at_printed_precision(self):
         self.assertTrue(ex.matches("0.91", 0.9137))

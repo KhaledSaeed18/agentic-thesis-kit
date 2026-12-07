@@ -44,8 +44,14 @@ class Init(unittest.TestCase):
             self.assertIn("`/thesis:supervisor`", brief)
             self.assertIn("`/thesis:progress`", brief)
             self.assertIn("supervisor.py rules --for SKILL", brief)
-            for rel in ("log/questions.md", "log/meetings/README.md", "log/progress"):
+            for rel in ("log/questions.md", "log/meetings/README.md", "log/progress", "experiments/plan.md",
+                        "experiments/README.md", "experiments/runs", "data/datasets.yaml", "code/README.md",
+                        "code/figures"):
                 self.assertTrue((ws / rel).exists(), rel)
+            self.assertIn("`/thesis:experiments`", brief)
+            self.assertIn("`/thesis:figures`", brief)
+            self.assertIn("[RUN: E1/pca f1 mean]", brief)
+            self.assertIn("data/*\n!data/datasets.yaml", (ws / ".gitignore").read_text(encoding="utf-8"))
             self.assertIn("| ID | Rule | Applies to | Check | Source | Status |",
                           (ws / "rules" / "supervisor.md").read_text(encoding="utf-8"))
             self.assertIn("stage: ideate ", (ws / "thesis.yaml").read_text(encoding="utf-8"))
