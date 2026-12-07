@@ -48,11 +48,11 @@ def main():
     xtr, _ = data["train"]
     xtr = xtr[rng.choice(len(xtr), int(0.8 * len(xtr)), replace=False)]
     x, y = data[split]
+    if not 1 <= a.components < len(FEATURES):
+        ap.error(f"--components must be between 1 and {len(FEATURES) - 1}, not {a.components}")
     if method == "threshold":
         train_score, score = xtr[:, 0], x[:, 0]
     elif method == "pca":
-        if not 1 <= a.components < len(FEATURES):
-            raise ValueError(f"--components must be between 1 and {len(FEATURES) - 1}, not {a.components}")
         ltr, lx = np.log1p(xtr), np.log1p(x)
         mu, sd = ltr.mean(axis=0), ltr.std(axis=0) + 1e-9
         ztr, zx = (ltr - mu) / sd, (lx - mu) / sd
