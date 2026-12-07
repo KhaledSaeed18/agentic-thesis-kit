@@ -186,3 +186,68 @@ Reason: the proposal names the program's chapters and parts in plain text ("Part
 `lit.py search` with `--sort cited` or `--sort recent` matches the words in titles and abstracts only (OpenAlex's `title_and_abstract.search` filter). A search sorted by relevance still looks in titles, abstracts and full texts. `--in titles|abstracts|all` chooses, and the search log records any choice other than `all` as `in=...`.
 
 Reason: OpenAlex's plain search also matches full texts. Sorted by citations, it listed famous works that only mention the words somewhere in their text: for "lightweight intrusion detection IoT gateway" (2022 to 2026), eight of the ten most cited results were about the metaverse, drones, agriculture or blockchain. The same search in titles and abstracts listed works on the topic. Both cost the same. The ideate skill's "ten most cited papers" depend on this.
+
+## D37. The skill is named `supervisor` (2026-12-07)
+
+The module that turns what the supervisor says into records, rules and questions is the skill `supervisor` (`/thesis:supervisor`), as in design section 7. Section 8's `/thesis:meeting` is corrected. Students can still start it by saying "the supervisor said …".
+
+Reason: it takes emails, messages and comments on a report as well as meetings; `meeting` names only one of them.
+
+## D38. One record per exchange with the supervisor, in `log/meetings/` (2026-12-07)
+
+- Every exchange, whatever the channel, is one file `log/meetings/YYYY-MM-DD-<slug>.md`. Its header gives the date, the channel (`meeting`, `email`, `message`, `voice`, `comments`, or `sent` for what the students sent), who took part (roles as well as names), what was reviewed (a snapshot by its version and SHA-256, or nothing) and where the notes come from (typed notes, a photo, a transcript, the students' summary) and who wrote them.
+- `## What was said` lists the points in the students' words. A point that decides something ends in `→ S7` (the rule it became), `→ Q3` (the question it answers or raises) or `→ no rule`.
+- `## Actions` is a table: what, who, by when, done.
+- A file the supervisor sent back (a commented report, a marked-up PDF) is kept unchanged next to its record, in `log/meetings/YYYY-MM-DD-<slug>/`, by `supervisor.py keep`, which makes it read-only and writes its SHA-256 into the record. The guard hook protects these folders like the snapshots.
+- The kit keeps text, not recordings. A voice message comes in as the students' transcript or summary; the kit has no speech-to-text.
+- Files the students sent are named by their snapshot version and SHA-256, not copied: snapshots are already read-only.
+
+Reason: one format for every channel lets `status`, `progress` and the checker read them all, and each rule can point to the exchange it came from.
+
+## D39. Rules have a scope, a check and a history (2026-12-07)
+
+- `rules/supervisor.md` (IDs `S1`, `S2`, …) and `rules/project.md` (IDs `J1`, `J2`, …) are tables with the same columns: ID, Rule, Applies to, Check, Source, Status.
+- **Applies to:** skill names separated by commas (`write, report`), or `all`.
+- **Check:** `people` (a person checks it); a workspace setting with its value, `report.table_design.style = Grid Table 4 - Accent 1` or `report.keep_tables_whole = true`; or a kit check by name (`audit`, `xrefs`, `claims`, `verify`, `check-notes`, `ideas check`).
+- **Source:** the record's file name (a supervisor rule), or a date and a reason (a project rule).
+- **Status:** `active`, `replaced by S9 (2026-12-14)` or `withdrawn (2026-12-14)`. A rule is never deleted and an ID is never reused.
+- A point the students are not sure they understood is a question (D40), not a rule, until the supervisor confirms it.
+- A rule that would change the template is never applied silently: the kit stops and asks (design section 6). A rule whose check is a setting is applied to `thesis.yaml` only after the students agree.
+
+Reason: the other skills read only the rules meant for them, a setting can be checked against its rule, and the history shows why the report looks as it does.
+
+## D40. Questions for the supervisor have their own file (2026-12-07)
+
+`log/questions.md` is a table: ID (`Q1`, `Q2`, …), Question, Status (`open`, `asked`, `answered`, `dropped`), Asked (the record where it was asked), Answer (the record of the answer, and the rule it became, as `2026-12-14-review → S9`). `status` lists the open ones, and `progress` puts them on the next agenda.
+
+Reason: a question asked by email and answered in a meeting a week later should be traceable from both ends.
+
+## D41. `engine/supervisor.py` keeps the records, rules and questions; `word.py comments` reads a returned report (2026-12-07)
+
+- `new` makes a record's skeleton and never overwrites. `rule add|replace|withdraw`, `question add|asked|answer|drop` and `keep` are the only commands that edit: each changes one table row or copies one file, and adds one dated line to `log/CHANGELOG.md`. `rules --for SKILL` prints the active rules a skill must follow.
+- `check` reports and never edits (D27): every rule has a source record that exists; every `→ S…` and `→ Q…` in a record exists; IDs are unique; a replaced rule points to a rule that exists; an answered question points to a record that exists; a rule's "applies to" names the kit's skills; a rule whose check is a setting matches `thesis.yaml`; every kept file still has its SHA-256.
+- `word.py comments FILE` lists a Word file's comments and tracked changes, each with the heading it sits under and its page, read through Word (D10) without changing the file. The students decide, with `write` or `report`, what to change in the working report. The kit never accepts tracked changes for them, because the returned copy is older than the working report.
+
+Reason: `kit.py` stays the workspace's maker and `lit.py` the sources' engine; one check covers the whole supervisor layer.
+
+## D42. Progress: the facts from the engine, the words from the skill (2026-12-07)
+
+- `kit.py progress [--week YYYY-Www]` gathers one week's facts and prints them, each with where it comes from: `log/CHANGELOG.md` lines, git commits with their authors (if the workspace is a git repository), records, rules added or replaced, questions opened and answered, open actions, drafts' `## Changes` lines, searches, snapshots. `--write` makes the skeleton `log/progress/YYYY-Www.md` in the pack's sections, with the facts in a comment, and never overwrites.
+- The skill writes the text. Every "done" item points to its evidence. The kit never estimates hours and never adds work that left no trace. Commits are listed by author as facts, never as a judgement of who did more.
+- The sections come from the pack's `progress:` block; the kit's default: Done, Meetings and rules, Open questions and actions, Next, Blocked.
+
+Reason: a weekly progress grade rewards a record that can be checked; an agent's guess at what happened cannot be.
+
+## D43. The kit never sends anything (2026-12-07)
+
+Before an exchange, `supervisor` prepares what to send: the snapshot and its PDF (from `report`), the open questions and actions, and a short draft message. The students send it themselves. Afterwards a `sent` record says what was sent, when and by which channel.
+
+Reason: the students are the authors of every message to their supervisor.
+
+## D44. `kit.py update` brings an older workspace up to date, never overwriting (2026-12-07)
+
+- It adds the files and folders a newer kit makes and the workspace lacks (for 0.4: `log/meetings/README.md`, `log/questions.md`, `log/progress/`; for a 0.2 workspace also `ideas/README.md`), and adds the new columns to `rules/supervisor.md` and `rules/project.md`, keeping every row (Applies to `all`, Check `people`, Status `active`).
+- It changes nothing else and lists what it did; `--dry-run` only lists. `--brief` rewrites the generated `AGENTS.md`, after saving the old one in `.cache/`. `--set-version` sets `kit_version` in `thesis.yaml`. Each is run only after the students agree.
+- `status` suggests it when `kit_version` is older than the kit.
+
+Reason: a plugin update changes the kit, never the workspace (design section 8); the workspace follows only when the students say so.

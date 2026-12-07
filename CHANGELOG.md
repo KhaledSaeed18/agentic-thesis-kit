@@ -7,6 +7,7 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Added
 
 - The plan for v0.4 (2026-12-07), `docs/plan-v0.4.md`: what `supervisor` and `progress` make, what already exists, eight decisions to settle (each with a recommendation), the steps, the demo, the checks, the install test, and the v0.3 follow-ups folded in. The README, `AGENTS.md` and design section 14 link to it.
+- Decisions D37–D44 (2026-12-07), settled with the plan's recommendations: the skill is named `supervisor`; one record per exchange with the supervisor in `log/meetings/`; rules with a scope, a check and a history; questions in `log/questions.md`; `engine/supervisor.py` and `word.py comments`; progress from logged facts; the kit never sends anything; `kit.py update` for older workspaces. `design.md` sections 6, 7, 8, 10 and 11 follow them.
 
 ### Changed
 

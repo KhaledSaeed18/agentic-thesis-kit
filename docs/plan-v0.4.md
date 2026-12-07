@@ -1,6 +1,6 @@
 # Plan for v0.4: Supervisor and progress
 
-Status: written 2026-12-07, after v0.3.0 was released and the repository moved to the `mcce-lab` organization, as the working brief for v0.4. The decisions of section 3 each have a recommendation and are **not settled yet**; once settled they become D37 onwards in [`decisions.md`](decisions.md).
+Status: written 2026-12-07, after v0.3.0 was released and the repository moved to the `mcce-lab` organization, as the working brief for v0.4. The eight decisions of section 3 were settled on 2026-12-07 with their recommendations, as D37–D44 in [`decisions.md`](decisions.md), which also fix the formats of the records, rules and questions.
 
 **Done when** (design section 14): meeting notes become rules the other modules follow. Shown on the demo thesis, and by an install test from GitHub.
 
@@ -31,7 +31,7 @@ Both are Agent Skills (`skills/supervisor/SKILL.md`, `skills/progress/SKILL.md`)
 
 ## 3. Decisions to settle
 
-Each has a recommendation.
+Each had a recommendation. All eight were settled on 2026-12-07 with their recommendations, as D37–D44.
 
 1. **The skill's name.** Recommended: `supervisor` (`/thesis:supervisor`), as in design section 7. It covers emails, messages and comments as well as meetings, which `meeting` does not. Section 8's `/thesis:meeting` is corrected. Students can still say "the supervisor said …" and the skill starts from that.
 2. **One record per exchange, in one folder.** Recommended: `log/meetings/YYYY-MM-DD-<slug>.md` for every exchange with the supervisor, whatever the channel, with fixed fields:
