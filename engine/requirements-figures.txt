@@ -1,0 +1,5 @@
+# Optional (D55): only the students' figure scripts need these; the kit's engine does not.
+# The `doctor` skill checks them and installs them only after the students agree:
+#   py -m pip install --user -r engine/requirements-figures.txt
+matplotlib>=3.8     # plots, saved as SVG with the style from `figures.py style`
+numpy>=1.26         # numbers for the plots
