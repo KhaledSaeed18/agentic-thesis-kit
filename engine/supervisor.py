@@ -702,7 +702,7 @@ class Workspace:
         rules.append(Rule(rid, text, ", ".join(s.strip() for s in applies.split(",")), check.strip(), src,
                           "active", 0))
         f.write(rules)
-        self.log(f"Rule {rid} added ({self.rel(f.path)}), from {src}: {text}")
+        self.log(f"Rule {rid} added (`{self.rel(f.path)}`), from {src}: {text}")
         self.out(f"added {rid} to {self.rel(f.path)}")
         for line in self.settings_notes([rules[-1]]):
             self.out(f"  note: {line}")
@@ -725,7 +725,7 @@ class Workspace:
         old.status = f"replaced by {new_id} ({when})"
         rules.append(Rule(new_id, " ".join(text.split()), applies, check, src, "active", 0))
         f.write(rules)
-        self.log(f"Rule {old.id} replaced by {new_id} ({self.rel(f.path)}), from {src}: {text}")
+        self.log(f"Rule {old.id} replaced by {new_id} (`{self.rel(f.path)}`), from {src}: {text}")
         self.out(f"{old.id} replaced by {new_id} in {self.rel(f.path)}")
         for line in self.settings_notes([rules[-1]]):
             self.out(f"  note: {line}")
@@ -742,7 +742,7 @@ class Workspace:
         src = self.source_for(source, f is self.project)
         old.status = f"withdrawn ({self.source_date(src).isoformat()}, {src})"
         f.write(rules)
-        self.log(f"Rule {old.id} withdrawn ({self.rel(f.path)}), from {src}.")
+        self.log(f"Rule {old.id} withdrawn (`{self.rel(f.path)}`), from {src}.")
         self.out(f"withdrew {old.id} in {self.rel(f.path)}")
         return 0
 
@@ -1055,8 +1055,10 @@ class Workspace:
     def week_facts(self, week: str | None = None) -> tuple[str, dt.date, dt.date, dict]:
         wk, start, end = week_range(week, self.today)
         within = (lambda d: d is not None and start <= d <= end)
-        facts = {"done": [], "meetings": [], "open": [], "next": []}
-        # the workspace log
+        facts = {"done": [], "meetings": [], "open": []}
+        q_added: dict[str, dt.date] = {}
+        # the workspace log. Lines this engine wrote about records and rules are left out:
+        # the records and rules themselves are listed below.
         logp = self.paths["log"] / "CHANGELOG.md"
         if logp.exists():
             day = None
@@ -1064,8 +1066,17 @@ class Workspace:
                 m = re.match(r"^##\s+(\d{4}-\d{2}-\d{2})\s*$", ln)
                 if m:
                     day = parse_date(m.group(1))
-                elif within(day) and re.match(r"^\s*[-*]\s+", ln):
-                    facts["done"].append(f"{ln.strip()[2:].strip()} (log/CHANGELOG.md, {day})")
+                    continue
+                if not re.match(r"^\s*[-*]\s+", ln):
+                    continue
+                text = ln.strip()[2:].strip()
+                mq = re.match(r"^Question (Q\d+) added\b", text)
+                if mq and day:
+                    q_added.setdefault(mq.group(1).upper(), day)
+                if not within(day) or re.match(r"^(Record of the exchange|Rule [SJ]\d+ )", text):
+                    continue
+                kind = "meetings" if re.match(r"^(Question Q\d+|Kept |thesis\.yaml set for rule)", text) else "done"
+                facts[kind].append(f"{text} (log/CHANGELOG.md, {day})")
         # git
         if (self.root / ".git").exists():
             try:
@@ -1119,18 +1130,31 @@ class Workspace:
             m = REPLACED.match(r.status.strip()) or WITHDRAWN.match(r.status.strip())
             if m and within(parse_date(m.groups()[-1])):
                 facts["meetings"].append(f"rule {r.id} {r.status}")
-        # questions and actions
+        # questions and actions, as they stood at the end of the week
         for q in self.questions.read():
-            if q.status == "answered" and within(self.source_date(q.answer)):
+            answered = self.source_date(q.answer) if q.status == "answered" and self.record_path(q.answer) else None
+            if within(answered):
                 facts["meetings"].append(f"question {q.id} answered in {q.answer}: {q.text}")
-            if q.status in ("open", "asked"):
-                facts["open"].append(f"question {q.id} ({q.status}): {q.text}")
+            added = q_added.get(q.id.upper())
+            existed = added is None or added <= end
+            still_open = q.status in ("open", "asked") or (answered is not None and answered > end)
+            if existed and still_open:
+                asked = self.source_date(q.asked) if q.asked and self.record_path(q.asked) else None
+                state = "asked" if asked and asked <= end else "open"
+                facts["open"].append(f"question {q.id} ({state}): {q.text}")
         for r in recs:
+            if r.date and r.date > end:
+                continue
             for _, c in r.actions:
-                if not action_done(c):
-                    facts["open"].append(f"action from {r.name}: {c[0]} (who: {c[1] or '?'}; by: {c[2] or '?'})")
-                elif within(parse_date(DATE.search(c[3]).group(1)) if DATE.search(c[3]) else None):
+                m = DATE.search(c[3])
+                done_on = parse_date(m.group(1)) if m else None
+                if within(done_on):
                     facts["done"].append(f"action from {r.name} done: {c[0]} (`{self.rel(r.path)}`)")
+                elif not action_done(c) or (done_on and done_on > end):
+                    due = parse_date(c[2])
+                    late = " LATE" if due and due < end else ""
+                    facts["open"].append(f"action from {r.name}: {c[0]} (who: {c[1] or '?'}; by: {c[2] or '?'})"
+                                         + late)
         return wk, start, end, facts
 
     def progress(self, week: str | None = None, write: bool = False) -> int:

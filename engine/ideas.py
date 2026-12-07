@@ -457,7 +457,7 @@ class Workspace:
         row = cat.find(key=key)
         if row is None:
             return None
-        names = [a.strip() for a in row["authors"].split(";") if a.strip()]
+        names = [rec.drop_title(a) for a in row["authors"].split(";") if a.strip()]   # older rows kept "Dr."
         if not names:
             who = "(no authors)"
         elif len(names) == 1:

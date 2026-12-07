@@ -146,10 +146,19 @@ def venue_words(s: str) -> set[str]:
     return {w for w in s.split() if w not in drop and not w.isdigit() and len(w) > 1}
 
 
+def drop_title(name: str) -> str:
+    """'Dr. Jane Roe' -> 'Jane Roe': a person's name loses a leading title (Dr., Prof.).
+    An organisation's name is kept whole ('Dr. Ambedkar University')."""
+    name = clean(name)
+    if set(re.findall(r"[a-z]+", name.lower())) & ORG_WORDS:
+        return name
+    return HONORIFIC.sub("", name).strip() or name
+
+
 def split_name(full: str) -> dict:
     """'Ali A. Ghorbani' -> {family: Ghorbani, given: Ali A.}. Used for arXiv and
-    OpenAlex, which give names in one string."""
-    full = clean(full)
+    OpenAlex, which give names in one string. A leading title (Dr., Prof.) is dropped."""
+    full = drop_title(full)
     if "," in full:
         family, given = [x.strip() for x in full.split(",", 1)]
         return {"family": family, "given": given}
@@ -177,9 +186,10 @@ def _people(lst) -> list[dict]:
     out = []
     for a in lst or []:
         if a.get("family"):
-            out.append({"family": clean(a["family"]), "given": clean(a.get("given", ""))})
+            given = clean(a.get("given", ""))      # a whole name in the family field may start with a title
+            out.append({"family": clean(a["family"]) if given else drop_title(a["family"]), "given": given})
         elif a.get("name") or a.get("literal"):
-            out.append({"literal": clean(a.get("name") or a.get("literal"))})
+            out.append({"literal": drop_title(a.get("name") or a.get("literal"))})
     return out
 
 
@@ -247,7 +257,7 @@ def from_datacite(a: dict) -> dict:
     titles = a.get("titles") or []
     r["title"] = clean(titles[0].get("title")) if titles else ""
     r["authors"] = [{"family": clean(c["familyName"]), "given": clean(c.get("givenName", ""))}
-                    if c.get("familyName") else {"literal": clean(c.get("name"))} for c in a.get("creators") or []]
+                    if c.get("familyName") else {"literal": drop_title(c.get("name"))} for c in a.get("creators") or []]
     r["year"] = int(a["publicationYear"]) if a.get("publicationYear") else None
     pub = a.get("publisher")
     r["publisher"] = clean(pub.get("name") if isinstance(pub, dict) else pub) or None

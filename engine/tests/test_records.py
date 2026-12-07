@@ -148,6 +148,18 @@ class Keys(unittest.TestCase):
         r["authors"] = [{"family": "van der Berg", "given": "Anna"}]
         self.assertEqual(rec.make_key(r, set()), "vanderberg2026behavioral")
 
+    def test_titles_are_dropped_from_names(self):
+        """A reference line never shows "Dr." (a v0.3 follow-up); an organisation keeps its name."""
+        self.assertEqual(rec.drop_title("Dr. Jane Q. Doe"), "Jane Q. Doe")
+        self.assertEqual(rec.drop_title("Prof. Dr. Jane Doe"), "Jane Doe")
+        self.assertEqual(rec.drop_title("Dr. Ambedkar University"), "Dr. Ambedkar University")
+        self.assertEqual(rec.drop_title("Dr."), "Dr.")
+        self.assertEqual(rec.split_name("Dr. Ali A. Ghorbani"), {"family": "Ghorbani", "given": "Ali A."})
+        self.assertEqual(rec._people([{"literal": "Dr. Jane Doe"}, {"family": "Dr. John Roe", "given": ""},
+                                      {"family": "Drake", "given": "Dr."}]),
+                         [{"literal": "Jane Doe"}, {"family": "John Roe", "given": ""},
+                          {"family": "Drake", "given": "Dr."}])
+
 
 class BibTeX(unittest.TestCase):
     def round_trip(self, r: dict, key: str) -> dict:

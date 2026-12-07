@@ -306,6 +306,28 @@ class Progress(Base):
         self.assertIn("gives no evidence: - Worked hard on things.", out)
         self.assertNotIn("Drafted Section 1.2", out)
 
+    def test_a_past_week_shows_things_as_they_stood(self):
+        early = sup.open_workspace(self.root, out=self.lines.append, today=dt.date(2026, 11, 25))   # 2026-W48
+        early.question("add", text="Asked in week 48?")
+        p = self.record("Old meeting", "2026-11-24", points=["x → no rule"],
+                        actions=[("Due in week 48", "both", "2026-11-27", "2026-12-02"),
+                                 ("Due later", "both", "2026-12-20", "no")])
+        later = self.record("Answer", "2026-12-02", points=["Yes. → Q1"], actions=[("Added in week 49", "A", "", "no")])
+        self.ws.question("answer", "Q1", record=later.stem)
+        self.ws.question("add", text="Added in week 49?")
+        facts = self.ws.week_facts("2026-W48")[3]
+        opened = "\n".join(facts["open"])
+        self.assertIn("question Q1 (open): Asked in week 48?", opened)
+        self.assertNotIn("Q2", opened)                                   # added after the week
+        self.assertIn("Due in week 48 (who: both; by: 2026-11-27) LATE", opened)   # done only in week 49
+        self.assertIn("Due later", opened)
+        self.assertNotIn("Added in week 49", opened)
+        self.assertFalse(any("Record of the exchange" in f for f in facts["done"]))
+        w49 = self.ws.week_facts("2026-W49")[3]
+        self.assertTrue(any("action from 2026-11-24-old-meeting done: Due in week 48" in f for f in w49["done"]))
+        self.assertTrue(any(f.startswith("question Q1 answered in 2026-12-02-answer") for f in w49["meetings"]))
+        self.assertTrue(any(f.startswith("Question Q2 added") for f in w49["meetings"]))
+
     def test_git_commits_are_facts(self):
         try:
             subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
@@ -371,6 +393,34 @@ class Update(Base):
         self.assertIn("supervisor: 1 record, last 2026-12-01 (meeting): First review", out)
         self.assertIn("rules: 1 active (1 checked by people)", out)
         self.assertIn("actions not done: 1", out)
+
+
+class Demo(unittest.TestCase):
+    """The demo thesis's fictional records, rules, questions and summary pass the check, offline."""
+
+    def test_demo_supervisor_layer(self):
+        import shutil
+        demo = KIT / "examples" / "demo-thesis"
+        if not (demo / "log" / "meetings").exists():
+            self.skipTest("the demo has no records yet")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for sub in ("rules", "log", "drafts", "sources", "ideas", "notes"):
+                if (demo / sub).exists():
+                    shutil.copytree(demo / sub, root / sub, ignore=shutil.ignore_patterns("papers"))
+            (root / "thesis.yaml").write_text(THESIS_YAML, encoding="utf-8")
+            lines = []
+            ws = sup.open_workspace(root, out=lines.append, today=dt.date(2026, 12, 7))
+            self.assertEqual(ws.check(), 1)                                 # S5's setting is not applied yet
+            self.assertIn("S5 wants `report.table_design.style = Grid Table 4 - Accent 1`", "\n".join(lines))
+            ws.apply("S5")
+            lines.clear()
+            self.assertEqual(ws.check(), 0, "\n".join(lines))
+            self.assertIn("records: 3; rules: 6 (5 active); questions: 3 (1 open); progress summaries: 1",
+                          "\n".join(lines))
+            facts = ws.week_facts("2026-W49")[3]
+            self.assertEqual(len(facts["open"]), 2)
+            self.assertTrue(any("14 literature searches" in f for f in facts["done"]))
 
 
 class Guard(unittest.TestCase):
