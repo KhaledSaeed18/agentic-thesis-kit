@@ -25,6 +25,10 @@ The kit's `ideate` and `proposal` skills read two blocks of `pack.yaml`:
 
 The kit's `progress` skill reads **`progress:`**: the period (a week), how often the students meet the supervisor (weekly, from the guide) and how progress is graded (30% of CENG695A, from the guide). The guide gives no format for a progress report, so the block says `official: false` and gives the kit's default sections: done, meetings and rules, open questions and actions, next, blocked. A format the supervisor gives wins over it.
 
+## Figures
+
+The kit's `figures` skill reads **`figures:`**: the font (Times New Roman, the template's body font), the smallest text size in a figure at its placed size (8 pt), the minimum resolution of a photo or screenshot at its placed width (300 dpi) and the format for each kind of figure (SVG for plots and diagrams, PNG for photos and screenshots). Only the font comes from the template, so the block says `official: false`. The template's own figure rules (centred, caption below, numbered by chapter, cited in the text) are T8, T10 and T11 in `rules.md`.
+
 ## Where the template comes from
 
 `template.docx` is the thesis template of the CCE program at LIU, as shared by the thesis coordinator in the program's thesis Classroom at the start of Part A (2025–2026 cohort). It is included byte for byte, so that students can start without looking for the file. Its SHA-256 is:

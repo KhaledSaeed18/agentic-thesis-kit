@@ -154,3 +154,12 @@ progress:
     - Open questions and actions
     - Next
     - Blocked
+
+# What the figures skill reads (D52). The template gives the body font; the rest is the kit's default.
+figures:
+  font: Times New Roman
+  min_text_pt: 8
+  min_dpi: 300
+  formats: {plot: svg, diagram: svg, photo: png, screenshot: png}
+  official: false
+  note: The template sets Times New Roman 12 pt for the text and centres figures with the caption below (T8); it gives no rule for the figures' own text, resolution or format, so those are the kit's defaults.
