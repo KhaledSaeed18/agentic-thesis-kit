@@ -378,7 +378,9 @@ def comments_and_changes(doc) -> list[dict]:
 # Tables: kept whole, and the optional table design (workspace settings)
 # --------------------------------------------------------------------------
 def apply_table_settings(t, report: dict) -> None:
-    """Apply the workspace's table settings to a new table:
+    """Apply the workspace's table settings to a chapter table:
+    - the first row is the table's header row (Word's "Repeat as header row"), which
+      screen readers announce with each cell and Word repeats on a new page;
     - table_design: a Word built-in table style and its options, as Word's Table
       Design gallery applies it (a supervisor or project choice, never the pack's);
     - keep_tables_whole: rows never break across pages, and every row but the
@@ -397,11 +399,16 @@ def apply_table_settings(t, report: dict) -> None:
         t.Rows.AllowBreakAcrossPages = False
         for r in range(1, t.Rows.Count):
             t.Rows(r).Range.ParagraphFormat.KeepWithNext = True
+    if t.Rows.Count > 1:
+        t.Rows(1).HeadingFormat = True
 
 
 def table_problems(t, report: dict) -> list[str]:
     """How a chapter table differs from the workspace's table settings."""
     out = []
+    if t.Rows.Count > 1 and not t.Rows(1).HeadingFormat:
+        out.append("its first row is not marked as a header row (Repeat as header row), which screen readers "
+                   "need; `word.py tables` sets it")
     design = report.get("table_design")
     if design:
         name = t.Style.NameLocal if t.Style else None

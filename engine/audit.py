@@ -282,6 +282,39 @@ def classify(orig: list[dict], cur: list[dict], generated: set[str]) -> list[dic
     return removed
 
 
+def chapter_tables(proj: Project, ws, doc) -> list[tuple[int, object, str]]:
+    """The document's chapter tables: each table right after a table caption that is
+    not the template's own sample. Returns (number in the document, table, caption)."""
+    ref_doc = ws.open(wl.make_test_copy(proj, "_tables_reference_template"), read_only=True)
+    st = proj.styles(doc)
+    cur = collect_paragraphs(doc)
+    classify(collect_paragraphs(ref_doc), cur, st.generated)
+    ws.close(ref_doc)
+    by_start = {p["start"]: p for p in cur}
+    out = []
+    for k in range(1, doc.Tables.Count + 1):
+        t = doc.Tables(k)
+        before = doc.Range(t.Range.Start - 1, t.Range.Start - 1).Paragraphs(1)
+        cap = by_start.get(before.Range.Start)
+        if (cap is not None and cap["kind"] != "template"
+                and base_name(before.Style.NameLocal) == st.table_caption):
+            out.append((k, t, short(wl.para_text(before), 60)))
+    return out
+
+
+def set_chapter_tables(proj: Project, ws, doc) -> list[str]:
+    """Apply the workspace's table settings to every chapter table (a header row, the
+    table design, kept whole). Returns one line per table."""
+    lines = []
+    for k, t, cap in chapter_tables(proj, ws, doc):
+        before = wl.table_problems(t, proj.report)
+        wl.apply_table_settings(t, proj.report)
+        after = wl.table_problems(t, proj.report)
+        state = "already as set" if not before else f"set ({len(before)} setting(s) fixed)"
+        lines.append(f"table {k} ({cap!r}): {state}" + (f"; STILL: {'; '.join(after)}" if after else ""))
+    return lines
+
+
 def wildcard_word(word: str) -> str:
     """'Figure' -> '<[Ff]igure' for Word's wildcard Find (start of a word)."""
     return f"<[{word[0].upper()}{word[0].lower()}]{re.escape(word[1:])}"

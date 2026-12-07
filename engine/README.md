@@ -57,6 +57,7 @@ py engine/word.py update [PATH]                         # every field, the conte
 py engine/word.py place DRAFT --chapter N [PATH] [--replace-placed] [--dry-run]
 py engine/word.py cite --para N --after "TEXT" KEY [KEY ...] [--path PATH]
 py engine/word.py sync-refs [PATH]                      # the list in order of first citation, then update
+py engine/word.py tables [PATH]                         # chapter tables: header row, table design, kept whole
 py engine/word.py sort-cites [PATH]                     # every citation group ascending, then update
 py engine/word.py audit [PATH] [--out FILE]
 py engine/word.py xrefs [PATH] [--out FILE]
@@ -81,7 +82,7 @@ It aligns the document's paragraphs with the template's (by style and text, with
 | 1 | Every style's definition, styles added or removed, page setup, headers and footers, document settings |
 | 2 | Each new or edited paragraph uses a style the profile allows; the profile's `never` styles are named with the reason |
 | 3–4 | The profile's justified styles are justified; no direct paragraph or font formatting on top of the style (bold and italic are warnings). Keeping a table's caption and rows together is allowed when the workspace keeps tables whole |
-| 4b | Chapter tables follow the workspace's table settings (kept whole; the optional table design) |
+| 4b | Chapter tables follow the workspace's table settings: the first row marked as the header row, kept whole, and the optional table design (if not: `tables`) |
 | 5 | The heading outline with Word's numbers, skipped levels, typed heading numbers, headings in capitals, fake headings |
 | 6 | Highlighted text: expected in unchanged template placeholders, a violation in new text |
 | 7 | Fields showing "Error!": the template's own expected ones are listed as expected |

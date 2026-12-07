@@ -11,6 +11,7 @@ or pass --workspace PATH. PATH arguments default to the workspace's report.
     py engine/word.py place DRAFT --chapter N [PATH] [--replace-placed] [--dry-run]
     py engine/word.py cite --para N --after TEXT KEY [KEY ...] [--path PATH]
     py engine/word.py sync-refs [PATH]                      # rebuild the reference list, then update
+    py engine/word.py tables [PATH]                         # chapter tables: header row, design, kept whole
     py engine/word.py sort-cites [PATH]                     # citation groups ascending, then update
     py engine/word.py audit [PATH] [--out FILE]             # read-only, see audit.py
     py engine/word.py xrefs [PATH] [--out FILE]             # read-only link check, see xrefs.py
@@ -175,6 +176,18 @@ def cmd_cite(proj, a) -> int:
         for e in res["errors"]:
             print(f"  Error! field: {{{e['code']}}}")
     return 0
+
+
+def cmd_tables(proj, a) -> int:
+    """Apply the workspace's table settings to every chapter table: the header row, the
+    table design and keeping tables whole. The template's own sample tables are left alone."""
+    import audit
+    with wl.edit(proj, doc_path(proj, a), visible=not a.hidden) as (ws, doc):
+        lines = audit.set_chapter_tables(proj, ws, doc)
+        for line in lines:
+            print(f"  {line}")
+        print(f"{len(lines)} chapter table(s) checked and set to the workspace's table settings")
+    return 1 if any("STILL:" in line for line in lines) else 0
 
 
 def cmd_sync_refs(proj, a) -> int:
@@ -361,6 +374,11 @@ def main() -> int:
         s.add_argument("path", nargs="?")
         s.add_argument("--out")
         s.set_defaults(fn=fn)
+
+    s = sub.add_parser("tables", help="set every chapter table to the workspace's table settings "
+                                      "(header row, table design, kept whole)")
+    s.add_argument("path", nargs="?")
+    s.set_defaults(fn=cmd_tables)
 
     s = sub.add_parser("check", help="audit and link check together; both must pass")
     s.add_argument("path", nargs="?")

@@ -310,6 +310,9 @@ def t9_place(proj, visible):
               and wl.style_name(rng.InlineShapes(1).Range.Paragraphs(1)) == st.figure, str(rng.InlineShapes.Count))
         check("chapter 1: one table of 3 rows and 2 columns", rng.Tables.Count == 1
               and rng.Tables(1).Rows.Count == 3 and rng.Tables(1).Columns.Count == 2, str(rng.Tables.Count))
+        check("chapter 1: the table's first row is marked as its header row",
+              rng.Tables.Count == 1 and bool(rng.Tables(1).Rows(1).HeadingFormat)
+              and not rng.Tables(1).Rows(2).HeadingFormat)
         caps = [p for p in ch1 if wl.style_name(p) in st.captions]
         check("chapter 1: the picture's alternative text comes from its sidecar",
               rng.InlineShapes.Count == 1 and rng.InlineShapes(1).AlternativeText
@@ -346,6 +349,20 @@ def t9_place(proj, visible):
     text, code = xrefs.run_check(proj, c)
     (proj.test_dir / "st_place_xrefs.txt").write_text(text, encoding="utf-8")
     check("the link check passes the placed copy", code == 0, text.split("## Violations")[-1].strip()[:400])
+    # A table placed by an older kit has no header row: the audit flags it, `tables` sets it.
+    old = wl.make_test_copy(proj, "st_place_old_table", c)
+    with wl.edit(proj, old, visible=visible) as (ws, doc):
+        h, nxt = place_draft.chapter_bounds(proj, doc, 1)
+        doc.Range(doc.Paragraphs(h).Range.End, doc.Paragraphs(nxt).Range.Start).Tables(1).Rows(1).HeadingFormat = False
+    text, code = audit.run_audit(proj, old)
+    check("the audit flags a chapter table with no header row", code != 0 and "not marked as a header row" in text,
+          violations(text))
+    with wl.edit(proj, old, visible=visible) as (ws, doc):
+        lines = audit.set_chapter_tables(proj, ws, doc)
+    check("tables: sets the one chapter table and leaves the template's samples alone",
+          len(lines) == 1 and "set (" in lines[0] and "STILL" not in lines[0], str(lines))
+    text, code = audit.run_audit(proj, old)
+    check("the audit passes once the header row is set", code == 0, violations(text))
     h0 = wl.sha256(c)
     try:
         place_draft.place(proj, c, d1, 1, visible)

@@ -42,6 +42,7 @@ Before anything: run `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --fo
 | Add a citation after some text | `WORD cite --para N --after "TEXT" KEY [KEY ...] [--path PATH]` (the key must be in the bib) |
 | Rebuild the reference list (order of first citation) | `WORD sync-refs [PATH]` |
 | Put citation groups in ascending order | `WORD sort-cites [PATH]` |
+| Set every chapter table to the workspace's table settings (header row, table design, kept whole), for example when the audit reports a table placed by an older kit or the table design changed | `WORD tables [PATH]` |
 | Update every field, the contents and the lists | `WORD update [PATH]` |
 | PDF of some pages | `WORD pdf OUT.pdf [PATH] --pages 12-15 [--png DIR]` (physical pages, counted from the title page) |
 
