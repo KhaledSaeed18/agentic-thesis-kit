@@ -42,3 +42,4 @@ IDs are never renumbered or reused.
 | P7 | References found with an AI tool are verified in a database before use. | MCCE thesis guide | `write` skill (verification step) |
 | P8 | For the first meeting, the students bring three candidate topics, each with the ten most cited papers of the last five years and a one-page summary: problem, gap, ML method, data and a preliminary approach. | MCCE thesis guide (first meeting) | `ideas.py check` |
 | P9 | A candidate topic passes the topic checks: AI at its core; data, a simulator or hardware available; a clear baseline; a gap named in recent papers; doable by two students in about seven months. | MCCE thesis guide (topic checks) | `ideas.py check` (each check scored, with evidence); people |
+| P10 | The students meet their supervisor weekly, and weekly progress is 30% of the CENG695A grade. | MCCE thesis guide | `progress` skill (a weekly summary with evidence); `supervisor` skill (a record per meeting) |

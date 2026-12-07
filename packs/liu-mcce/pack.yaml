@@ -137,3 +137,20 @@ proposal:
     - Plan across Parts A and B
     - Risks
     - References
+
+# What the progress and supervisor skills read (D42). The public guide says the
+# students meet their supervisor weekly and that weekly progress is 30% of
+# Part A's grade (facts, parts.A.grading); it gives no format for a progress
+# report, so the sections are the kit's default.
+progress:
+  period: week
+  meetings: weekly
+  graded: "Weekly progress, 30% of the CENG695A grade"
+  official: false
+  note: The program gives no progress-report format; these are the kit's default sections. Follow the supervisor's format if they give one.
+  sections:
+    - Done
+    - Meetings and rules
+    - Open questions and actions
+    - Next
+    - Blocked

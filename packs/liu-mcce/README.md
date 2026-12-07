@@ -8,7 +8,7 @@ This pack is part of agentic-thesis-kit, an independent project. It is not an of
 
 | File | What it holds |
 |---|---|
-| `pack.yaml` | The program: courses, parts, deliverables, grading, chapters per part, topic domains and checks, what the first supervisor meeting needs, and the proposal's sections. Taken only from the public MCCE thesis guide, <https://mcce.khaledsaeed.tech/thesis> (read 2026-12-06). |
+| `pack.yaml` | The program: courses, parts, deliverables, grading, chapters per part, topic domains and checks, what the first supervisor meeting needs, the proposal's sections, and the weekly progress summary's sections. Taken only from the public MCCE thesis guide, <https://mcce.khaledsaeed.tech/thesis> (read 2026-12-06). |
 | `rules.md` | The template's rules (T) and the program's rules (P), each with an ID and a source. |
 | `templates/cce-2025-2026/template.docx` | The CCE 2025–2026 Word template, unchanged. |
 | `templates/cce-2025-2026/profile.yaml` | What the kit's engine needs to know about the template: styles, captions, chapters, page setup, and the file's SHA-256. |
@@ -20,6 +20,10 @@ The kit's `ideate` and `proposal` skills read two blocks of `pack.yaml`:
 
 - **`topic:`** The requirement (AI at the core, rule P5), the five topic checks each candidate is scored against (P9), the nine program courses as domains, and what the first meeting needs (P8): `shortlist` (three candidates get a one-page summary), `summary` (its sections: problem, gap, ML method, data, preliminary approach) and `most_cited` (each summary lists the ten most cited papers of the last five years).
 - **`proposal:`** The public guide names no proposal document: Part A's first deliverable is the topic agreed with the supervisor (P3). So the block says `official: false` and gives the kit's default sections, with the plan across Parts A and B. A format the supervisor gives wins over it.
+
+## Progress
+
+The kit's `progress` skill reads **`progress:`**: the period (a week), how often the students meet the supervisor (weekly, from the guide) and how progress is graded (30% of CENG695A, from the guide). The guide gives no format for a progress report, so the block says `official: false` and gives the kit's default sections: done, meetings and rules, open questions and actions, next, blocked. A format the supervisor gives wins over it.
 
 ## Where the template comes from
 
