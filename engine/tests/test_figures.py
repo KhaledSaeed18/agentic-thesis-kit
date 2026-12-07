@@ -163,6 +163,14 @@ class Import(Base):
         self.draft("Nothing placed.")
         self.assertIn("loose.svg is in no draft", self.check()[1])
 
+    def test_the_drafts_readme_is_no_draft(self):
+        import kit
+        (self.root / "drafts" / "README.md").write_text(kit.DRAFTS_README, encoding="utf-8")
+        self.assertIn("[FIGURE", kit.DRAFTS_README)
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("README", out)
+
 
 if __name__ == "__main__":
     unittest.main()

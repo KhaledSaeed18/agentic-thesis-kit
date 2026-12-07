@@ -357,7 +357,7 @@ class Figures:
     def placed(self) -> list[tuple[Path, int, str, str, float | None]]:
         d = self.ws.paths.get("drafts") or (self.root / "drafts")
         out = []
-        for p in sorted(d.glob("*.md")) if d.exists() else []:
+        for p in (sorted(x for x in d.glob("*.md") if x.name.lower() != "readme.md") if d.exists() else []):
             in_comment = False
             for i, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
                 s = ln.strip()

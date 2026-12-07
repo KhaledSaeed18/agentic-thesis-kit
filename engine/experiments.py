@@ -634,7 +634,7 @@ class Experiments:
     # ------------------------------------------------ check
     def drafts(self) -> list[Path]:
         d = self.ws.paths.get("drafts") or (self.root / "drafts")
-        return sorted(d.glob("*.md")) if d.exists() else []
+        return sorted(p for p in d.glob("*.md") if p.name.lower() != "readme.md") if d.exists() else []
 
     def check_drafts(self, problems: list, notes: list) -> int:
         n = 0
