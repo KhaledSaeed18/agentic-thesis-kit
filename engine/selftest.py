@@ -26,6 +26,8 @@ Checks:
     headings, a figure, a table, citations, cross-references across chapters
     and abbreviations; then the audit and the link check pass, and placing
     over a placed chapter is refused
+10. comments: a comment and a tracked insertion, made through Word on a copy,
+    are listed with their heading and page, and reading changes nothing
 """
 from __future__ import annotations
 
@@ -345,8 +347,41 @@ def t9_place(proj, visible):
     check("the refused placement left the file unchanged", wl.sha256(c) == h0)
 
 
+def t10_comments(proj, visible):
+    """A copy with one comment and one tracked insertion, made through Word, is read back
+    by comments_and_changes() with its heading, and reading changes nothing."""
+    c = wl.make_test_copy(proj, "st_comments")
+    anchor = proj.profile.need("selftest.intro_anchor")
+    with wl.edit(proj, c, visible=visible) as (ws, doc):
+        i = wl.find_paragraphs(doc, anchor, "startswith")
+        check("comments test setup: the introduction anchor is found once", len(i) == 1, str(i))
+        p = doc.Paragraphs(i[0])
+        want_heading = wl.heading_above(p.Range)
+        doc.Comments.Add(wl.content_range(p), "Shorten this paragraph.")
+        doc.TrackRevisions = True
+        r = wl.content_range(p)
+        r.Collapse(1)                                   # wdCollapseStart
+        r.InsertAfter("Inserted words. ")
+        doc.TrackRevisions = False
+    h0 = wl.sha256(c)
+    with wl.WordSession(proj, visible=visible) as ws:
+        doc = ws.open(c, read_only=True)
+        items = wl.comments_and_changes(doc)
+    kinds = [x["kind"] for x in items]
+    com = next((x for x in items if x["kind"] == "comment"), {})
+    ins = next((x for x in items if x["kind"] == "insertion"), {})
+    check("comments: one comment and one tracked insertion are listed", kinds.count("comment") == 1
+          and kinds.count("insertion") == 1, str(kinds))
+    check("comments: the comment's text, the text it is on and its heading", com.get("text") ==
+          "Shorten this paragraph." and anchor in com.get("on", "") and com.get("heading") == want_heading
+          and want_heading != "(before the first heading)", f"{com} / heading {want_heading!r}")
+    check("comments: the insertion's text and page", ins.get("text") == "Inserted words." and ins.get("page", 0) > 0,
+          str(ins))
+    check("comments: reading the file changed nothing", wl.sha256(c) == h0)
+
+
 TESTS_IN_ORDER = [t1_guards, t2_replace, t3_update, t4_pdf, t5_audit_clean, t6_audit_broken, t7_cite, t8_sort,
-                  t9_place]
+                  t9_place, t10_comments]
 
 
 def main() -> int:

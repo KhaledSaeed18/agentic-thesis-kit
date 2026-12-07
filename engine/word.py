@@ -17,6 +17,7 @@ or pass --workspace PATH. PATH arguments default to the workspace's report.
     py engine/word.py check [PATH]                          # audit + xrefs, both must pass
     py engine/word.py pdf OUT.pdf [PATH] [--pages 1-3 | --chapter N] [--png DIR]
     py engine/word.py text OUT.txt [PATH]                   # main text, read-only (overlap check)
+    py engine/word.py comments FILE [--out FILE]            # comments and tracked changes, read-only
     py engine/word.py snapshot --label ch1                  # dated read-only copy of the report
 
 Every command checks the template's hash before and after, uses a Word
@@ -130,6 +131,36 @@ def cmd_text(proj, a) -> int:
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(text, encoding="utf-8")
     print(f"[text] {len(text.split())} words -> {a.out}")
+    return 0
+
+
+def cmd_comments(proj, a) -> int:
+    """List a Word file's comments and tracked changes, read-only (D41): for a report the
+    supervisor sent back. Nothing is accepted or rejected; the file is never saved."""
+    path = arg_path(proj, a.file)
+    before = wl.sha256(path)
+    with wl.WordSession(proj, visible=not a.hidden) as ws:
+        doc = ws.open(path, read_only=True)
+        items = wl.comments_and_changes(doc)
+    if wl.sha256(path) != before:
+        raise RuntimeError(f"{path.name} changed while it was read; restore it")
+    n_c = sum(1 for x in items if x["kind"] == "comment")
+    lines = [f"# Comments and tracked changes in {path.name}", "",
+             f"{n_c} comment(s), {len(items) - n_c} tracked change(s); sha256 {before}. Read through Word; "
+             "nothing was accepted, rejected or saved.", "",
+             "| # | Kind | Under | Page | Who | Text | On |", "|---|---|---|---|---|---|---|"]
+    for k, x in enumerate(items, 1):
+        cells = [str(k), x["kind"], x["heading"], str(x["page"]), x["author"], x["text"][:300], x["on"][:120]]
+        lines.append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if a.out:
+        out = arg_path(proj, a.out)
+        if proj.is_protected(out) or "meetings" in out.parts and out.parent.name != "meetings":
+            raise PermissionError(f"{out} is in a read-only folder; write the list elsewhere (.cache/)")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8", newline="\n")
+        print(f"[comments] {len(items)} item(s) -> {out}")
     return 0
 
 
@@ -307,6 +338,11 @@ def main() -> int:
     s.add_argument("out")
     s.add_argument("path", nargs="?")
     s.set_defaults(fn=cmd_text)
+
+    s = sub.add_parser("comments", help="list a Word file's comments and tracked changes (read-only)")
+    s.add_argument("file")
+    s.add_argument("--out", help="also write the list here (for example .cache/comments.md)")
+    s.set_defaults(fn=cmd_comments)
 
     s = sub.add_parser("cite", help="cite .bib keys after a text in a paragraph, then sync and update")
     s.add_argument("--path")

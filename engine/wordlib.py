@@ -330,6 +330,51 @@ def replace_paragraph_text(doc, index: int, new_text: str, expect_old: str | Non
 
 
 # --------------------------------------------------------------------------
+# Comments and tracked changes in a returned report (read-only, D41)
+# --------------------------------------------------------------------------
+REVISION_KINDS = {1: "insertion", 2: "deletion", 3: "formatting", 4: "numbering", 5: "field display",
+                  6: "reconcile", 7: "conflict", 8: "style", 9: "replacement", 10: "paragraph formatting",
+                  11: "table formatting", 12: "section formatting", 13: "style definition", 14: "moved from",
+                  15: "moved to", 16: "cell inserted", 17: "cell deleted", 18: "cells merged"}
+wdOutlineLevelBodyText = 10
+wdPageOfRange = 3                      # wdActiveEndPageNumber
+
+
+def heading_above(rng) -> str:
+    """The nearest heading at or above a range: its number and text ('2.3 Problem Statement')."""
+    p = rng.Paragraphs(1)
+    while p is not None:
+        if p.OutlineLevel < wdOutlineLevelBodyText:
+            num = p.Range.ListFormat.ListString or ""
+            return f"{num} {para_text(p).strip()}".strip()
+        p = p.Previous()
+    return "(before the first heading)"
+
+
+def clean(text: str) -> str:
+    return " ".join((text or "").replace("\r", " ").replace("\x07", " ").replace("\x0b", " ").split())
+
+
+def comments_and_changes(doc) -> list[dict]:
+    """Every comment and tracked change, in document order, with its heading and page.
+    Reads only: nothing is accepted, rejected or saved."""
+    out = []
+    for i in range(1, doc.Comments.Count + 1):
+        c = doc.Comments(i)
+        scope = c.Scope
+        out.append({"kind": "comment", "start": scope.Start, "author": c.Author, "text": clean(c.Range.Text),
+                    "on": clean(scope.Text), "heading": heading_above(scope),
+                    "page": scope.Information(wdPageOfRange)})
+    for i in range(1, doc.Revisions.Count + 1):
+        r = doc.Revisions(i)
+        rng = r.Range
+        out.append({"kind": REVISION_KINDS.get(r.Type, f"change type {r.Type}"), "start": rng.Start,
+                    "author": r.Author, "text": clean(rng.Text), "on": "", "heading": heading_above(rng),
+                    "page": rng.Information(wdPageOfRange)})
+    return sorted(out, key=lambda x: x["start"])
+
+
+# --------------------------------------------------------------------------
 # Tables: kept whole, and the optional table design (workspace settings)
 # --------------------------------------------------------------------------
 def apply_table_settings(t, report: dict) -> None:
