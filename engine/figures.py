@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
-from supervisor import open_workspace, sha256  # noqa: E402
+from supervisor import content_sha256, open_workspace  # noqa: E402
 
 KINDS = ("plot", "diagram", "photo", "screenshot", "adapted")
 PICTURES = (".svg", ".png", ".jpg", ".jpeg", ".emf", ".gif", ".bmp", ".tif", ".tiff")
@@ -142,7 +142,7 @@ def expand(root: Path, patterns: list[str]) -> dict:
     for pat in patterns:
         for p in sorted(root.glob(pat)):
             for f in ([p] if p.is_file() else sorted(x for x in p.rglob("*") if x.is_file())):
-                files[f.relative_to(root).as_posix()] = sha256(f)
+                files[f.relative_to(root).as_posix()] = content_sha256(f)
     return files
 
 
@@ -256,9 +256,9 @@ class Figures:
             return 1
         pic = made[0]
         missing = [p for p in patterns if not list(self.root.glob(p))]
-        data = {"figure": self.rel(pic), "sha256": sha256(pic), "kind": kind,
+        data = {"figure": self.rel(pic), "sha256": content_sha256(pic), "kind": kind,
                 "description": description or "(fill in: one sentence on what the figure shows)",
-                "script": {"path": self.rel(script), "sha256": sha256(script)},
+                "script": {"path": self.rel(script), "sha256": content_sha256(script)},
                 "inputs": {"patterns": patterns, "files": expand(self.root, patterns)},
                 "made": dt.datetime.now().isoformat(timespec="seconds"), "made_by": "figures.py make"}
         if kind == "adapted" or adapted_from or old.get("adapted_from"):
@@ -292,7 +292,7 @@ class Figures:
             for old in self.pictures(name):          # a new export may change the format
                 old.unlink()
             shutil.copy2(src, dest)
-        data = {"figure": self.rel(dest), "sha256": sha256(dest), "kind": kind, "description": description,
+        data = {"figure": self.rel(dest), "sha256": content_sha256(dest), "kind": kind, "description": description,
                 "drawn_by": drawn_by or "unknown", "imported": self.ws.today.isoformat(),
                 "made_by": "figures.py import"}
         if source:
@@ -303,7 +303,7 @@ class Figures:
             if s.resolve() != keep.resolve():
                 keep.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(s, keep)
-            data["source"] = {"path": self.rel(keep), "sha256": sha256(keep)}
+            data["source"] = {"path": self.rel(keep), "sha256": content_sha256(keep)}
         if kind == "adapted" or adapted_from:
             data["adapted_from"] = adapted_from or "(fill in: the source's bib key)"
             data["permission"] = permission or "not needed (redrawn and cited)"
@@ -325,14 +325,14 @@ class Figures:
     # ------------------------------------------------ checking
     def stale(self, pic: Path, side: dict) -> list[str]:
         why = []
-        if side.get("sha256") and sha256(pic) != side["sha256"]:
+        if side.get("sha256") and content_sha256(pic) != side["sha256"]:
             why.append("the picture changed after it was made or imported")
         s = side.get("script") or {}
         if s.get("path"):
             sp = self.root / s["path"]
             if not sp.exists():
                 why.append(f"its script {s['path']} is gone")
-            elif sha256(sp) != s.get("sha256"):
+            elif content_sha256(sp) != s.get("sha256"):
                 why.append(f"its script {s['path']} changed")
         inp = side.get("inputs") or {}
         if inp.get("patterns") is not None:
@@ -350,7 +350,7 @@ class Figures:
             sp = self.root / src["path"]
             if not sp.exists():
                 why.append(f"its editable source {src['path']} is gone")
-            elif sha256(sp) != src.get("sha256"):
+            elif content_sha256(sp) != src.get("sha256"):
                 why.append(f"its editable source {src['path']} changed: export it again and import it")
         return why
 

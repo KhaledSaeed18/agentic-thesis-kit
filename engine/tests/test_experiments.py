@@ -148,6 +148,7 @@ class Runs(Base):
         self.assertEqual(list(run.info["data"]), ["data/flows.csv"])
         self.assertIn("python", run.info["environment"])
         self.assertIn("running E1 test", (run.folder / "log.txt").read_text(encoding="utf-8"))
+        self.assertNotIn(b"\r\n", (run.folder / "log.txt").read_bytes())   # LF on every computer
         self.assertFalse(os.stat(run.folder / "run.yaml").st_mode & stat.S_IWRITE)
         self.assertEqual(self.run_(seed=1), 0)
         self.assertEqual(self.ex.runs()[1].name, "2026-12-10-e1-pca-s1-2")
@@ -324,6 +325,15 @@ class Helpers(unittest.TestCase):
         self.assertTrue(ex.same_cell("0.91 ± 0.01", "0.910 ± 0.010"))
         self.assertFalse(ex.same_cell("0.91", "0.910 ± 0.010"))
         self.assertTrue(ex.same_cell("3", "3"))
+
+    def test_content_hash_is_blind_to_line_endings(self):
+        with tempfile.TemporaryDirectory() as d:
+            lf, crlf, png = Path(d, "lf.svg"), Path(d, "crlf.svg"), Path(d, "a.png")
+            lf.write_bytes(b"<svg>\n<g/>\n</svg>\n")
+            crlf.write_bytes(b"<svg>\r\n<g/>\r\n</svg>\r\n")
+            self.assertEqual(sup.content_sha256(lf), sup.content_sha256(crlf))
+            png.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+            self.assertEqual(sup.content_sha256(png), sup.sha256(png))
 
 
 if __name__ == "__main__":

@@ -166,6 +166,14 @@ def set_pairs(items: list[str] | None) -> dict:
     return out
 
 
+def lf_endings(path: Path) -> None:
+    """Store a text record with LF line endings, as Git keeps it, so it reads the same on every computer."""
+    if path.is_file():
+        b = path.read_bytes()
+        if b"\0" not in b and b"\r\n" in b:
+            path.write_bytes(b.replace(b"\r\n", b"\n"))
+
+
 def read_only(folder: Path) -> None:
     for p in folder.rglob("*"):
         if p.is_file():
@@ -497,6 +505,8 @@ class Experiments:
         return self.finish(folder, info, [])
 
     def finish(self, folder: Path, info: dict, notes: list[str]) -> int:
+        for name in ("log.txt", "metrics.json"):
+            lf_endings(folder / name)
         (folder / "run.yaml").write_text(yaml.safe_dump(info, sort_keys=False, allow_unicode=True),
                                          encoding="utf-8", newline="\n")
         read_only(folder)

@@ -95,6 +95,18 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def content_sha256(path: Path) -> str:
+    """The SHA-256 of a file's content, blind to line endings in a text file.
+
+    A file with no NUL byte counts as text, and its CRLF line endings are read as
+    LF, so the hash stays the same after Git converts line endings on checkout.
+    A binary file (PNG, PDF, a Word file) is hashed as it is."""
+    b = Path(path).read_bytes()
+    if b"\0" not in b:
+        b = b.replace(b"\r\n", b"\n")
+    return hashlib.sha256(b).hexdigest()
+
+
 def week_range(week: str | None, today: dt.date | None = None) -> tuple[str, dt.date, dt.date]:
     """'2026-W49' -> ('2026-W49', Monday, Sunday). None: the current week."""
     if not week:
