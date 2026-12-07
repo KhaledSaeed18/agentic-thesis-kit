@@ -10,7 +10,7 @@ Run it inside a workspace (the folder with thesis.yaml), with `py` on Windows:
                                  (drafts/figures/NAME.svg), and write its sidecar NAME.fig.yaml with the
                                  script's and the inputs' SHA-256; later runs reuse the sidecar's answers
   import FILE --name NAME --kind K --description T [--source EDITABLE] [--drawn-by T]
-         [--adapted-from KEY] [--permission T]
+         [--adapted-from KEY] [--permission T] [--replace]
                                  bring in a figure drawn or taken by the students, with its editable source
   list                           the figures and whether each is up to date
   check                          check every figure in the drafts and in drafts/figures (never edits)
@@ -276,7 +276,7 @@ class Figures:
         return 0
 
     def import_(self, file: Path, name: str, kind: str, description: str, source: Path | None = None,
-                drawn_by: str = "", adapted_from: str = "", permission: str = "") -> int:
+                drawn_by: str = "", adapted_from: str = "", permission: str = "", replace: bool = False) -> int:
         import workspace
         if kind not in KINDS:
             raise ValueError(f"--kind must be one of {', '.join(KINDS)}")
@@ -286,8 +286,11 @@ class Figures:
         self.dir.mkdir(parents=True, exist_ok=True)
         dest = self.dir / f"{name}{src.suffix.lower()}"
         if src.resolve() != dest.resolve():
-            if dest.exists():
-                raise ValueError(f"{self.rel(dest)} exists; choose another --name")
+            if dest.exists() and not replace:
+                raise ValueError(f"{self.rel(dest)} exists; choose another --name, or --replace it with a new "
+                                 f"export of the same figure")
+            for old in self.pictures(name):          # a new export may change the format
+                old.unlink()
             shutil.copy2(src, dest)
         data = {"figure": self.rel(dest), "sha256": sha256(dest), "kind": kind, "description": description,
                 "drawn_by": drawn_by or "unknown", "imported": self.ws.today.isoformat(),
@@ -501,6 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--drawn-by", default="")
     s.add_argument("--adapted-from", default="")
     s.add_argument("--permission", default="")
+    s.add_argument("--replace", action="store_true", help="replace the picture of the same name (a new export)")
     sub.add_parser("list")
     sub.add_parser("check")
     a = ap.parse_args(argv)
@@ -516,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
             return f.make(a.name, a.inputs, a.kind, a.description, a.adapted_from, a.permission)
         if a.cmd == "import":
             return f.import_(a.file, a.name, a.kind, a.description, a.source, a.drawn_by, a.adapted_from,
-                             a.permission)
+                             a.permission, a.replace)
         if a.cmd == "list":
             return f.list_()
         if a.cmd == "check":

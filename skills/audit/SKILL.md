@@ -49,7 +49,8 @@ py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" claims drafts/chN_name.md
 It checks every number in each cited sentence and table row against the cited sources' text (`.cache/papers_text/`, made by `LIT fetch` and `LIT text`) and their notes, and gives the page where each number was found (`--verbose` lists them all).
 - **Not found in any cited source:** read the sentence and the source (`LIT read KEY --find "WORDS"` shows each place a phrase occurs, with its page). Either the number is wrong, the citation points to the wrong source, or the source writes it differently (a percentage as a fraction, say). Report which, with the page.
 - **Not checked (no text and no note):** get the paper's text (`LIT fetch`, or a PDF the students download), or write its note, then run the check again.
-- **Numbers in sentences without a citation:** each is either the students' own result, or it needs a citation.
+- **Numbers in sentences without a citation:** each is either the students' own result, or it needs a citation. A result must carry its run (`[RUN: ...]`) or come from a generated results table: the claims check counts those as traced to runs.
+- **Results:** if the workspace has experiments, run `py "${CLAUDE_PLUGIN_ROOT}/engine/experiments.py" check`. It compares every `[RUN: ...]` result and every generated table cell with the recorded runs, and checks the plan, the datasets' hashes and the runs' records. Report each `!!` line, and the notes: experiments planned with no runs, runs whose code had uncommitted changes, and test runs made before the last validation run (a choice made after seeing test results makes them optimistic). Also run `py "${CLAUDE_PLUGIN_ROOT}/engine/figures.py" check`: a plot made before its runs changed shows old results.
 - **Rounded:** fine, unless the rounding changes the meaning.
 
 A found number does not prove the sentence right. Then check the claims themselves:

@@ -22,6 +22,7 @@ Each line is `[ok]` or `[!!]`. The last line is `DOCTOR: OK` or the number of pr
 | Problem | What to do |
 |---|---|
 | A Python package is missing | Show the list and ask the student whether to install it for their user account. Only after a clear yes: `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" doctor --install`. If pywin32 was installed, Word commands need a new terminal or session. |
+| matplotlib (optional) is missing | Only the `figures` skill's plots need it. Ask first; after a clear yes: `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" doctor --install --figures`. Nothing else in the kit needs it. |
 | bibtexparser is version 1 | The kit needs version 2. Ask, then `py -m pip install --user --upgrade "bibtexparser>=2"`. |
 | Python is older than 3.11, or `py` is not found | Ask the student to install Python 3.11 or later from python.org (with the `py` launcher), then run the check again. |
 | "user site-packages visible" fails | A command was run with `py -I`. Run the kit with plain `py`. |

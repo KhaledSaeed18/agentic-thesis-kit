@@ -54,7 +54,7 @@ Go through the marked points with the students, one at a time. For each, propose
 
 - **A rule.** Propose its text (short, checkable, in the supervisor's sense), the skills it applies to and how it is checked:
   - **Applies to:** the skills that must follow it (`write` for how text is written, `report` for anything in Word, `literature` for sources, `ideate` and `proposal` for the topic and the proposal), or `all`.
-  - **Check:** `report.<setting> = <value>` when a `thesis.yaml` setting does it (`report.table_design.style = Grid Table 4 - Accent 1`, `report.keep_tables_whole = true`, `report.figure_width = 0.9`); a kit check (`audit`, `xrefs`, `claims`, `verify`, `check-notes`, `ideas check`) when one already tests it; otherwise `people`.
+  - **Check:** `report.<setting> = <value>` when a `thesis.yaml` setting does it (`report.table_design.style = Grid Table 4 - Accent 1`, `report.keep_tables_whole = true`, `report.figure_width = 0.9`); a kit check (`audit`, `xrefs`, `claims`, `verify`, `check-notes`, `ideas check`, `experiments check`, `figures check`) when one already tests it; otherwise `people`. A rule about results ("report three seeds") applies to `experiments` and `write`; one about figures ("use the department's colours") applies to `figures`, and a palette is the setting `report.figure_palette`.
   - A rule that only repeats the template or a program rule is not added: say which rule already covers it.
   - After the students agree: `SUP rule add "TEXT" --applies SKILLS --check CHECK --source RECORD-NAME`.
   - A rule that changes an earlier one: `SUP rule replace S3 "NEW TEXT" --source RECORD-NAME` (it keeps the old rule, marked as replaced). A rule the supervisor dropped: `SUP rule withdraw S3 --source RECORD-NAME`.

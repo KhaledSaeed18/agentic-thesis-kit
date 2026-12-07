@@ -1,0 +1,35 @@
+---
+name: experiments
+description: Plan, run, record and report a thesis's experiments, in a workspace made by agentic-thesis-kit. Use when students design their experiments, register a dataset, run or bring in a training or evaluation run, want a results table, or write results into Chapter 7 ("run the baseline", "I trained it on Colab", "make the results table", "is this number right"). Writes the plan before the runs, records every run (failed ones too) with its code commit, data hashes and environment, and checks that every result in the drafts matches its run. Never writes a result the students did not get.
+---
+
+# Experiments
+
+The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. Run `py "${CLAUDE_PLUGIN_ROOT}/engine/experiments.py"` (written `EXP` below) and `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py"` (written `SUP`) with plain `py` (never `py -I`) from inside the workspace. Write each command out in full every time, one command per call.
+
+## Rules that are never broken
+
+1. **No result without a run.** Every result number in a draft comes from a recorded run: in a sentence it carries its run, `0.94 [RUN: E1/pca f1 mean]`; in a table it comes from `EXP table`. A result that does not exist yet is `[AUTHORS: result of E2]`. Never type, estimate, round up or "expect" a result.
+2. **The plan comes first.** No run of an experiment until its entry in `experiments/plan.md` is filled in and the students agree to it. A change after a run is a dated line under the entry's `### Changes`, with the reason; never a silent edit.
+3. **Choices are made on validation data.** Settings, thresholds and the model to report are chosen on the split the plan names under `Decides on` (validation). The test split is run once the choices are fixed. If the students want to change a setting after a test run, say that this makes the test result optimistic, and record the change and its reason.
+4. **Every run is kept.** Failed, stopped and disappointing runs are recorded and reported. A run that should not count is excluded with its reason (`EXP exclude`), never deleted. Recorded run folders are read-only.
+5. **The students own the code and the meaning.** You may write and debug code with them. They read it before it runs, and a commit you helped with says so. What the results mean is theirs: write `[AUTHORS: ...]` where an interpretation belongs.
+6. **Data stays out of git and out of the drafts.** Never commit anything in `data/`, never download a dataset that needs a sign-in or a licence to be accepted (the students do that), and never copy records from the data into a draft.
+
+## Steps
+
+1. **Read first:** `thesis.yaml`, the rules for this skill (`SUP rules --for experiments`), the research questions in `drafts/proposal.md`, the chosen candidate in `ideas/candidates.md` (its data, baseline and method), and the current state: `EXP runs` and `EXP check`.
+2. **Register the data.** For each dataset the plan uses, once its files are in `data/`: `EXP dataset add NAME data/FILE ... --source "where it comes from" --licence "its licence" --personal yes|no --version V --get "how to get it again"`. Ask the students for the licence and whether it holds personal data; if they do not know, find the dataset's own page and show them what it says. A dataset with personal data is flagged for Chapter 5.
+3. **Write the plan with the students,** one experiment per research question or claim: `EXP plan "TITLE" --question RQ1`, then fill in every field of the new `## E<n>` entry in `experiments/plan.md`: the hypothesis; the data (dataset names in backticks) and the split; the baselines and the method (names in backticks, with their settings); the metrics (in backticks); the seeds (at least three where the method is random); `Decides on: validation`; and what result would answer the question. Show the entry and change it until the students agree. `EXP check` lists any field left empty.
+4. **Get the code ready.** The code is in `code/` (or the repository `paths.code` names). A run's command reads `THESIS_SEED`, `THESIS_SPLIT`, `THESIS_METHOD` and `THESIS_EXPERIMENT` from the environment (or its own arguments) and writes its numbers as one JSON object to `metrics.json` in the folder `THESIS_RUN_DIR` names: `{"f1": 0.91, "precision": 0.88}`. Use the plan's metric names. If you write or change code, show it, and let the students read it before it runs. Commit the code before runs that count: a run records the commit, and `EXP` notes uncommitted changes.
+5. **Run on this computer:** `EXP run E1 --method pca --seed 0 --split validation -- py code/train.py`, one call per method, seed and split. Each run gets its own read-only folder in `experiments/runs/`, with what it printed, its numbers and its record. A failed run is recorded as failed: read its `log.txt`, fix the cause with the students, and run again. Do not exclude a failed run; it does not count anyway. Long runs (more than a few minutes) go in the background.
+6. **Or bring in a run made elsewhere** (a lab computer, a cloud notebook): `EXP import E1 --method pca --seed 0 --split test --metrics FILE --where "..." --commit SHA --command "..."`. Give everything the students know; the rest is recorded as `unknown`.
+7. **Exclude only with a reason** the students give, such as a bug found later or the wrong data file: `EXP exclude RUN --reason "..."`. Then run again if needed.
+8. **Make the results table:** `EXP table E1 --metrics f1,precision --split test --id 7-1 --caption "..."`. Paste its output, including the `<!-- RUNTABLE: ... -->` line, into the chapter draft as it is. Every method of the plan gets a row, the baselines included. Each cell is the mean ± standard deviation over the counted runs, with their number.
+9. **Write results into the text** only with markers: `PCA reached an F1 of 0.91 [RUN: E1/pca f1 mean] ± 0.01 [RUN: E1/pca f1 std] over 3 [RUN: E1/pca f1 n] seeds`. Print the number at the precision the students want; the check rounds the run's value to it. Use `E1/pca@validation` for the validation split, or a run's folder name for one run. The `write` skill writes the surrounding text; the meaning stays `[AUTHORS: ...]` until the students write it.
+10. **Check:** `EXP check`. It checks the plan, the datasets' hashes, every run's record, and every `RUN` marker and generated table cell in the drafts against the runs. Fix every `!!` line. Read the notes aloud to the students: planned experiments with no runs, runs with uncommitted code, test runs made before the last validation run. Then run `lit.py claims` on the chapter (the `write` skill's step): it counts `RUN`-marked results as traced.
+11. **Log and hand on:** the engine logs each run, plan and exclusion in `log/CHANGELOG.md`. For figures of the results, go on with the `figures` skill.
+
+## What this cannot judge
+
+The kit records what ran and checks that the drafts match it. It cannot tell whether the code is correct, the split leaks information, the baseline is fair or the metric suits the question. Ask the students and their supervisor. The checks compare means and spreads; they run no statistical tests.

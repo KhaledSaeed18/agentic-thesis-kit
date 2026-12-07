@@ -38,6 +38,8 @@ The kit is a set of modules. A student can start at any of them: from nothing, f
 | **report** | finished drafts | the report in the university's Word template: styles, captions, cross-references and references done by Word itself, then audited |
 | **supervisor** | meetings, emails, messages and a report returned with comments | one record per exchange, the open questions and actions, and feedback turned into rules the other modules follow, each with how it is checked; before a meeting, what to send and a draft message (the students send it) |
 | **progress** | what the workspace logged | the week's progress summary, every item with its evidence, which doubles as the next meeting's agenda |
+| **experiments** | the research questions, the data and the students' code | a plan written before the runs, a register of datasets with their licences and hashes, every run recorded (failed ones too) with its code commit and environment, result tables from the runs, and a check that every result in the text matches its run |
+| **figures** | the recorded runs, a design to draw, the students' own drawings | plots made by scripts in the template's font and size, diagrams drawn or scripted, each with a record of what it was made from, and a check for stale, blurry, uncredited or unused figures |
 
 Planned later: experiments, figures, presentation slides, defense preparation.
 
@@ -56,9 +58,9 @@ claude plugin marketplace add mcce-lab/agentic-thesis-kit
 claude plugin install thesis@agentic-thesis-kit
 ```
 
-Then make an empty folder for your thesis, open it in Claude Code and type `/thesis:start`. The kit checks your machine (`/thesis:doctor` installs the Python packages it needs, after asking) and sets up your workspace. After that, `/thesis:status` says where you are, `/thesis:ideate` finds and checks topic candidates for your first supervisor meeting, `/thesis:proposal` writes the proposal for the topic you chose, `/thesis:literature` finds, checks and notes your sources, `/thesis:write` writes a chapter from them, `/thesis:audit` checks every source and every number before you hand it in, `/thesis:report` places the chapter in your university's Word template and checks it, `/thesis:supervisor` keeps what your supervisor says and turns it into rules the other skills follow, and `/thesis:progress` writes the week's summary.
+Then make an empty folder for your thesis, open it in Claude Code and type `/thesis:start`. The kit checks your machine (`/thesis:doctor` installs the Python packages it needs, after asking) and sets up your workspace. After that, `/thesis:status` says where you are, `/thesis:ideate` finds and checks topic candidates for your first supervisor meeting, `/thesis:proposal` writes the proposal for the topic you chose, `/thesis:literature` finds, checks and notes your sources, `/thesis:write` writes a chapter from them, `/thesis:audit` checks every source and every number before you hand it in, `/thesis:report` places the chapter in your university's Word template and checks it, `/thesis:supervisor` keeps what your supervisor says and turns it into rules the other skills follow, `/thesis:progress` writes the week's summary, `/thesis:experiments` plans and records your experiments and makes the results tables, and `/thesis:figures` makes the plots and diagrams.
 
-Other agents can use the same skills with `npx skills add mcce-lab/agentic-thesis-kit`, without the Claude Code safety hook. That route installs the skills only: the `ideate`, `proposal`, `literature`, `audit`, `report`, `supervisor` and `progress` skills also need the kit's `engine/` folder, which it does not install, so use the plugin install above for them.
+Other agents can use the same skills with `npx skills add mcce-lab/agentic-thesis-kit`, without the Claude Code safety hook. That route installs the skills only: the `ideate`, `proposal`, `literature`, `audit`, `report`, `supervisor`, `progress`, `experiments` and `figures` skills also need the kit's `engine/` folder, which it does not install, so use the plugin install above for them.
 
 ## How it is built
 

@@ -126,6 +126,12 @@ class Import(Base):
         (self.root / "code" / "figures" / "drawn" / "architecture.drawio").write_text("<mxfile>2</mxfile>",
                                                                                    encoding="utf-8")
         self.assertIn("editable source", self.check()[1])
+        with self.assertRaises(ValueError):
+            self.f.import_(Path("arch.svg"), "architecture", "diagram", "The system's parts.")
+        self.assertEqual(self.f.import_(Path("arch.svg"), "architecture", "diagram", "The system's parts.",
+                                        Path("code/figures/drawn/architecture.drawio"), "Student One",
+                                        replace=True), 0)
+        self.assertEqual(self.check()[0], 0)
 
     def test_low_resolution_photo(self):
         (self.root / "board.png").write_bytes(png(800))

@@ -6,6 +6,7 @@ Python helpers behind the skills. A student never needs to run them by hand.
 - **The literature engine** (`lit.py`) finds, checks, files and reads the sources, and checks the drafts' numbers against them. The `literature` and `audit` skills call it. It is described [below](#the-literature-engine).
 - **The ideas engine** (`ideas.py`) makes and checks the topic candidates and the proposal. The `ideate` and `proposal` skills call it. It is described [below](#the-ideas-engine).
 - **The supervisor engine** (`supervisor.py`) keeps the records of every exchange with the supervisor, the rules and the questions, and gathers a week's facts. The `supervisor` and `progress` skills call it, and every skill reads its rules through it. It is described [below](#the-supervisor-engine).
+- **The experiments and figures engines** (`experiments.py`, `figures.py`) keep the experiment plan, the datasets and one read-only record per run, make results tables, make figures from scripts with a record of their inputs, and check that every result and figure in the drafts matches what it came from. The `experiments` and `figures` skills call them. They are described [below](#the-experiments-and-figures-engines).
 
 The rest of this section is about the Word engine.
 
@@ -179,6 +180,28 @@ py engine/kit.py update [--dry-run] [--brief] [--set-version]   # an older works
 ```
 
 A rule's check is `people`, a kit check (`audit`, `xrefs`, `claims`, `verify`, `check-notes`, `ideas check`), or a setting with its value (`report.table_design.style = Grid Table 4 - Accent 1`); `check` reports a setting that `thesis.yaml` does not match. A rule is never deleted: `replace` and `withdraw` mark it, and IDs are never reused. `check` also finds a record point that names a missing rule or question, a rule whose record has no point naming it, a kept file whose SHA-256 changed, and a progress summary with a section unwritten or a Done item without evidence.
+
+## The experiments and figures engines
+
+`experiments.py` keeps a workspace's experiments (D46–D50): the plan in `experiments/plan.md`, written before the runs; the datasets in `data/datasets.yaml` (source, licence, files' SHA-256, personal data or not; the data itself stays out of git); and one read-only folder per run in `experiments/runs/` (`run.yaml`, `metrics.json`, `log.txt`). `figures.py` makes and checks the figures (D51–D54). Both need only PyYAML: no network, no Word, and no matplotlib (only the students' figure scripts use it).
+
+```powershell
+py engine/experiments.py plan "TITLE" [--question RQ1]
+py engine/experiments.py dataset add NAME data/FILE ... --source T --licence T --personal yes|no [--version V] [--get T]
+py engine/experiments.py run E1 --method pca --seed 0 --split validation -- py code/train.py   # writes metrics.json into $THESIS_RUN_DIR
+py engine/experiments.py import E1 --method pca --seed 0 --metrics FILE [--where T] [--commit SHA] [--command T]
+py engine/experiments.py exclude RUN --reason T      # never deleted
+py engine/experiments.py runs [E1]
+py engine/experiments.py table E1 --metrics f1,precision [--split test] [--digits 3] [--id 7-1] [--caption T]
+py engine/experiments.py check                       # the plan, datasets, runs, and every result in the drafts
+py engine/figures.py style                           # code/figures/thesis.mplstyle from the pack and the template
+py engine/figures.py make NAME [--inputs GLOB ...] [--kind plot|diagram|adapted] [--description T]
+py engine/figures.py import FILE --name NAME --kind diagram --description T [--source EDITABLE] [--drawn-by T] [--replace]
+py engine/figures.py list
+py engine/figures.py check                           # stale, unrecorded, blurry, small text, uncredited, unused
+```
+
+A result in a draft names its run: `0.91 [RUN: E1/pca f1 mean]` (also `std`, `min`, `max`, `n`; `E1/pca@validation` for another split; or one run's folder name). A table made by `table` keeps its `<!-- RUNTABLE: ... -->` line, so `check` recomputes every cell. `check` compares each printed number with the runs at its printed precision. `claims.py` counts these results as traced, and `place_draft.py` drops the markers and keeps the numbers. A figure's sidecar `drafts/figures/NAME.fig.yaml` records its kind, description (the picture's alternative text in Word), script and inputs with their SHA-256, or its editable source; `check` reports a figure whose script, inputs or source changed since it was made.
 
 ## Tests
 

@@ -40,7 +40,7 @@ py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" init . --pack PACK --entry ENTRY [--par
 
 Check the output: every file is listed as `made` or `kept`, and it ends with `template copy checked`. If it says the folder is already a workspace, stop and run `status`.
 
-What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `notes/README.md` (the note format), `ideas/README.md` (the format of the topic candidates), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `log/questions.md` (questions for the supervisor), `log/meetings/README.md` (the format of a record of an exchange with the supervisor), `.gitignore`, and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `report/versions/`, `log/meetings/`, `log/progress/`, `.cache/`.
+What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `notes/README.md` (the note format), `ideas/README.md` (the format of the topic candidates), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `log/questions.md` (questions for the supervisor), `log/meetings/README.md` (the format of a record of an exchange with the supervisor), `experiments/plan.md` and `experiments/README.md` (the experiment plan and the format of the runs), `data/datasets.yaml` (the register of datasets), `code/README.md`, `.gitignore` (which keeps `data/` out of git), and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `code/figures/`, `data/`, `experiments/runs/`, `report/versions/`, `log/meetings/`, `log/progress/`, `.cache/`.
 
 ## 5. Offer version control
 
@@ -58,6 +58,8 @@ Give the student a short summary: where the workspace is, what was made, and the
 | `report` | Write a chapter with the `write` skill, then place it with the `report` skill. |
 | `fix` | Bring the existing report in and check it with the `report` skill's audit. |
 
-Whatever the entry: after each meeting or message from the supervisor, the `supervisor` skill (`/thesis:supervisor`) keeps it as a record and turns its decisions into rules the other skills follow; each week, the `progress` skill (`/thesis:progress`) writes the week's summary from what the workspace logged.
+Whatever the entry: after each meeting or message from the supervisor, the `supervisor` skill (`/thesis:supervisor`) keeps it as a record and turns its decisions into rules the other skills follow; each week, the `progress` skill (`/thesis:progress`) writes the week's summary from what the workspace logged. When the experiments start (Part B, or earlier for a pilot), the `experiments` skill (`/thesis:experiments`) writes the plan and records every run, and the `figures` skill (`/thesis:figures`) makes the plots and diagrams.
+
+A workspace made by an older kit is brought up to date with `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" update --dry-run`, then `update --set-version --brief` after the students agree (`--brief` rewrites `AGENTS.md`, keeping the old one in `.cache/`).
 
 Read the pack's template guide (`templates/<id>/guide.md` in the pack) before writing any chapter.

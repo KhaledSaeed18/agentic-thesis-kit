@@ -19,9 +19,9 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. Run `py "${CLAUDE_PLUGIN_ROOT}/engi
 2. **Which week:** this week by default; the students may name another (`2026-W49`). A summary is written once per week.
 3. **Gather the facts:** `KIT progress --week YYYY-Www --write`. It prints the week's facts, each with where it comes from (the workspace log, git commits with their authors, the drafts' change lists, searches, snapshots, records, rules, questions and actions), and makes `log/progress/YYYY-Www.md` with the pack's sections and the facts in a comment. It never overwrites: if the file exists, read it and update it with the students' agreement.
 4. **Write each section from the facts:**
-   - **Done:** what was finished or moved forward, grouped by deliverable (a chapter, the sources, the report), each item with its evidence. Merge facts that are the same work (a log line and its commit).
+   - **Done:** what was finished or moved forward, grouped by deliverable (a chapter, the sources, the experiments, the figures, the report), each item with its evidence. Runs, datasets, figures and plan entries come from their log lines; give the run's folder (`experiments/runs/...`) or the figure's file as the evidence, and say how many runs failed, not only the ones that worked. Merge facts that are the same work (a log line and its commit).
    - **Meetings and rules:** each exchange with the supervisor that week (its record), and the rules added, replaced or withdrawn.
-   - **Open questions and actions:** from the facts; mark the actions that are late (their date has passed).
+   - **Open questions and actions:** from the facts; mark the actions that are late (their date has passed). Experiments planned with no counted run are listed here too.
    - **Next:** one to five steps, from the part's deliverables in the pack, the stage and the open actions. Name the skill that does each, as `status` does.
    - **Blocked:** what waits on someone else (an answer from the supervisor, data, hardware), or "Nothing".
    Remove `(fill in)` from every section; keep the facts comment at the top as the record of what the summary was built from.

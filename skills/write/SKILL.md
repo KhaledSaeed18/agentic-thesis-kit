@@ -23,17 +23,18 @@ Read these before writing, and follow them over anything in this skill that disa
 
 - Write the draft as `drafts/chN_<short-name>.md` in the format of `drafts/README.md`: `##`, `###`, `####` headings with their numbers, `[@key]` citations, `[XREF: ...]` cross-references, `[FIGURE ...]` and `[TABLE ...]` blocks.
 - Use only what is in the workspace: `sources/papers/`, `notes/`, `ideas/`, and the students' own results.
+- **Results come from recorded runs, never typed** (Chapters 6 and 7 above all). A result in a sentence carries its run, `0.91 [RUN: E1/pca f1 mean]`; a results table is pasted from `py "${CLAUDE_PLUGIN_ROOT}/engine/experiments.py" table E1 ...` with its `<!-- RUNTABLE -->` line. A result not yet run is `[AUTHORS: result of E2]`, and what a result means is `[AUTHORS: ...]` until the students write it. The `experiments` skill makes the runs and tables.
 - Cite with keys from `sources/references.bib`. If a source is not there, add it with the `literature` skill (`py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" add DOI --subject S --why W`), which checks it against its registered record and writes the entry, then cite it. **Never invent a citation, a key, a number or a quotation.**
 - Write about a source in your own words, from understanding it, not by editing its sentences. Word-for-word text goes in quotation marks, with a citation.
 - Follow what the template asks each chapter to do (the guide). For example, an introduction says why the domain matters; a problem statement says what specific problem the thesis solves.
 - State a gap with its scope: "among the N studies reviewed, none measured X on Y", not "no paper has studied this".
 - Never type a figure, table, section, chapter or citation number: use the markers. Word numbers everything when the draft is placed.
-- Figures go in `drafts/figures/`. Prefer vector files (SVG) drawn for the thesis; a figure taken from a paper needs its source in the caption and permission where required.
+- Figures go in `drafts/figures/`, each made or brought in by the `figures` skill with its record (`NAME.fig.yaml`). A figure based on a paper is redrawn and its caption ends "Adapted from [@key]."
 - End the draft with `## Abbreviations used` (each abbreviation the chapter uses: `- ABBR: Meaning`), `## Changes` (dated lines), and, if useful, `## Notes` (open questions, unverified items) and `## Promises this chapter makes` (what later chapters must deliver).
 
 ## 2. Verify every claim
 
-- Run the number check: `py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" claims drafts/chN_<name>.md`. It looks up every number in each cited sentence and table row in the cited sources' text and notes, and gives the page. Resolve every number it does not find: fix it, fix the citation, or show where the source has it. Numbers in sentences without a citation must be the students' own results.
+- Run the number check: `py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" claims drafts/chN_<name>.md`. It looks up every number in each cited sentence and table row in the cited sources' text and notes, and gives the page. Resolve every number it does not find: fix it, fix the citation, or show where the source has it. Numbers in sentences without a citation must be the students' own results, and every result carries its `[RUN: ...]` marker: the claims check counts those as traced, and `py "${CLAUDE_PLUGIN_ROOT}/engine/experiments.py" check` compares each with its run. Run it when the draft has results, and fix every `!!` line.
 - Check every claim against the PDF or the note it came from, not against memory. Note where it is (page, table, section).
 - Check that each cited work says what the sentence claims, at the right scope (the dataset, the setting, the model size, the year).
 - Prefer peer-reviewed sources. Say when a source is a preprint if the claim depends on it.
