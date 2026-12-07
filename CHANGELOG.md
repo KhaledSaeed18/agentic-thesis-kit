@@ -4,6 +4,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
 ### Added
 
 - The plan for v0.5 (2026-12-07), `docs/plan-v0.5.md`: what `experiments` and `figures` make, what already exists, twelve decisions to settle (each with a recommendation), the steps, the demo on synthetic data, the checks, the install test, and two v0.4 follow-ups. Design section 14 gets the 0.5 row; the README and `AGENTS.md` link the plan.
@@ -15,8 +17,13 @@ All notable changes to this project are listed here, newest first. The format fo
 - Skills (2026-12-07):
   - `experiments`: the plan entry written and agreed before any run; the data registered; runs on the validation split first and on the test split once the choices are fixed, a failed run kept; a results table and every result in a draft traced to its runs; what the numbers mean left to the students.
   - `figures`: the style from the pack; a plot made by a script from the runs; a diagram by script or drawn and imported with its source; an adapted figure credited in its caption; one-sentence descriptions that become the alternative text; `figures.py check` before a draft is placed.
-- Unit tests (2026-12-07): `test_experiments.py` (the plan, datasets, runs, tables, markers, the check, claims, placing a draft, the guard) and `test_figures.py` (style, make, import, stale, small text, resolution, citations). 174 tests in all, with no network needed.
+- Unit tests (2026-12-07): `test_experiments.py` (the plan, datasets, runs, tables, markers, the check, claims, placing a draft, the guard) and `test_figures.py` (style, make, import, stale, small text, resolution, citations). 176 tests in all, with no network needed.
 - Demo thesis (2026-12-07): a pilot experiment on synthetic data made for the demo (`code/make_synthetic.py`: six fictional devices, attacks injected; no personal data). The plan's E1 compares a principal-component detector with a byte threshold; ten recorded runs, four on validation (one failed and kept) and six on test over three seeds; the choice of components recorded under the plan's Changes. Excerpts of Chapters 6 and 7 with a results table made from the runs, `[RUN: ...]` markers and two places left for the students; two figures made by scripts and the Chapter 1 drawing brought in again. `experiments.py check`, `figures.py check` and `lit.py claims` pass on it.
+- Install test (2026-12-07). The plugin was updated from 0.4.0 to 0.5.0 from GitHub, then run headless.
+  - Round 1, `/thesis:start` on a new workspace, then `/thesis:experiments` with a given classifier script and its synthetic data: the dataset registered with its hash, the plan entry written before the runs, k chosen on the validation split, a run with an impossible k kept as failed, both methods run on the test split with three seeds, a results table and a Chapter 7 section with every result traced to its run, and the interpretation left to the students (`experiments.py check`: PASS). It exposed one gap, fixed below: a metric in backticks in the Method field taken for a method.
+  - Round 2, `/thesis:figures`: a plot of the test results made from the runs, and a drawn diagram imported with its draw.io source. A run was then excluded with its reason; `figures.py check` reported the plot stale, and the plot, the table and the text were brought up to date. It exposed one bug, fixed below: the drafts' README read as a draft.
+  - Round 3, `/thesis:status` on a workspace made by 0.4.0: `kit.py update` added the new folders and files, set the version and rewrote the brief, keeping the old one; status then reported the workspace and changed nothing else without asking.
+  - After the fixes, the plugin was installed again from GitHub, and both checks passed on the round-two workspace, with a metric in backticks in its Method field.
 
 ### Changed
 
@@ -190,7 +197,8 @@ All notable changes to this project are listed here, newest first. The format fo
 
 - A Python reference to a document from a Word session that had quit made the next session crash or hang. `WordSession` now detaches every document it handed out before it quits Word (D21).
 
-[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mcce-lab/agentic-thesis-kit/compare/v0.1.0...v0.2.0
