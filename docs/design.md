@@ -243,7 +243,7 @@ A pack without these blocks gets the kit's defaults (`engine/ideas.py`).
 | **0.1 Foundations** | plugin and marketplace skeleton; `start`, `doctor`, `status`; the LIU MCCE pack with the CCE 2025–2026 template profile; the report engine, driven by the profile; `write`; the demo thesis | on Windows, a student installs the kit, sets up a workspace with the LIU pack, writes a chapter from given sources and places it in the template, with the audit and link check passing, all shown on the demo thesis |
 | **0.2 Literature** | `literature`, bibliography handling, `audit` | a topic goes in; filed papers, a catalogue, notes, a bib and a gap list come out |
 | **0.3 Ideas and proposal** | `ideate`, `proposal` (plan: [`plan-v0.3.md`](plan-v0.3.md)) | a course or interest goes in; checked candidates and a proposal draft come out |
-| **0.4 Supervisor and progress** | `supervisor`, `progress` | meeting notes become rules the other modules follow |
+| **0.4 Supervisor and progress** | `supervisor`, `progress` (plan: [`plan-v0.4.md`](plan-v0.4.md)) | meeting notes become rules the other modules follow |
 | Later | figures, experiments, presentation, defense, macOS, other packs, the MCCE site link | |
 
 ## 15. Open questions

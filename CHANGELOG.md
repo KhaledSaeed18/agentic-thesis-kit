@@ -4,6 +4,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- The plan for v0.4 (2026-12-07), `docs/plan-v0.4.md`: what `supervisor` and `progress` make, what already exists, eight decisions to settle (each with a recommendation), the steps, the demo, the checks, the install test, and the v0.3 follow-ups folded in. The README, `AGENTS.md` and design section 14 link to it.
+
 ### Changed
 
 - The repository moved from `KhaledSaeed18/agentic-thesis-kit` to the `mcce-lab` organization (2026-12-07), with the other MCCE projects. GitHub redirects the old path, so an installed plugin keeps updating, but the install commands are now `claude plugin marketplace add mcce-lab/agentic-thesis-kit` and `npx skills add mcce-lab/agentic-thesis-kit`. The plugin's homepage and repository, the engines' User-Agent and the changelog's links follow.
