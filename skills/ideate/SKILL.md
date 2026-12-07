@@ -21,7 +21,7 @@ Write each command out in full every time, one command per call: do not put it i
 
 ## 0. Read first
 
-1. `thesis.yaml` (the pack, the part, the stage), then `rules/supervisor.md` and `rules/project.md`. Their rules about the topic win over anything below.
+1. `thesis.yaml` (the pack, the part, the stage), then the rules about the topic: `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --for ideate`. They win over anything below.
 2. The pack's `pack.yaml` (`${CLAUDE_PLUGIN_ROOT}/packs/<pack>/pack.yaml`): `topic:` (the requirement, the checks, the domains, `shortlist`, `summary`, `most_cited`), `first_meeting:` and `literature:`.
 3. What exists already: `ideas/README.md` (the format), `ideas/candidates.md` and `sources/searches.md` if they exist. If there are candidates, run `IDEAS check` to see where they stand, and go on from there rather than starting again.
 

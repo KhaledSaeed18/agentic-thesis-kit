@@ -21,7 +21,7 @@ Write each command out in full every time, one command per call: do not put it i
 
 ## 0. Read first
 
-1. `thesis.yaml`, `rules/supervisor.md` and `rules/project.md`. A proposal format, length or deadline the supervisor gave wins over the pack's sections.
+1. `thesis.yaml`, and the rules for the proposal: `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --for proposal`. A proposal format, length or deadline the supervisor gave wins over the pack's sections.
 2. The pack's `pack.yaml` (`${CLAUDE_PLUGIN_ROOT}/packs/<pack>/pack.yaml`): `proposal:` (its sections and its note), `parts:` (what each part delivers), `chapters:` and `topic.requirement`.
 3. `drafts/README.md` (the draft format) and `notes/README.md` (the note format).
 4. The chosen topic: run `IDEAS check` (it prints the choice), then read that candidate's section in `ideas/candidates.md` and its summary in `ideas/`.

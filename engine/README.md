@@ -5,6 +5,7 @@ Python helpers behind the skills. A student never needs to run them by hand.
 - **The Word engine** drives the installed desktop Microsoft Word through COM (pywin32), so that a thesis report is built inside the university's own Word template. The `report` skill calls it.
 - **The literature engine** (`lit.py`) finds, checks, files and reads the sources, and checks the drafts' numbers against them. The `literature` and `audit` skills call it. It is described [below](#the-literature-engine).
 - **The ideas engine** (`ideas.py`) makes and checks the topic candidates and the proposal. The `ideate` and `proposal` skills call it. It is described [below](#the-ideas-engine).
+- **The supervisor engine** (`supervisor.py`) keeps the records of every exchange with the supervisor, the rules and the questions, and gathers a week's facts. The `supervisor` and `progress` skills call it, and every skill reads its rules through it. It is described [below](#the-supervisor-engine).
 
 The rest of this section is about the Word engine.
 
@@ -61,6 +62,7 @@ py engine/word.py xrefs [PATH] [--out FILE]
 py engine/word.py check [PATH]                          # audit and link check; both must pass
 py engine/word.py pdf OUT.pdf [PATH] [--pages 3-5 | --chapter N] [--png DIR]
 py engine/word.py text OUT.txt [PATH]                   # the main text, read-only (overlap check)
+py engine/word.py comments FILE [--out FILE]            # comments and tracked changes, read-only
 py engine/word.py snapshot --label ch1 [--note "..."]   # a read-only copy in report/versions/
 py engine/selftest.py --pack PACK [--template ID] [--hidden] [--only 1,9]
 ```
@@ -156,6 +158,27 @@ py engine/ideas.py check                          # the candidates, summaries an
 ```
 
 `new`, `summary` and `proposal` never overwrite a file. `refs --write` replaces only the file's `## References` section, from the bib (or the catalogue, for a paper that is only a candidate). `check` finds, for each candidate: every field filled in, every pack check scored met, unclear or not met with its evidence, every paper named (`[@key]`, a DOI, an arXiv ID, an OpenAlex ID) in the catalogue, every novelty search in the search log, and no claim that the topic is novel; for each summary: the pack's sections, about one page, the most cited papers, a reference list that matches; for the proposal: the pack's sections, two to four research questions (RQ1, RQ2, ...), every citation in the bib and a reference list that matches. It writes its report to `.cache/audit/ideas_DATE.md`.
+
+## The supervisor engine
+
+`supervisor.py` keeps the supervisor layer of a workspace (D38–D41): one record per exchange in `log/meetings/`, the rules in `rules/supervisor.md` and `rules/project.md` (ID, rule, the skills it applies to, how it is checked, its source, its status), and the questions in `log/questions.md`. It needs no network and no Word.
+
+```powershell
+py engine/supervisor.py new "TITLE" --channel meeting|email|message|voice|comments|sent [--date D] [--who T] [--reviewed T] [--notes-from T]
+py engine/supervisor.py rule add "TEXT" --applies write,report --check people --source RECORD [--project]
+py engine/supervisor.py rule replace S3 "TEXT" --source RECORD [--applies ...] [--check ...]
+py engine/supervisor.py rule withdraw S3 --source RECORD
+py engine/supervisor.py apply S7                     # a rule's thesis.yaml setting, after the students agree
+py engine/supervisor.py rules [--for SKILL]          # the active rules a skill follows; settings checked
+py engine/supervisor.py question add "TEXT"          # then: asked Q1 RECORD, answer Q1 RECORD [--rule S7], drop Q1
+py engine/supervisor.py open                         # open questions and actions not done
+py engine/supervisor.py keep FILE RECORD             # a returned file, read-only, its SHA-256 in the record
+py engine/supervisor.py check                        # records, rules, questions, summaries; never edits
+py engine/kit.py progress [--week 2026-W49] [--write]   # a week's facts with their evidence (D42)
+py engine/kit.py update [--dry-run] [--brief] [--set-version]   # an older workspace brought up to date (D44)
+```
+
+A rule's check is `people`, a kit check (`audit`, `xrefs`, `claims`, `verify`, `check-notes`, `ideas check`), or a setting with its value (`report.table_design.style = Grid Table 4 - Accent 1`); `check` reports a setting that `thesis.yaml` does not match. A rule is never deleted: `replace` and `withdraw` mark it, and IDs are never reused. `check` also finds a record point that names a missing rule or question, a rule whose record has no point naming it, a kept file whose SHA-256 changed, and a progress summary with a section unwritten or a Done item without evidence.
 
 ## Tests
 

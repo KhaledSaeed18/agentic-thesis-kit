@@ -9,6 +9,8 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. The engine is `py "${CLAUDE_PLUGIN_
 
 The audit **reports and never edits** (decision D27). Every check writes its report to `.cache/audit/`. A fix is made only after the students agree to it, and a cited key never changes.
 
+First read the rules about sources and claims: `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --for audit`. A supervisor's rule (only peer-reviewed sources, no sources older than a given year) is checked with the rest, and its findings are reported like the others.
+
 Run the checks in this order. Each one ends with a `RESULT:` line.
 
 ## 1. Every source exists and its entry is right
@@ -80,7 +82,7 @@ It lists the included sources by year and kind, the works that several included 
 ## 6. Report
 
 Tell the students, in one short message:
-- the results of the four checks (FAIL, WARN and OK counts);
+- the results of the four checks (FAIL, WARN and OK counts), and of the supervisor's rules for the audit;
 - every FAIL, with the sentence or entry and what must happen;
 - the WARNs worth their time, and the fixes you propose;
 - what the audit could not check: sources without text or notes, web pages, paraphrase.

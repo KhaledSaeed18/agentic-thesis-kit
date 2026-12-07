@@ -15,7 +15,7 @@ Read these before writing, and follow them over anything in this skill that disa
 1. `thesis.yaml`: the pack, the template, the part.
 2. The template guide, `packs/<pack>/templates/<template>/guide.md` in the kit: its section for this chapter says what the chapter must contain and what the template's sample text asks for.
 3. The pack's `rules.md`: the program's rules.
-4. `rules/supervisor.md` and `rules/project.md`: the supervisor's and the students' rules. A supervisor rule that would change the template: stop and ask.
+4. The supervisor's and the students' rules for writing: `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --for write`. It prints the active rules from `rules/supervisor.md` and `rules/project.md` that apply to writing, and how each is checked. Follow every one, and say in your report to the students which ones the draft follows. A rule that would change the template: stop and ask.
 5. `drafts/README.md`: the draft format the report skill reads.
 6. Earlier chapters' drafts: their `## Promises this chapter makes`, which this chapter may have to keep.
 

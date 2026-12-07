@@ -17,7 +17,7 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. The engine is `py "${CLAUDE_PLUGIN_
 
 ## 0. Read first
 
-1. `thesis.yaml`, `rules/supervisor.md` and `rules/project.md`: rules about sources (peer review, years, how many, where kept). These win over anything below.
+1. `thesis.yaml`, and the rules about sources (peer review, years, how many, where kept): `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --for literature`. These win over anything below.
 2. What exists already: run `LIT list`, and read `sources/searches.md`, `notes/gaps.md` and `notes/survey.md` if they exist.
 3. The topic and the research questions: `drafts/proposal.md` (its RQ1, RQ2, ...) if it exists, the chosen candidate in `ideas/candidates.md`, and any draft that states them. Sources the proposal included are already in the catalogue, with notes, and `notes/gaps.md` may hold the first gap: build on them.
 

@@ -7,11 +7,11 @@ description: Start a thesis workspace in the current folder with agentic-thesis-
 
 The kit's folder is `${CLAUDE_PLUGIN_ROOT}` (in Claude Code; with another agent, the folder this kit was installed in). Run its scripts with `py` on Windows, never `py -I`.
 
-Work through the steps in order. Each step says what must be true before the next one.
+Work through the steps in order. Each step says what must be true before the next one. Look at files with the agent's own file tools (read, list, search), not the shell: they work under restricted permissions. Use the shell only for the kit's commands.
 
 ## 1. Check the folder
 
-- Look for `thesis.yaml` in the current folder and the folders above it. If one exists, this is already a workspace: say so, run the `status` skill instead, and stop.
+- Look for `thesis.yaml` in the current folder and the folders above it, with the file tools (for example a search for `thesis.yaml` in each folder above). If one exists, this is already a workspace: say so, run the `status` skill instead, and stop.
 - List what is in the folder. If it is not empty, show the student the list and ask whether to make the workspace here anyway. The kit never overwrites a file, but the student should know what is already there.
 
 ## 2. Ask the student
@@ -40,7 +40,7 @@ py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" init . --pack PACK --entry ENTRY [--par
 
 Check the output: every file is listed as `made` or `kept`, and it ends with `template copy checked`. If it says the folder is already a workspace, stop and run `status`.
 
-What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `notes/README.md` (the note format), `ideas/README.md` (the format of the topic candidates), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `.gitignore`, and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `report/versions/`, `log/meetings/`, `.cache/`.
+What it makes: `thesis.yaml`, `AGENTS.md` and `CLAUDE.md` (the brief for agents), `rules/supervisor.md` and `rules/project.md`, `sources/references.bib`, `drafts/README.md` (the draft format), `notes/README.md` (the note format), `ideas/README.md` (the format of the topic candidates), `report/template/template.docx` (read-only), `report/thesis.docx` (the working report), `report/VERSIONS.md`, `log/CHANGELOG.md`, `log/questions.md` (questions for the supervisor), `log/meetings/README.md` (the format of a record of an exchange with the supervisor), `.gitignore`, and the folders `ideas/`, `sources/papers/`, `notes/`, `drafts/figures/`, `report/versions/`, `log/meetings/`, `log/progress/`, `.cache/`.
 
 ## 5. Offer version control
 
@@ -57,5 +57,7 @@ Give the student a short summary: where the workspace is, what was made, and the
 | `sources` | Bring the sources in with the `literature` skill: a folder of PDFs or a BibTeX or Zotero export. Each is checked against its record, filed and noted. |
 | `report` | Write a chapter with the `write` skill, then place it with the `report` skill. |
 | `fix` | Bring the existing report in and check it with the `report` skill's audit. |
+
+Whatever the entry: after each meeting or message from the supervisor, the `supervisor` skill (`/thesis:supervisor`) keeps it as a record and turns its decisions into rules the other skills follow; each week, the `progress` skill (`/thesis:progress`) writes the week's summary from what the workspace logged.
 
 Read the pack's template guide (`templates/<id>/guide.md` in the pack) before writing any chapter.

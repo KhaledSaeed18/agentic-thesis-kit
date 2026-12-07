@@ -9,15 +9,15 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`. Run its scripts with `py` on Window
 
 ## 1. Gather the facts
 
-Run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" status`. It prints the pack, template, part and stage; whether the template and its workspace copy are unchanged; the number of bib entries and PDFs; the catalogue's counts (included, candidates, excluded), the notes and whether there is a gap list; the topic candidates, their summaries and the students' choice; the proposal and how many of its sections are written; the drafts; the report's last save; the snapshots; and the result of the last report check.
+Run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" status`. It prints the pack, template, part and stage; whether the template and its workspace copy are unchanged; the number of bib entries and PDFs; the catalogue's counts (included, candidates, excluded), the notes and whether there is a gap list; the topic candidates, their summaries and the students' choice; the proposal and how many of its sections are written; the exchanges with the supervisor, the active rules, the open questions and actions, and the progress summaries; the drafts; the report's last save; the snapshots; and the result of the last report check.
 
 If it says a template **CHANGED**: stop. Tell the student the template must never change and that it has to be restored (from the pack, or from git) before any other work. Nothing else matters until then.
 
 Then read, in this order, and only what exists:
 1. `thesis.yaml`: the part, the stage, the entry point.
 2. The pack's `pack.yaml`: the current part's `deliverables`, and `chapters` (which chapter belongs to which part). The pack is named in `thesis.yaml`; its folder is `${CLAUDE_PLUGIN_ROOT}/packs/<pack>/`, or `packs/<pack>/` in the workspace if the students keep their own copy.
-3. `rules/supervisor.md`: the newest rules, and any marked as open questions.
-4. The last ten entries of `log/CHANGELOG.md`, and the newest file in `log/meetings/`.
+3. The supervisor layer: `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" open` (the open questions and the actions not done) and `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" check` (whether the records, rules and questions link up and the settings match the rules).
+4. The last ten entries of `log/CHANGELOG.md`, the newest record in `log/meetings/`, and the newest summary in `log/progress/`.
 5. Each draft in `drafts/`: its `## Changes` list (the last entry says how far it got) and its `## Notes`.
 
 ## 2. Tell the student
@@ -27,7 +27,9 @@ In a short message, plain language:
 - **What is next:** the one or two next steps, from the part's deliverables and the stage. Name the skill that does each (`ideate` for topic candidates, `proposal` for the proposal, `literature` to find and note sources, `audit` to check them, `write` for a chapter, `report` to place and check it).
   - At the stage `ideate`: with no candidates yet, `ideate`; with candidates but no choice, the students choose (often after the first supervisor meeting, with the summaries in `ideas/`); with a choice, `proposal`. `py "${CLAUDE_PLUGIN_ROOT}/engine/ideas.py" check` says what the candidates still lack.
   - At the stage `proposal`: with no `drafts/proposal.md`, `proposal`; with sections not written yet or a check that does not pass (`ideas.py check`), finish it with `proposal`; with a finished proposal, `literature`, which takes its research questions. For what each included source still lacks (a PDF, its text, a note), run `py "${CLAUDE_PLUGIN_ROOT}/engine/lit.py" list`.
-- **What needs them:** open questions for the supervisor, unverified sources or numbers flagged in the drafts, a lock file showing the report may be open in Word.
+- **What needs them:** open questions for the supervisor and actions past their date (the `supervisor` skill), a setting that does not match a rule, unverified sources or numbers flagged in the drafts, a lock file showing the report may be open in Word. Before a report is sent to the supervisor, list the active rules marked `people` (`supervisor.py rules --for report`) for the students to check on the pages.
+- **The week:** if the week has no summary in `log/progress/` yet and the program grades weekly progress (the pack's `progress:`), suggest the `progress` skill.
+- **An older workspace:** if `kit.py status` notes that the workspace was made with an older kit, run `py "${CLAUDE_PLUGIN_ROOT}/engine/kit.py" update --dry-run` and show what it would add. Run `update` (with `--set-version`) only after the students agree; it never overwrites.
 
 Do not invent progress. If something cannot be told from the files, say so.
 

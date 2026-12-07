@@ -17,14 +17,14 @@ The kit's folder is `${CLAUDE_PLUGIN_ROOT}`; the engine is `py "${CLAUDE_PLUGIN_
 
 ## Place a chapter
 
-Before anything: read the chapter's section in the template guide (`packs/<pack>/templates/<template>/guide.md` in the kit), and run the `doctor` skill if Word commands have not been used on this machine. Only chapter drafts are placed: `drafts/proposal.md` is the proposal and is never placed in the report (its parts seed chapters through the `write` skill).
+Before anything: run `py "${CLAUDE_PLUGIN_ROOT}/engine/supervisor.py" rules --for report`. It prints the supervisor's and the students' active rules for the report and says whether `thesis.yaml`'s settings match them (a line starting `!!` means they do not: stop and tell the students, who settle it with the `supervisor` skill). Follow every rule. Then read the chapter's section in the template guide (`packs/<pack>/templates/<template>/guide.md` in the kit), and run the `doctor` skill if Word commands have not been used on this machine. Only chapter drafts are placed: `drafts/proposal.md` is the proposal and is never placed in the report (its parts seed chapters through the `write` skill).
 
 1. **Dry run** (no Word): `WORD place drafts/chN_<name>.md --chapter N --dry-run`. It lists every block and any citation key missing from `sources/references.bib`. Fix the draft (or add a checked bib entry) until it ends without "NOT IN THE BIB".
 2. **Test copy of the current report:** `WORD test-copy chN_try --from report/thesis.docx`. It prints the copy's path, in `.cache/word-tests/`.
 3. **Place it on the copy:** `WORD place drafts/chN_<name>.md --chapter N .cache/word-tests/chN_try.docx`. It ends with a count of blocks, cross-references and references. Any error means nothing was saved: read it, fix the draft, run again from step 2.
 4. **Check the copy:** `WORD check .cache/word-tests/chN_try.docx`. It runs the audit and the link check and ends with `CHECK: PASS` or `CHECK: FAIL`; the full reports are in `.cache/checks/`. Fix every violation (most come from the draft) and repeat from step 2. Warnings are for checking by eye: read each one.
 5. **Look at the pages:** `WORD pdf .cache/word-tests/chN_try.pdf .cache/word-tests/chN_try.docx --chapter N --png .cache/word-tests/png`. Open every PNG and check: headings, every table (whole on its page, header row, widths), every figure (size, caption below), captions, citations shown as `[n]`, no highlighted text, nothing typed in capitals that the template does not capitalise.
-6. **Show the students** the PNGs (or the PDF), the check result, and anything you could not verify. Wait for their go.
+6. **Show the students** the PNGs (or the PDF), the check result, the rules marked `people` for the report (from step 0) for them to check on the pages, and anything you could not verify. Wait for their go.
 7. **On the report:** after their go, `WORD place drafts/chN_<name>.md --chapter N`, then `WORD check`, then `WORD pdf .cache/chN.pdf --chapter N --png .cache/png`. Check that earlier chapters' text did not change (only citation numbers may move).
 8. **Overlap check** on the placed text: `WORD text .cache/thesis.txt`, then the `write` skill's overlap check on `.cache/thesis.txt`.
 9. **Snapshot**, once the students are happy: `WORD snapshot --label chN --note "Chapter N placed"`. It saves a read-only copy in `report/versions/` and records its hash in `report/VERSIONS.md`.
@@ -35,6 +35,7 @@ Before anything: read the chapter's section in the template guide (`packs/<pack>
 | Task | Command |
 |---|---|
 | Is the template unchanged? | `WORD check-template` |
+| A report the supervisor sent back: its comments and tracked changes (read-only) | `WORD comments PATH --out .cache/comments.md`; then the `supervisor` skill records them |
 | Audit only, or link check only | `WORD audit [PATH] [--out FILE]`, `WORD xrefs [PATH] [--out FILE]` |
 | Find a paragraph's number | `WORD find "TEXT" [PATH] [--how exact\|startswith\|contains]` |
 | Replace one paragraph's text, keeping its style | `WORD replace --index N --expect "OLD TEXT" --text "NEW TEXT" [PATH]` |
