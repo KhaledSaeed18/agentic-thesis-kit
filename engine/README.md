@@ -16,7 +16,7 @@ The rest of this section is about the Word engine.
 
 ## Requirements
 
-- Windows with desktop Microsoft Word (Microsoft 365 or Office 2016 or later).
+- Windows with desktop Microsoft Word: tested with Microsoft 365; Office 2016 or later is untested (D14).
 - Python 3.11 or later, run as `py`. Install the packages once:
   `py -m pip install --user -r engine/requirements.txt`
 - Run the engine with plain `py`, **not** `py -I`: isolated mode hides the user's site-packages, where pywin32 is installed.

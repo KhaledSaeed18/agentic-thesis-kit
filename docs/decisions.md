@@ -344,3 +344,9 @@ Reason: the engine must run on any student's machine; plotting is the students' 
 A seeded script in the demo makes a small synthetic home-network flow dataset: no download, no licence, no personal data. E1 compares a threshold baseline with an unsupervised detector, in numpy only, over three seeds. The results feed a Chapter 7 excerpt with a result table, a plot made from the runs, an architecture diagram for Chapter 6, and `RUN` markers. The demo says that its data is synthetic wherever its results appear. matplotlib is installed on the development machine to make the demo's figures.
 
 Reason: the demo must run anywhere, show the whole chain from data to sentence, and never pass off made-up data as real.
+
+## D57. The repository lives in the mcce-lab organization (2026-12-07)
+
+Replaces D2. The repository moved from the owner's personal GitHub account to the mcce-lab organization, next to the MCCE site and the community files every mcce-lab repository shares: the code of conduct, the security policy and the issue forms. There is still one maintainer, and contributions come in through the issue forms and pull requests described in `CONTRIBUTING.md`.
+
+Reason: the kit, the site that presents it and the shared community files are kept in one place, under one name.
