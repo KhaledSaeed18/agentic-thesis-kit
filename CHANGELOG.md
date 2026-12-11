@@ -4,6 +4,10 @@ All notable changes to this project are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Fixed
+
+- `ACCESSIBILITY.md` and the engine's README listed Office 2016 or later as a supported Word, while D14 says only Microsoft 365 Word is tested. Both now say which Word is tested and which is untested.
+
 ## [0.5.1] - 2026-12-07
 
 ### Added

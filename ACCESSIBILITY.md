@@ -20,7 +20,7 @@ agentic-thesis-kit aims to be usable by every student, and to help them produce 
 
 ## Supported environments
 
-- Windows (tested on Windows 11), with desktop Microsoft Word (Microsoft 365, or Office 2016 or later), and Python 3.11 or later.
+- Windows (tested on Windows 11), with desktop Microsoft Word, and Python 3.11 or later. The kit is tested with Microsoft 365 Word; Office 2016 or later is expected to work but is untested (D14 in [docs/decisions.md](docs/decisions.md)).
 - Claude Code (terminal, desktop app or VS Code), or another agent that reads Agent Skills, for the skills without the engine.
 
 ## Known limits
